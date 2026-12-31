@@ -85,10 +85,29 @@
     await tryAdapter('requestAdapter({ powerPreference: "high-performance" })', { powerPreference: 'high-performance' });
     await tryAdapter('requestAdapter({ powerPreference: "low-power" })', { powerPreference: 'low-power' });
     await tryAdapter('requestAdapter({ forceFallbackAdapter: true })', { forceFallbackAdapter: true });
+    const compat = await tryAdapter('requestAdapter({ featureLevel: "compatibility" })', { featureLevel: 'compatibility' });
+    const compatHigh = await tryAdapter('requestAdapter({ featureLevel: "compatibility", powerPreference: "high-performance" })', { featureLevel: 'compatibility', powerPreference: 'high-performance' });
+    await tryAdapter('requestAdapter({ featureLevel: "compatibility", forceFallbackAdapter: true })', { featureLevel: 'compatibility', forceFallbackAdapter: true });
+    const any = main || compat || compatHigh;
+    if (any) {
+      try {
+        const dev = await any.requestDevice();
+        const feats = Array.from(any.features || []).sort();
+        add('requestDevice()', dev ? 'ok' : 'NULL', !!dev);
+        add('Adapter features (' + feats.length + ')', feats.join(', ') || 'none');
+        report.checks.deviceFeatures = feats;
+      } catch (e) {
+        add('requestDevice()', 'error: ' + String(e), false);
+      }
+    }
     report.checks.defaultAdapter = main ? true : false;
+    report.checks.compatibilityAdapter = (compat || compatHigh) ? true : false;
     if (main) {
-      verdict.textContent = 'WebGPU adapter found — the game should draw on this phone';
+      verdict.textContent = 'WebGPU adapter found (core) — the game can try to start on this phone';
       verdict.className = 'ok';
+    } else if (any) {
+      verdict.textContent = 'WebGPU compatibility adapter found (OpenGL ES) — core ORC runner will NOT use it as-is; report this result';
+      verdict.className = 'wait';
     } else {
       verdict.textContent = 'NO WebGPU adapter — the game cannot start on this phone';
       verdict.className = 'bad';
