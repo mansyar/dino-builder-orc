@@ -1,0 +1,73 @@
+namespace game
+
+test "progress and photos survive a save and load" {
+    let r = kit.run<Play>(7, 0)
+    r.game.built = 1u32 | 2u32 | 8u32
+    r.game.found = 1u32 | 4u32 | 16u32
+    r.game.pets = 4u32
+    r.game.dived = true
+    r.game.stars = 7u32
+    r.game.snacks = 9u32
+    r.game.fetch = 3u32
+    note_photo(mut r.game, 1, 2)
+    note_photo(mut r.game, 4, 0)
+    note_photo(mut r.game, 0, 4)
+    let text = r.save()
+    let again = kit.run<Play>(7, 0)
+    assert again.load(std.bytes.of_str(text))
+    assert again.game.built == 11u32 && again.game.found == 21u32 && again.game.pets == 4u32
+    assert again.game.dived && again.game.stars == 7u32 && again.game.snacks == 9u32 && again.game.fetch == 3u32
+    assert again.game.photo_count == 3u32
+    assert again.game.photo_dino[0] == 1u32 && again.game.photo_place[0] == 2u32
+    assert again.game.photo_dino[1] == 4u32 && again.game.photo_place[1] == 0u32
+    assert again.game.photo_dino[2] == 0u32 && again.game.photo_place[2] == 4u32
+    assert again.save() == text
+    let fresh = kit.run<Play>(7, 0)
+    assert !fresh.load(std.bytes.of_str("orc-save 1 0\nend 1\n"))
+    assert fresh.game.built == 0u32 && fresh.game.photo_count == 0u32
+}
+
+test "photos keep the 48 newest, and the badges follow progress" {
+    let r = kit.run<Play>(7, 0)
+    for i in 0..55u32 { note_photo(mut r.game, i % 9u32, i % 5u32) }
+    assert r.game.photo_count == 48u32
+    assert r.game.photo_dino[0] == 7u32 && r.game.photo_place[0] == 2u32
+    assert r.game.photo_dino[47] == 0u32 && r.game.photo_place[47] == 4u32
+    assert photos_of(r.game, 0u32) == 6u32
+    assert !badge_got(r.game, 0)
+    r.game.built = 1u32
+    assert badge_got(r.game, 0) && !badge_got(r.game, 6)
+    r.game.built = 511u32
+    assert badge_got(r.game, 6)
+    r.game.found = 16u32
+    assert badge_got(r.game, 1) && badge_got(r.game, 5) && !badge_got(r.game, 2)
+    r.game.pets = 1u32
+    r.game.dived = true
+    assert badge_got(r.game, 2) && badge_got(r.game, 4) && badge_got(r.game, 3)
+    assert badges_count(r.game) == 7u32
+}
+
+test "the book opens from pick and built, flips, and closes back where it came from" {
+    let r = kit.run<Play>(7, 0)
+    r.game.begun = true
+    r.game.built = 2u32
+    r.game.who = 1u32
+    r.step(kit.Moves { held: kit.holding([BOOK]) })
+    assert r.game.mode == MODE_ALBUM && r.game.album_page == 1u32
+    r.step(kit.Moves {})
+    r.step(kit.Moves { held: kit.holding([BOOK]) })
+    assert r.game.mode == MODE_PICK && r.game.album_page == 1u32
+    r.game.mode = MODE_BUILT
+    r.step(kit.Moves {})
+    r.step(kit.Moves { held: kit.holding([BOOK]) })
+    assert r.game.mode == MODE_ALBUM
+    r.step(kit.Moves {})
+    r.step(kit.Moves { held: kit.holding([LEFT]) })
+    assert r.game.album_page == 0u32 && r.game.who == 1u32
+    r.step(kit.Moves {})
+    r.step(kit.Moves { held: kit.holding([LEFT]) })
+    assert r.game.album_page == 8u32
+    r.step(kit.Moves {})
+    r.step(kit.Moves { held: kit.holding([BOOK]) })
+    assert r.game.mode == MODE_BUILT && r.game.who == 1u32
+}

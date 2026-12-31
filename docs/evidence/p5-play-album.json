@@ -1,0 +1,696 @@
+{
+ "command": "play",
+ "verdict": "pass",
+ "exit": 0,
+ "problems": [],
+ "plays": [
+  {
+   "play": "plays/album.play",
+   "verdict": "pass",
+   "steps": 39,
+   "seconds": 0.65,
+   "numbers": {
+    "state": "playing",
+    "dino": 0,
+    "who": 0,
+    "name": "Triceratops",
+    "begun": true,
+    "turn": 0.0075,
+    "orbit": 0,
+    "hop": 0,
+    "shouting": false,
+    "ticks": 9,
+    "mode": 0,
+    "built": 0,
+    "sticker": false,
+    "yaw": 0,
+    "spinning": false,
+    "active": -1,
+    "dragging": false,
+    "hover": -1,
+    "cel": 0,
+    "part0": 0,
+    "part1": 0,
+    "part2": 0,
+    "part3": 0,
+    "part4": 0,
+    "part5": 0,
+    "screw0": 0,
+    "sp0": 0,
+    "screw1": 0,
+    "sp1": 0,
+    "screw2": 0,
+    "sp2": 0,
+    "screw3": 0,
+    "sp3": 0,
+    "screw4": 0,
+    "sp4": 0,
+    "screw5": 0,
+    "sp5": 0,
+    "screw6": 0,
+    "sp6": 0,
+    "placed": 0,
+    "tray": 6,
+    "loose": 0,
+    "tight": 0,
+    "album": false,
+    "album_page": 8,
+    "album_name": "Parasaurolophus",
+    "page_built": false,
+    "page_found": false,
+    "page_friend": false,
+    "page_photos": 0,
+    "badges": 0,
+    "badge0": false,
+    "badge1": false,
+    "badge2": false,
+    "badge3": false,
+    "badge4": false,
+    "badge5": false,
+    "badge6": false,
+    "found": 0,
+    "pets": 0,
+    "dived": false,
+    "stars": 0,
+    "snacks": 0,
+    "photos": 0
+   },
+   "expected": [
+    {
+     "line": 3,
+     "said": "expect mode = 0",
+     "ok": true,
+     "got": 0,
+     "step": 0
+    },
+    {
+     "line": 6,
+     "said": "expect album = true",
+     "ok": true,
+     "got": true,
+     "step": 4
+    },
+    {
+     "line": 7,
+     "said": "expect mode = 5",
+     "ok": true,
+     "got": 5,
+     "step": 4
+    },
+    {
+     "line": 8,
+     "said": "expect album_page = 0",
+     "ok": true,
+     "got": 0,
+     "step": 4
+    },
+    {
+     "line": 9,
+     "said": "expect album_name = Triceratops",
+     "ok": true,
+     "got": "Triceratops",
+     "step": 4
+    },
+    {
+     "line": 10,
+     "said": "expect page_built = false",
+     "ok": true,
+     "got": false,
+     "step": 4
+    },
+    {
+     "line": 11,
+     "said": "expect page_found = false",
+     "ok": true,
+     "got": false,
+     "step": 4
+    },
+    {
+     "line": 12,
+     "said": "expect page_friend = false",
+     "ok": true,
+     "got": false,
+     "step": 4
+    },
+    {
+     "line": 13,
+     "said": "expect page_photos = 0",
+     "ok": true,
+     "got": 0,
+     "step": 4
+    },
+    {
+     "line": 14,
+     "said": "expect badges = 0",
+     "ok": true,
+     "got": 0,
+     "step": 4
+    },
+    {
+     "line": 15,
+     "said": "expect photos = 0",
+     "ok": true,
+     "got": 0,
+     "step": 4
+    },
+    {
+     "line": 16,
+     "said": "expect found = 0",
+     "ok": true,
+     "got": 0,
+     "step": 4
+    },
+    {
+     "line": 18,
+     "said": "expect album_page = 1",
+     "ok": true,
+     "got": 1,
+     "step": 6
+    },
+    {
+     "line": 19,
+     "said": "expect album_name = T-Rex",
+     "ok": true,
+     "got": "T-Rex",
+     "step": 6
+    },
+    {
+     "line": 21,
+     "said": "expect album_page = 0",
+     "ok": true,
+     "got": 0,
+     "step": 8
+    },
+    {
+     "line": 23,
+     "said": "expect album_page = 8",
+     "ok": true,
+     "got": 8,
+     "step": 10
+    },
+    {
+     "line": 24,
+     "said": "expect album_name = Parasaurolophus",
+     "ok": true,
+     "got": "Parasaurolophus",
+     "step": 10
+    },
+    {
+     "line": 27,
+     "said": "expect album_page = 0",
+     "ok": true,
+     "got": 0,
+     "step": 13
+    },
+    {
+     "line": 30,
+     "said": "expect album_page = 1",
+     "ok": true,
+     "got": 1,
+     "step": 16
+    },
+    {
+     "line": 33,
+     "said": "expect album_page = 0",
+     "ok": true,
+     "got": 0,
+     "step": 19
+    },
+    {
+     "line": 36,
+     "said": "expect album = false",
+     "ok": true,
+     "got": false,
+     "step": 22
+    },
+    {
+     "line": 37,
+     "said": "expect mode = 0",
+     "ok": true,
+     "got": 0,
+     "step": 22
+    },
+    {
+     "line": 41,
+     "said": "expect album = true",
+     "ok": true,
+     "got": true,
+     "step": 25
+    },
+    {
+     "line": 42,
+     "said": "expect album_page = 0",
+     "ok": true,
+     "got": 0,
+     "step": 25
+    },
+    {
+     "line": 44,
+     "said": "expect album = false",
+     "ok": true,
+     "got": false,
+     "step": 27
+    },
+    {
+     "line": 45,
+     "said": "expect mode = 0",
+     "ok": true,
+     "got": 0,
+     "step": 27
+    },
+    {
+     "line": 47,
+     "said": "expect album = true",
+     "ok": true,
+     "got": true,
+     "step": 29
+    },
+    {
+     "line": 49,
+     "said": "expect album = false",
+     "ok": true,
+     "got": false,
+     "step": 31
+    },
+    {
+     "line": 50,
+     "said": "expect mode = 0",
+     "ok": true,
+     "got": 0,
+     "step": 31
+    },
+    {
+     "line": 55,
+     "said": "expect album = true",
+     "ok": true,
+     "got": true,
+     "step": 37
+    },
+    {
+     "line": 56,
+     "said": "expect mode = 5",
+     "ok": true,
+     "got": 5,
+     "step": 37
+    },
+    {
+     "line": 58,
+     "said": "expect album = false",
+     "ok": true,
+     "got": false,
+     "step": 39
+    }
+   ],
+   "memory": {
+    "began": 2293760,
+    "ended": 42008576
+   }
+  },
+  {
+   "play": "plays/album-demo.play",
+   "verdict": "pass",
+   "steps": 23,
+   "seconds": 0.38333333333333336,
+   "numbers": {
+    "state": "playing",
+    "dino": 1,
+    "who": 1,
+    "name": "T-Rex",
+    "begun": true,
+    "turn": 0,
+    "orbit": 0,
+    "hop": 0,
+    "shouting": false,
+    "ticks": 23,
+    "mode": 0,
+    "built": 4,
+    "sticker": true,
+    "yaw": 0,
+    "spinning": false,
+    "active": -1,
+    "dragging": false,
+    "hover": -1,
+    "cel": 0,
+    "part0": 0,
+    "part1": 0,
+    "part2": 0,
+    "part3": 0,
+    "part4": 0,
+    "part5": 0,
+    "screw0": 0,
+    "sp0": 0,
+    "screw1": 0,
+    "sp1": 0,
+    "screw2": 0,
+    "sp2": 0,
+    "screw3": 0,
+    "sp3": 0,
+    "screw4": 0,
+    "sp4": 0,
+    "screw5": 0,
+    "sp5": 0,
+    "screw6": 0,
+    "sp6": 0,
+    "placed": 0,
+    "tray": 6,
+    "loose": 0,
+    "tight": 0,
+    "album": false,
+    "album_page": 3,
+    "album_name": "Stegosaurus",
+    "page_built": true,
+    "page_found": false,
+    "page_friend": false,
+    "page_photos": 0,
+    "badges": 5,
+    "badge0": true,
+    "badge1": true,
+    "badge2": true,
+    "badge3": true,
+    "badge4": false,
+    "badge5": true,
+    "badge6": false,
+    "found": 5,
+    "pets": 2,
+    "dived": false,
+    "stars": 5,
+    "snacks": 4,
+    "photos": 5
+   },
+   "expected": [
+    {
+     "line": 4,
+     "said": "expect album = true",
+     "ok": true,
+     "got": true,
+     "step": 2
+    },
+    {
+     "line": 5,
+     "said": "expect album_page = 1",
+     "ok": true,
+     "got": 1,
+     "step": 2
+    },
+    {
+     "line": 6,
+     "said": "expect album_name = T-Rex",
+     "ok": true,
+     "got": "T-Rex",
+     "step": 2
+    },
+    {
+     "line": 7,
+     "said": "expect page_built = true",
+     "ok": true,
+     "got": true,
+     "step": 2
+    },
+    {
+     "line": 8,
+     "said": "expect page_found = true",
+     "ok": true,
+     "got": true,
+     "step": 2
+    },
+    {
+     "line": 9,
+     "said": "expect page_friend = true",
+     "ok": true,
+     "got": true,
+     "step": 2
+    },
+    {
+     "line": 10,
+     "said": "expect page_photos = 4",
+     "ok": true,
+     "got": 4,
+     "step": 2
+    },
+    {
+     "line": 11,
+     "said": "expect photos = 5",
+     "ok": true,
+     "got": 5,
+     "step": 2
+    },
+    {
+     "line": 12,
+     "said": "expect found = 5",
+     "ok": true,
+     "got": 5,
+     "step": 2
+    },
+    {
+     "line": 13,
+     "said": "expect pets = 2",
+     "ok": true,
+     "got": 2,
+     "step": 2
+    },
+    {
+     "line": 14,
+     "said": "expect stars = 5",
+     "ok": true,
+     "got": 5,
+     "step": 2
+    },
+    {
+     "line": 15,
+     "said": "expect snacks = 4",
+     "ok": true,
+     "got": 4,
+     "step": 2
+    },
+    {
+     "line": 16,
+     "said": "expect built = 4",
+     "ok": true,
+     "got": 4,
+     "step": 2
+    },
+    {
+     "line": 17,
+     "said": "expect badges = 5",
+     "ok": true,
+     "got": 5,
+     "step": 2
+    },
+    {
+     "line": 18,
+     "said": "expect badge0 = true",
+     "ok": true,
+     "got": true,
+     "step": 2
+    },
+    {
+     "line": 19,
+     "said": "expect badge1 = true",
+     "ok": true,
+     "got": true,
+     "step": 2
+    },
+    {
+     "line": 20,
+     "said": "expect badge2 = true",
+     "ok": true,
+     "got": true,
+     "step": 2
+    },
+    {
+     "line": 21,
+     "said": "expect badge3 = true",
+     "ok": true,
+     "got": true,
+     "step": 2
+    },
+    {
+     "line": 22,
+     "said": "expect badge4 = false",
+     "ok": true,
+     "got": false,
+     "step": 2
+    },
+    {
+     "line": 23,
+     "said": "expect badge5 = true",
+     "ok": true,
+     "got": true,
+     "step": 2
+    },
+    {
+     "line": 24,
+     "said": "expect badge6 = false",
+     "ok": true,
+     "got": false,
+     "step": 2
+    },
+    {
+     "line": 26,
+     "said": "expect album_page = 2",
+     "ok": true,
+     "got": 2,
+     "step": 4
+    },
+    {
+     "line": 27,
+     "said": "expect album_name = Brachiosaurus",
+     "ok": true,
+     "got": "Brachiosaurus",
+     "step": 4
+    },
+    {
+     "line": 28,
+     "said": "expect page_built = false",
+     "ok": true,
+     "got": false,
+     "step": 4
+    },
+    {
+     "line": 29,
+     "said": "expect page_found = true",
+     "ok": true,
+     "got": true,
+     "step": 4
+    },
+    {
+     "line": 30,
+     "said": "expect page_friend = false",
+     "ok": true,
+     "got": false,
+     "step": 4
+    },
+    {
+     "line": 31,
+     "said": "expect page_photos = 0",
+     "ok": true,
+     "got": 0,
+     "step": 4
+    },
+    {
+     "line": 33,
+     "said": "expect album_page = 3",
+     "ok": true,
+     "got": 3,
+     "step": 6
+    },
+    {
+     "line": 34,
+     "said": "expect page_built = true",
+     "ok": true,
+     "got": true,
+     "step": 6
+    },
+    {
+     "line": 35,
+     "said": "expect page_found = false",
+     "ok": true,
+     "got": false,
+     "step": 6
+    },
+    {
+     "line": 36,
+     "said": "expect page_photos = 0",
+     "ok": true,
+     "got": 0,
+     "step": 6
+    },
+    {
+     "line": 38,
+     "said": "expect album_page = 4",
+     "ok": true,
+     "got": 4,
+     "step": 8
+    },
+    {
+     "line": 39,
+     "said": "expect page_built = true",
+     "ok": true,
+     "got": true,
+     "step": 8
+    },
+    {
+     "line": 40,
+     "said": "expect page_photos = 0",
+     "ok": true,
+     "got": 0,
+     "step": 8
+    },
+    {
+     "line": 42,
+     "said": "expect album_page = 5",
+     "ok": true,
+     "got": 5,
+     "step": 10
+    },
+    {
+     "line": 43,
+     "said": "expect page_built = false",
+     "ok": true,
+     "got": false,
+     "step": 10
+    },
+    {
+     "line": 44,
+     "said": "expect page_found = true",
+     "ok": true,
+     "got": true,
+     "step": 10
+    },
+    {
+     "line": 48,
+     "said": "expect album_page = 3",
+     "ok": true,
+     "got": 3,
+     "step": 15
+    },
+    {
+     "line": 50,
+     "said": "expect album_page = 2",
+     "ok": true,
+     "got": 2,
+     "step": 17
+    },
+    {
+     "line": 53,
+     "said": "expect album_page = 3",
+     "ok": true,
+     "got": 3,
+     "step": 20
+    },
+    {
+     "line": 57,
+     "said": "expect album = false",
+     "ok": true,
+     "got": false,
+     "step": 23
+    },
+    {
+     "line": 58,
+     "said": "expect mode = 0",
+     "ok": true,
+     "got": 0,
+     "step": 23
+    },
+    {
+     "line": 59,
+     "said": "expect dino = 1",
+     "ok": true,
+     "got": 1,
+     "step": 23
+    },
+    {
+     "line": 60,
+     "said": "expect built = 4",
+     "ok": true,
+     "got": 4,
+     "step": 23
+    }
+   ],
+   "memory": {
+    "began": 2293760,
+    "ended": 42008576
+   }
+  }
+ ]
+}

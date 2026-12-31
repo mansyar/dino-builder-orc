@@ -17,6 +17,7 @@ const BACK: u32 = 3
 const JUMP: u32 = 4
 const RESTART: u32 = 5
 const BEGIN: u32 = 6
+const BOOK: u32 = 7
 
 /// Sound names in about(), in declaration order, for `s.play(.Own(k), ...)`.
 const S_CLICK: u32 = 0
@@ -158,6 +159,26 @@ pub struct Play {
     // effects ring buffer
     fx: [Fx; 12] = [Fx {}, Fx {}, Fx {}, Fx {}, Fx {}, Fx {}, Fx {}, Fx {}, Fx {}, Fx {}, Fx {}, Fx {}]
     fx_next: u64 = 0
+    // ----- Dino Book and habitat progress (album.blood) -----
+    /// Bit `i`: dino `i` has been found in the habitat.
+    found: u32 = 0
+    /// Bit `i`: dino `i` is a friend (petted / fed).
+    pets: u32 = 0
+    /// The player has dived under the lake.
+    dived: bool = false
+    /// Bits 0..11: the twelve Play-pack stars found.
+    stars: u32 = 0
+    /// Snacks given to dinos.
+    snacks: u32 = 0
+    /// Times the fetch ball has been thrown.
+    fetch: u32 = 0
+    /// Polaroids kept in the book (up to 48), oldest first: which dino, and where (index in ALBUM_PLACES).
+    photo_count: u32 = 0
+    photo_dino: [u32; 48] = [0; 48]
+    photo_place: [u32; 48] = [0; 48]
+    /// Which screen the book was opened from, and the page shown.
+    album_from: u32 = 0
+    album_page: u32 = 0
 }
 
 fn begins(seed: u64, detail: u32) -> Play {
@@ -210,6 +231,7 @@ impl kit.Game for Play {
             .action("jump", ["Space"])
             .action("restart", ["KeyR"])
             .action("begin", ["Enter", "Mouse0"])
+            .action("book", ["KeyB"])
             .recipe("sfx_click", kit.once(0.08).strike(kit.Strike { of: .Wood, hz: 430.0, ring: 0.04, bright: 0.5, loud: 0.35 }).strike(kit.Strike { at: 0.012, of: .Wood, hz: 690.0, ring: 0.03, bright: 0.55, loud: 0.2 }).air(kit.Air { hz: 1400.0, down: 0.04, narrow: 0.9, loud: 0.45 }))
             .recipe("sfx_pop", kit.once(0.14).slide(kit.Slide { hz: 760.0, to: 240.0, within: 0.05, up: 0.002, down: 0.10, rich: 0.35, loud: 0.7 }).air(kit.Air { hz: 1600.0, down: 0.03, narrow: 1.2, loud: 0.3 }))
             .recipe("sfx_roar", kit.once(0.9).slide(kit.Slide { hz: 185.0, to: 116.0, within: 0.35, up: 0.06, down: 0.5, rich: 0.95, loud: 0.85 }).slide(kit.Slide { at: 0.04, hz: 310.0, to: 190.0, within: 0.3, up: 0.05, down: 0.42, rich: 0.85, loud: 0.6 }).air(kit.Air { at: 0.02, hz: 760.0, to: 360.0, up: 0.06, down: 0.45, narrow: 1.0, loud: 0.55 }).room(0.15))
@@ -226,19 +248,20 @@ impl kit.Game for Play {
     }
 
     fn meshes(_level: u32) -> Vec<kit.Mesh> { [] }
+    fn scenes() -> Vec<str> { ["album_demo", "album_locked", "built_demo"] }
+    fn scene(mut g: Self, name: str) {
+        if name == "album_demo" { album_demo(mut g) }
+        else if name == "album_locked" { album_locked(mut g) }
+        else if name == "built_demo" { built_demo(mut g) }
+    }
     fn start(seed: u64, level: u32) -> Self { begins(seed, level) }
 
     fn save(g: Self, mut s: kit.Save) {
-        s.count("built", g.built.to_i64())
+        save_progress(g, mut s)
     }
 
     fn load(mut g: Self, s: kit.Saved) -> bool {
-        if s.count("built", 0, 511) is .Some(v) {
-            g.built = v.to_u32()
-            true
-        } else {
-            false
-        }
+        load_progress(mut g, s)
     }
 
     fn step(mut g: Self, i: kit.Input, mut s: kit.Sound) {
@@ -247,6 +270,7 @@ impl kit.Game for Play {
             let next = begins(g.seed, g.detail)
             next.begun = g.begun
             next.built = g.built
+            copy_progress(mut next, g)
             g = next
             return
         }
@@ -258,6 +282,7 @@ impl kit.Game for Play {
         else if g.mode == MODE_BUILD { build_step(mut g, i, mut s) }
         else if g.mode == MODE_CELEBRATE { celebrate_step(mut g, mut s) }
         else if g.mode == MODE_BUILT { built_step(mut g, i, mut s) }
+        else if g.mode == MODE_ALBUM { album_step(mut g, i, mut s) }
         else { takeapart_step(mut g, i, mut s) }
     }
 
@@ -302,6 +327,23 @@ impl kit.Game for Play {
         n.count("tray", tray)
         n.count("loose", loose)
         n.count("tight", tight)
+        // Dino Book (album.blood)
+        let page = g.album_page
+        n.flag("album", g.mode == MODE_ALBUM)
+        n.count("album_page", page.to_i64())
+        n.word("album_name", NAMES[page])
+        n.flag("page_built", page_built(g, page))
+        n.flag("page_found", bit_on(g.found, page))
+        n.flag("page_friend", bit_on(g.pets, page))
+        n.count("page_photos", photos_of(g, page).to_i64())
+        n.count("badges", badges_count(g).to_i64())
+        for b in 0..7u32 { n.flag("badge${b}", badge_got(g, b)) }
+        n.count("found", count_bits(g.found).to_i64())
+        n.count("pets", count_bits(g.pets).to_i64())
+        n.flag("dived", g.dived)
+        n.count("stars", count_bits(g.stars).to_i64())
+        n.count("snacks", g.snacks.to_i64())
+        n.count("photos", g.photo_count.to_i64())
     }
 
     fn draw(g: Self, mut p: kit.Picture) {
@@ -327,6 +369,8 @@ impl kit.Game for Play {
             draw_fx(mut p, g)
             if g.mode == MODE_PICK {
                 pick_hud(mut p, g)
+            } else if g.mode == MODE_ALBUM {
+                album_hud(mut p, g)
             } else {
                 show_hud(mut p, g)
             }
@@ -348,6 +392,10 @@ fn pick_step(mut g: Play, i: kit.Input, mut s: kit.Sound) {
     g.pick_pop = (g.pick_pop + kit.STEP / 0.42).min(1.0)
     let press = i.pressed(BEGIN)
     let bw = if built_bit(g) { B_BUILD_W2 } else { B_BUILD_W }
+    if i.pressed(BOOK) || (press && tap_book(i)) {
+        open_album(mut g, mut s)
+        return
+    }
     if i.pressed(LEFT) || (press && tap_bottom(i, B_PREV_X, B_ARROW_Y, B_ARROW_W, B_ARROW_H)) {
         pick_switch(mut g, -1, mut s)
     } else if i.pressed(RIGHT) || (press && tap_bottom(i, -B_PREV_X, B_ARROW_Y, B_ARROW_W, B_ARROW_H)) {
@@ -395,11 +443,12 @@ fn pick_hud(mut p: kit.Picture, g: Play) {
     p.words.box(.Bottom, 0.0, 12.0, 52.0, 9.5, 4.75, kit.rgb(PILL))
     p.words.text(.Bottom, 0.0, 12.0 + (9.5 - 5.2) * 0.5, 5.2, kit.rgb(INK), NAMES[g.who])
     p.words.text(.Bottom, 0.0, 4.0, 3.8, kit.rgb(SOFT_INK), HOMES[g.who])
+    draw_book_button(mut p)
     if g.shout >= 0.0 && g.shout < 1.1 {
         p.words.text(.Top, 0.0, 22.0, 12.0, kit.rgb(0xF2708F), "RAWR!")
     }
     if !g.begun {
-        p.words.text(.BottomLeft, 4.0, 4.0, 3.6, kit.rgb(SOFT_INK), "Tap BUILD! to start")
+        p.words.text(.Top, 0.0, 15.0, 3.8, kit.rgb(SOFT_INK), "Tap BUILD! to start")
     }
 }
 
@@ -419,6 +468,7 @@ fn show_hud(mut p: kit.Picture, g: Play) {
             p.words.text(.Top, 0.0, 13.0 + (12.5 - 6.5) * 0.5, 6.5, kit.rgb(INK), "NEW STICKER!")
         }
     } else {
+        draw_book_button(mut p)
         button(mut p, .Bottom, BTN_APART_X, BTN_APART_Y, BTN_APART_W, BTN_APART_H, 7.0, 0xFFD23F, 0xD9A626, "TAKE APART", 5.2, INK)
         button(mut p, .Bottom, BTN_DONE_X, BTN_DONE_Y, BTN_DONE_W, BTN_DONE_H, 7.0, 0x7CC98A, 0x56A566, "ALL DONE", 5.2, 0xFFFFFF)
         p.words.box(.Bottom, 0.0, 12.0, 52.0, 9.5, 4.75, kit.rgb(PILL))

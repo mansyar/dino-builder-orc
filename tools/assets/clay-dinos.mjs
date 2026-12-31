@@ -458,10 +458,12 @@ four-year-old. The nine toy dinos are the Clay-authored Dino Builder models (Cla
 moving parts and converted to ORC BLOOD standard (front to -Z, one file per part) by \`tools/assets/clay-dinos.mjs\`.
 The screw and the two tools are made with ORC BLOOD's own \`orc make\` from \`game/models/screw.blood\`,
 \`screwdriver.blood\` and \`wrench.blood\`. The playroom is built from kit shapes in \`game/game/game.blood\`,
-the sounds are kit recipes in the same file.
+the sounds are kit recipes in the same file. The Dino Book's 2D portraits, icons and badges are the Clay
+Dino Builder's own SVG illustrations, rasterized to PNG by \`tools/assets/render-album-art.mjs\`.
 
 ## What is by others
 - assets/dinos/: the nine toy dinos, converted from the Clay-authored Dino Builder models by tools/assets/clay-dinos.mjs, Dino Builder project, MIT OR Apache-2.0
+- assets/art/: Dino Book portraits, icons and badges, from the Clay Dino Builder 2D art (src/ui/dinoArt.ts, src/ui/album.ts) rasterized by tools/assets/render-album-art.mjs, Dino Builder project, MIT OR Apache-2.0
 - assets/screw.glb: made for Dino Builder with orc make from game/models/screw.blood, this project, MIT OR Apache-2.0
 - assets/screwdriver.glb: made for Dino Builder with orc make from game/models/screwdriver.blood, this project, MIT OR Apache-2.0
 - assets/wrench.glb: made for Dino Builder with orc make from game/models/wrench.blood, this project, MIT OR Apache-2.0

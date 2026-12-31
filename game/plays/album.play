@@ -1,0 +1,58 @@
+# Dino Book: open from the pick screen, flip pages by key and by the arrow buttons, close.
+seed 1
+expect mode = 0
+tap book
+wait 2
+expect album = true
+expect mode = 5
+expect album_page = 0
+expect album_name = Triceratops
+expect page_built = false
+expect page_found = false
+expect page_friend = false
+expect page_photos = 0
+expect badges = 0
+expect photos = 0
+expect found = 0
+tap right
+expect album_page = 1
+expect album_name = T-Rex
+tap left
+expect album_page = 0
+tap left
+expect album_page = 8
+expect album_name = Parasaurolophus
+wait 2
+hold begin 1 point 1.24 0.06
+expect album_page = 0
+wait 2
+hold begin 1 point 1.24 0.06
+expect album_page = 1
+wait 2
+hold begin 1 point -1.24 0.06
+expect album_page = 0
+wait 2
+hold begin 1 point -1.18 0.71
+expect album = false
+expect mode = 0
+# the book button on the pick screen, at the bottom left
+wait 2
+hold begin 1 point -1.12 -0.86
+expect album = true
+expect album_page = 0
+tap book
+expect album = false
+expect mode = 0
+tap book
+expect album = true
+tap restart
+expect album = false
+expect mode = 0
+# album ignores the build keys while open
+tap book
+tap jump
+tap left
+expect album = true
+expect mode = 5
+tap book
+expect album = false

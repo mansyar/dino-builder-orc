@@ -1,0 +1,60 @@
+# Dino Book with history: built stickers, chips, polaroids and badges (scene fills the progress).
+scene album_demo
+wait 2
+expect album = true
+expect album_page = 1
+expect album_name = T-Rex
+expect page_built = true
+expect page_found = true
+expect page_friend = true
+expect page_photos = 4
+expect photos = 5
+expect found = 5
+expect pets = 2
+expect stars = 5
+expect snacks = 4
+expect built = 4
+expect badges = 5
+expect badge0 = true
+expect badge1 = true
+expect badge2 = true
+expect badge3 = true
+expect badge4 = false
+expect badge5 = true
+expect badge6 = false
+tap right
+expect album_page = 2
+expect album_name = Brachiosaurus
+expect page_built = false
+expect page_found = true
+expect page_friend = false
+expect page_photos = 0
+tap right
+expect album_page = 3
+expect page_built = true
+expect page_found = false
+expect page_photos = 0
+tap right
+expect album_page = 4
+expect page_built = true
+expect page_photos = 0
+tap right
+expect album_page = 5
+expect page_built = false
+expect page_found = true
+tap left
+wait 2
+hold begin 1 point -1.24 0.06
+expect album_page = 3
+tap left
+expect album_page = 2
+wait 2
+hold begin 1 point 1.24 0.06
+expect album_page = 3
+# closing returns to the pick screen with the pick unchanged (T-Rex)
+wait 2
+hold begin 1 point -1.18 0.71
+expect album = false
+expect mode = 0
+expect dino = 1
+expect built = 4

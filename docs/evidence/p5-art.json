@@ -1,0 +1,200 @@
+{
+ "ok": true,
+ "out": "D:\\Projects\\dino-builder-orc\\game\\assets\\art",
+ "files": 32,
+ "bytes": 224011,
+ "list": [
+  {
+   "file": "album_trike.png",
+   "w": 528,
+   "h": 384,
+   "bytes": 21620
+  },
+  {
+   "file": "album_trex.png",
+   "w": 528,
+   "h": 384,
+   "bytes": 14988
+  },
+  {
+   "file": "album_brachio.png",
+   "w": 528,
+   "h": 384,
+   "bytes": 12991
+  },
+  {
+   "file": "album_steg.png",
+   "w": 528,
+   "h": 384,
+   "bytes": 17036
+  },
+  {
+   "file": "album_ptero.png",
+   "w": 528,
+   "h": 384,
+   "bytes": 16089
+  },
+  {
+   "file": "album_sarc.png",
+   "w": 528,
+   "h": 384,
+   "bytes": 9916
+  },
+  {
+   "file": "album_mega.png",
+   "w": 528,
+   "h": 384,
+   "bytes": 15273
+  },
+  {
+   "file": "album_anky.png",
+   "w": 528,
+   "h": 384,
+   "bytes": 22831
+  },
+  {
+   "file": "album_para.png",
+   "w": 528,
+   "h": 384,
+   "bytes": 17856
+  },
+  {
+   "file": "ico_book.png",
+   "w": 128,
+   "h": 128,
+   "bytes": 1747
+  },
+  {
+   "file": "ico_back.png",
+   "w": 128,
+   "h": 128,
+   "bytes": 1187
+  },
+  {
+   "file": "ico_left.png",
+   "w": 128,
+   "h": 128,
+   "bytes": 1414
+  },
+  {
+   "file": "ico_right.png",
+   "w": 128,
+   "h": 128,
+   "bytes": 1489
+  },
+  {
+   "file": "ico_star.png",
+   "w": 128,
+   "h": 128,
+   "bytes": 2429
+  },
+  {
+   "file": "ico_star_off.png",
+   "w": 128,
+   "h": 128,
+   "bytes": 2120
+  },
+  {
+   "file": "ico_heart.png",
+   "w": 128,
+   "h": 128,
+   "bytes": 2128
+  },
+  {
+   "file": "ico_heart_off.png",
+   "w": 128,
+   "h": 128,
+   "bytes": 1784
+  },
+  {
+   "file": "ico_paw.png",
+   "w": 128,
+   "h": 128,
+   "bytes": 2141
+  },
+  {
+   "file": "ico_paw_off.png",
+   "w": 128,
+   "h": 128,
+   "bytes": 2029
+  },
+  {
+   "file": "ico_camera.png",
+   "w": 128,
+   "h": 128,
+   "bytes": 3446
+  },
+  {
+   "file": "ico_camera_off.png",
+   "w": 128,
+   "h": 128,
+   "bytes": 1593
+  },
+  {
+   "file": "ico_home.png",
+   "w": 128,
+   "h": 128,
+   "bytes": 3253
+  },
+  {
+   "file": "ico_mystery.png",
+   "w": 128,
+   "h": 128,
+   "bytes": 3857
+  },
+  {
+   "file": "ico_star_small.png",
+   "w": 128,
+   "h": 128,
+   "bytes": 1982
+  },
+  {
+   "file": "ico_snack_small.png",
+   "w": 128,
+   "h": 128,
+   "bytes": 3579
+  },
+  {
+   "file": "badge_first.png",
+   "w": 128,
+   "h": 128,
+   "bytes": 4798
+  },
+  {
+   "file": "badge_spotter.png",
+   "w": 128,
+   "h": 128,
+   "bytes": 6020
+  },
+  {
+   "file": "badge_friend.png",
+   "w": 128,
+   "h": 128,
+   "bytes": 5333
+  },
+  {
+   "file": "badge_photo.png",
+   "w": 128,
+   "h": 128,
+   "bytes": 6048
+  },
+  {
+   "file": "badge_diver.png",
+   "w": 128,
+   "h": 128,
+   "bytes": 5519
+  },
+  {
+   "file": "badge_sky.png",
+   "w": 128,
+   "h": 128,
+   "bytes": 5724
+  },
+  {
+   "file": "badge_all.png",
+   "w": 128,
+   "h": 128,
+   "bytes": 5791
+  }
+ ]
+}

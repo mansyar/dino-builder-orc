@@ -1,0 +1,361 @@
+/// The Dino Book (Phase 3): a page for each of the nine dinos with its portrait, sticker status, home,
+/// what has been found and photographed in the habitat, stars and snacks, its latest polaroids, and the
+/// seven badges. Opened from the pick and "built" screens; the habitat (Phase 4/5) writes the found,
+/// friend, photo, star, snack and dive records that the pages show.
+namespace game
+
+const ALBUM_OVERLAY: u32 = 0x183454
+const ALBUM_NAVY: u32 = 0x2C5D8F
+const ALBUM_CREAM: u32 = 0xFFF6E6
+const ALBUM_FRAME: u32 = 0xD6ECF7
+const ALBUM_EDGE: u32 = 0xD8B98A
+const ALBUM_GOLD: u32 = 0xB8791A
+const ALBUM_GREEN: u32 = 0x3C7A3F
+const ALBUM_GREY: u32 = 0x9A8F7E
+const ALBUM_BROWN: u32 = 0xB08A57
+const ALBUM_OFF_BG: u32 = 0xF1ECE2
+const ALBUM_OFF_EDGE: u32 = 0xE2D9C8
+const ALBUM_OFF_INK: u32 = 0xA9A39A
+
+/// Where a photo was taken, in the order the save stores it (Clay: placeNameAt).
+const ALBUM_IDS: [str; 9] = ["trike", "trex", "brachio", "steg", "ptero", "sarc", "mega", "anky", "para"]
+const ALBUM_PLACES: [str; 5] = ["Deep Lake", "Lake Shore", "Forest Glade", "Green Hills", "Sunny Meadow"]
+const ALBUM_BADGES: [str; 7] = ["First Build", "Spotter", "Friend", "Photo", "Diver", "Sky", "All 9"]
+const ALBUM_BADGE_FILES: [str; 7] = ["art/badge_first.png", "art/badge_spotter.png", "art/badge_friend.png", "art/badge_photo.png", "art/badge_diver.png", "art/badge_sky.png", "art/badge_all.png"]
+
+/// The album button on the pick and built screens, anchored to .Bottom.
+const ALBUM_BTN_X: f32 = -56.0
+const ALBUM_BTN_Y: f32 = 3.0
+const ALBUM_BTN_S: f32 = 9.0
+
+const ALBUM_W: f32 = 132.0
+const ALBUM_H: f32 = 86.0
+
+/// The pick screen's book button.
+pub fn draw_book_button(mut p: kit.Picture) {
+    p.words.box(.Bottom, ALBUM_BTN_X, ALBUM_BTN_Y - 0.9, ALBUM_BTN_S, ALBUM_BTN_S, 4.5, kit.rgb(0xD8DEE6))
+    p.words.box(.Bottom, ALBUM_BTN_X, ALBUM_BTN_Y, ALBUM_BTN_S, ALBUM_BTN_S, 4.5, kit.rgb(0xFFFFFF))
+    p.words.image(.Bottom, ALBUM_BTN_X, ALBUM_BTN_Y + 1.8, 5.4, 5.4, "art/ico_book.png", 1.0)
+}
+
+pub fn tap_book(i: kit.Input) -> bool { kit.over_at(i.now, .Bottom, ALBUM_BTN_X, ALBUM_BTN_Y - 0.9, ALBUM_BTN_S, ALBUM_BTN_S + 0.9) }
+
+fn bit_on(mask: u32, i: u32) -> bool { ((mask >> i) & 1u32) != 0u32 }
+
+fn count_bits(mask: u32) -> u32 {
+    let n = 0u32
+    for i in 0..12u32 { if bit_on(mask, i) { n += 1 } }
+    n
+}
+
+fn page_built(g: Play, page: u32) -> bool { bit_on(g.built, page) }
+
+fn photos_of(g: Play, page: u32) -> u32 {
+    let n = 0u32
+    for k in 0..g.photo_count { if g.photo_dino[k] == page { n += 1 } }
+    n
+}
+
+fn badge_got(g: Play, i: u32) -> bool {
+    if i == 0 { built_count(g) >= 1 }
+    else if i == 1 { g.found != 0 }
+    else if i == 2 { g.pets != 0 }
+    else if i == 3 { g.photo_count > 0 }
+    else if i == 4 { g.dived }
+    else if i == 5 { bit_on(g.found, 4) }
+    else { g.built == 511 }
+}
+
+fn badges_count(g: Play) -> u32 {
+    let n = 0u32
+    for i in 0..7u32 { if badge_got(g, i) { n += 1 } }
+    n
+}
+
+fn photo_codes(g: Play) -> [i64; 48] {
+    let out: [i64; 48] = [0; 48]
+    for k in 0..48u32 {
+        if k < g.photo_count { out[k] = (g.photo_dino[k] * 8u32 + g.photo_place[k]).to_i64() }
+    }
+    out
+}
+
+/// Adds a photo to the book; the oldest one makes room when 48 are kept already.
+fn note_photo(mut g: Play, who: u32, place: u32) {
+    if g.photo_count >= 48 {
+        for k in 0..47u32 {
+            g.photo_dino[k] = g.photo_dino[k + 1]
+            g.photo_place[k] = g.photo_place[k + 1]
+        }
+        g.photo_count = 47
+    }
+    g.photo_dino[g.photo_count] = who
+    g.photo_place[g.photo_count] = if place > 4u32 { 4u32 } else { place }
+    g.photo_count += 1
+}
+
+fn save_progress(g: Play, mut s: kit.Save) {
+    s.count("built", g.built.to_i64())
+    s.count("found", g.found.to_i64())
+    s.count("pets", g.pets.to_i64())
+    s.flag("dived", g.dived)
+    s.count("stars", g.stars.to_i64())
+    s.count("snacks", g.snacks.to_i64())
+    s.count("fetch", g.fetch.to_i64())
+    s.count("photo_count", g.photo_count.to_i64())
+    s.counts("photos", photo_codes(g))
+}
+
+fn load_progress(mut g: Play, s: kit.Saved) -> bool {
+    let had = if s.count("built", 0, 511) is .Some(v) { g.built = v.to_u32(); true } else { false }
+    if s.count("found", 0, 511) is .Some(v) { g.found = v.to_u32() }
+    if s.count("pets", 0, 511) is .Some(v) { g.pets = v.to_u32() }
+    if s.flag("dived") is .Some(v) { g.dived = v }
+    if s.count("stars", 0, 4095) is .Some(v) { g.stars = v.to_u32() }
+    if s.count("snacks", 0, 99999) is .Some(v) { g.snacks = v.to_u32() }
+    if s.count("fetch", 0, 99999) is .Some(v) { g.fetch = v.to_u32() }
+    if s.count("photo_count", 0, 48) is .Some(v) { g.photo_count = v.to_u32() }
+    if s.counts("photos", 48, 0, 287) is .Some(codes) {
+        for k in 0..48u32 {
+            if k < g.photo_count {
+                let c = codes[k.to_u64()].to_u32()
+                g.photo_dino[k] = (c / 8u32) % 9u32
+                let pl = c % 8u32
+                g.photo_place[k] = if pl > 4u32 { 4u32 } else { pl }
+            }
+        }
+    }
+    had
+}
+
+/// Copies the saved progress from one Play to the next (used when the pick screen restarts).
+fn copy_progress(mut to: Play, from: Play) {
+    to.found = from.found
+    to.pets = from.pets
+    to.dived = from.dived
+    to.stars = from.stars
+    to.snacks = from.snacks
+    to.fetch = from.fetch
+    to.photo_count = from.photo_count
+    to.photo_dino = from.photo_dino
+    to.photo_place = from.photo_place
+}
+
+/// Test and picture scene: a book with some history behind it (four dinos built, five found, photos...).
+fn album_demo(mut g: Play) {
+    g.built = 1u32 | 2u32 | 8u32 | 16u32
+    g.found = 1u32 | 2u32 | 4u32 | 16u32 | 32u32
+    g.pets = 1u32 | 2u32
+    g.stars = 31u32
+    g.snacks = 4u32
+    g.fetch = 3u32
+    g.photo_count = 0
+    note_photo(mut g, 0, 4)
+    note_photo(mut g, 1, 1)
+    note_photo(mut g, 1, 2)
+    note_photo(mut g, 1, 4)
+    note_photo(mut g, 1, 3)
+    g.who = 1
+    g.begun = true
+    g.mode = MODE_ALBUM
+    g.album_from = MODE_PICK
+    g.album_page = 1
+    g.pose = POSE_PICK
+}
+
+/// Scene: the same book open on a dino that has been found but not built yet.
+fn album_locked(mut g: Play) {
+    album_demo(mut g)
+    g.album_page = 2
+    g.who = 2
+    g.built = 1u32 | 2u32 | 8u32
+}
+
+/// Scene: the pick screen's "built" state for T-Rex (TAKE APART / ALL DONE and the book button).
+fn built_demo(mut g: Play) {
+    g.built = 2u32
+    g.who = 1
+    g.begun = true
+    g.mode = MODE_BUILT
+    g.pose = POSE_PICK
+    g.cam_eye = PICK_EYE
+    g.cam_look = PICK_LOOK
+    g.cam_lens = LENS
+}
+
+// ---------- opening, closing and flipping ----------
+fn open_album(mut g: Play, mut s: kit.Sound) {
+    g.album_from = g.mode
+    g.album_page = g.who
+    g.mode = MODE_ALBUM
+    g.idle = 0.0
+    g.pick_pop = 1.0
+    g.turn = 0.0
+    g.shout = -1.0
+    s.play(.Own(S_CLICK), kit.How { loud: 0.7, pitch: 1.1 })
+}
+
+fn close_album(mut g: Play, mut s: kit.Sound) {
+    g.mode = g.album_from
+    s.play(.Own(S_CLICK), kit.How { loud: 0.7, pitch: 0.95 })
+}
+
+fn flip_album(mut g: Play, step: i64, mut s: kit.Sound) {
+    g.album_page = wrap_dino(g.album_page.to_i64() + step)
+    s.play(.Own(S_CLICK), kit.How { loud: 0.7, pitch: 1.25 })
+}
+
+// The buttons of the open book, in .Middle units (picture centre, +y down).
+const A_CLOSE_X: f32 = -59.0
+const A_CLOSE_Y: f32 = -35.5
+const A_CLOSE_S: f32 = 9.0
+const A_PREV_X: f32 = -62.0
+const A_NEXT_X: f32 = 62.0
+const A_ARROW_Y: f32 = -3.0
+const A_ARROW_S: f32 = 10.0
+
+fn tap_mid(i: kit.Input, x: f32, y: f32, w: f32, h: f32) -> bool {
+    let mx = i.now.point_x * 50.0
+    let my = -i.now.point_y * 50.0
+    (mx - x).abs() <= w * 0.5 && (my - y).abs() <= h * 0.5
+}
+
+fn album_step(mut g: Play, i: kit.Input, mut s: kit.Sound) {
+    g.idle += kit.STEP
+    if i.pressed(RESTART) || i.pressed(BOOK) {
+        close_album(mut g, mut s)
+        return
+    }
+    if i.pressed(LEFT) {
+        flip_album(mut g, -1, mut s)
+    } else if i.pressed(RIGHT) {
+        flip_album(mut g, 1, mut s)
+    } else if i.pressed(BEGIN) {
+        if tap_mid(i, A_CLOSE_X, A_CLOSE_Y, A_CLOSE_S + 2.0, A_CLOSE_S + 2.0) {
+            close_album(mut g, mut s)
+        } else if tap_mid(i, A_PREV_X, A_ARROW_Y, A_ARROW_S + 3.0, A_ARROW_S + 3.0) {
+            flip_album(mut g, -1, mut s)
+        } else if tap_mid(i, A_NEXT_X, A_ARROW_Y, A_ARROW_S + 3.0, A_ARROW_S + 3.0) {
+            flip_album(mut g, 1, mut s)
+        }
+    }
+}
+
+// ---------- drawing the book ----------
+fn round_button_mid(mut p: kit.Picture, x: f32, y: f32, size: f32, icon: str, icon_size: f32) {
+    p.words.box(.Middle, x, y + 0.8, size, size, size * 0.5, kit.rgb(0xD8DEE6))
+    p.words.box(.Middle, x, y, size, size, size * 0.5, kit.rgb(0xFFFFFF))
+    p.words.image(.Middle, x, y, icon_size, icon_size, icon, 1.0)
+}
+
+fn chip(mut p: kit.Picture, cx: f32, cy: f32, w: f32, on: bool, on_bg: u32, on_edge: u32, on_ink: u32, icon_on: str, icon_off: str, label: str) {
+    let bg: u32 = if on { on_bg } else { ALBUM_OFF_BG }
+    let edge: u32 = if on { on_edge } else { ALBUM_OFF_EDGE }
+    let ink: u32 = if on { on_ink } else { ALBUM_OFF_INK }
+    p.words.box(.Middle, cx, cy + 0.55, w, 5.4, 2.7, kit.rgb(edge))
+    p.words.box(.Middle, cx, cy, w, 5.4, 2.7, kit.rgb(bg))
+    p.words.image(.Middle, cx - w * 0.5 + 2.9, cy, 4.0, 4.0, if on { icon_on } else { icon_off }, 1.0)
+    p.words.text(.Middle, cx + 2.3, cy, 3.1, kit.rgb(ink), label)
+}
+
+fn polaroid(mut p: kit.Picture, x: f32, y: f32, art: str, caption: str) {
+    p.words.box(.Middle, x, y + 0.5, 15.5, 18.0, 1.4, kit.rgb(0xE8DCC4))
+    p.words.box(.Middle, x, y, 15.5, 18.0, 1.4, kit.rgb(0xFFFFFF))
+    p.words.box(.Middle, x, y - 3.2, 13.2, 10.6, 0.8, kit.rgb(0xD9EEF8))
+    p.words.image(.Middle, x, y - 3.2, 11.5, 8.4, art, 1.0)
+    p.words.text(.Middle, x, y + 4.9, 2.2, kit.rgb(0x5B6B7A), caption)
+}
+
+fn empty_polaroid(mut p: kit.Picture, x: f32, y: f32, icon: str, icon_dim: f32, caption: str) {
+    p.words.box(.Middle, x, y, 16.0, 18.5, 1.6, kit.rgb(0xCDB896))
+    p.words.box(.Middle, x, y, 14.9, 17.4, 1.1, kit.rgb(0xF7F2E7))
+    p.words.image(.Middle, x, y - 2.6, 5.4, 5.4, icon, icon_dim)
+    p.words.text(.Middle, x, y + 5.0, 2.1, kit.rgb(0x9A8F7E), caption)
+}
+
+fn album_hud(mut p: kit.Picture, g: Play) {
+    // Dim the room behind, then the book itself: shadow, white border, cream paper.
+    p.words.box(.Middle, 0.0, 0.0, 320.0, 220.0, 0.0, kit.rgb(ALBUM_OVERLAY).faded(0.36))
+    p.words.box(.Middle, 0.0, 2.6, ALBUM_W, ALBUM_H, 6.0, kit.rgb(ALBUM_EDGE))
+    p.words.box(.Middle, 0.0, 0.0, ALBUM_W, ALBUM_H, 6.0, kit.rgb(0xFFFFFF))
+    p.words.box(.Middle, 0.0, 0.0, ALBUM_W - 4.8, ALBUM_H - 4.8, 4.6, kit.rgb(ALBUM_CREAM))
+
+    // Header.
+    round_button_mid(mut p, A_CLOSE_X, A_CLOSE_Y, A_CLOSE_S, "art/ico_back.png", 4.2)
+    p.words.image(.Middle, -17.0, -36.2, 4.8, 4.8, "art/ico_book.png", 1.0)
+    p.words.text(.Middle, 3.5, -36.2, 5.6, kit.rgb(ALBUM_NAVY), "My Dino Book")
+    p.words.box(.Middle, 44.0, -35.6, 17.0, 6.0, 3.0, kit.rgb(0x3AA8D4))
+    p.words.text(.Middle, 44.0, -36.2, 3.6, kit.rgb(0xFFFFFF), "${built_count(g)} / 9")
+
+    // Page arrows.
+    round_button_mid(mut p, A_PREV_X, A_ARROW_Y, A_ARROW_S, "art/ico_left.png", 5.0)
+    round_button_mid(mut p, A_NEXT_X, A_ARROW_Y, A_ARROW_S, "art/ico_right.png", 5.0)
+
+    let page = g.album_page
+    let built = page_built(g, page)
+    let xc: f32 = 25.0
+
+    // Left: the portrait, dimmed under a mystery mark until the dino has been built.
+    p.words.box(.Middle, -36.0, -14.5, 48.2, 36.2, 4.2, kit.rgb(0xFFFFFF))
+    p.words.box(.Middle, -36.0, -14.5, 46.6, 34.6, 3.4, kit.rgb(ALBUM_FRAME))
+    let art = "art/album_${ALBUM_IDS[page]}.png"
+    p.words.image(.Middle, -36.0, -14.5, 41.0, 29.8, art, if built { 1.0 } else { 0.3 })
+    if !built {
+        p.words.image(.Middle, -36.0, -14.5, 11.0, 11.0, "art/ico_mystery.png", 1.0)
+    }
+
+    // Right: name, sticker, home.
+    p.words.text(.Middle, xc, -30.0, 6.2, kit.rgb(ALBUM_NAVY), NAMES[page])
+    p.words.image(.Middle, 3.0, -24.6, 4.6, 4.6, if built { "art/ico_star.png" } else { "art/ico_star_off.png" }, 1.0)
+    p.words.text(.Middle, 29.5, -24.6, 3.6, kit.rgb(if built { ALBUM_GOLD } else { ALBUM_GREY }), if built { "Sticker earned!" } else { "Build me!" })
+    p.words.image(.Middle, 3.0, -19.4, 4.2, 4.2, "art/ico_home.png", 1.0)
+    p.words.text(.Middle, 29.5, -19.4, 3.4, kit.rgb(if built { ALBUM_GREEN } else { ALBUM_GREY }), if built { "Lives in ${HOMES[page]}" } else { "Waiting for you in the habitat" })
+
+    // Chips: found, friend, photos of this dino; stars and snacks on the second row.
+    let found = bit_on(g.found, page)
+    let friend = bit_on(g.pets, page)
+    let mine = photos_of(g, page)
+    let stars = count_bits(g.stars)
+    chip(mut p, 9.8, -13.0, 15.5, found, 0xFFF3C9, 0xE7C069, 0xA36A00, "art/ico_heart.png", "art/ico_heart_off.png", "Found")
+    chip(mut p, 27.8, -13.0, 17.2, friend, 0xFFF3C9, 0xE7C069, 0xA36A00, "art/ico_paw.png", "art/ico_paw_off.png", "Friend")
+    chip(mut p, 43.0, -13.0, 10.0, mine > 0, 0xD9F2FB, 0x9FD2E8, 0x1C6B96, "art/ico_camera.png", "art/ico_camera_off.png", "${mine}")
+    chip(mut p, 11.6, -6.8, 18.9, stars > 0, 0xFFF3C9, 0xE7C069, 0xA36A00, "art/ico_star_small.png", "art/ico_star_small.png", "${stars} / 12")
+    chip(mut p, 28.8, -6.8, 12.2, g.snacks > 0, 0xE3F4E3, 0xB5DFB6, 0x3C7A3F, "art/ico_snack_small.png", "art/ico_snack_small.png", "${g.snacks}")
+
+    // Polaroid strip: up to four latest photos of this dino, or one empty frame inviting a photo.
+    p.words.text(.Middle, xc, -1.6, 2.9, kit.rgb(ALBUM_BROWN), "Photos")
+    let skip = if mine > 4 { mine - 4 } else { 0 }
+    let seen = 0u32
+    let drawn = 0u32
+    for k in 0..g.photo_count {
+        if g.photo_dino[k] == page {
+            if seen >= skip {
+                let px = -0.65 + 17.1 * drawn.to_f32()
+                polaroid(mut p, px, 11.5, "art/album_${ALBUM_IDS[g.photo_dino[k]]}.png", ALBUM_PLACES[g.photo_place[k]])
+                drawn += 1
+            }
+            seen += 1
+        }
+    }
+    if drawn == 0u32 {
+        empty_polaroid(mut p, -0.65, 11.5, "art/ico_camera_off.png", if built { 1.0 } else { 0.6 }, if built { "Take a photo!" } else { "..." })
+    }
+
+    // Badges row.
+    for i in 0..7u32 {
+        let bx = -49.5 + 16.5 * i.to_f32()
+        let got = badge_got(g, i)
+        p.words.image(.Middle, bx, 26.6, 8.6, 8.6, ALBUM_BADGE_FILES[i], if got { 1.0 } else { 0.3 })
+        p.words.text(.Middle, bx, 34.4, 2.5, kit.rgb(if got { ALBUM_NAVY } else { 0x9A9AA6 }), ALBUM_BADGES[i])
+    }
+
+    // Nine dots: which are built (gold) and which page is open (blue ring).
+    for i in 0..DINO_COUNT {
+        let dx = -14.4 + 3.6 * i.to_f32()
+        if i == page {
+            p.words.box(.Middle, dx, 39.2, 4.3, 4.3, 2.15, kit.rgb(0x41B6D9))
+        }
+        let col: u32 = if page_built(g, i) { 0xFFC436 } else { 0xE4D4B8 }
+        p.words.box(.Middle, dx, 39.2, 2.5, 2.5, 1.25, kit.rgb(col))
+    }
+}

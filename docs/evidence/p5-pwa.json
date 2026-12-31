@@ -1,0 +1,70 @@
+{
+ "command": "pwa",
+ "publish": "D:\\Projects\\dino-builder-orc\\publish",
+ "build": "9a5bd9997345",
+ "cacheName": "dino-builder-9a5bd9997345",
+ "shellFiles": 27,
+ "shellBytes": 2353631,
+ "assetFiles": 100,
+ "assetBytes": 6320387,
+ "icons": [
+  {
+   "file": "icons/icon-192.png",
+   "size": 192,
+   "bytes": 68195
+  },
+  {
+   "file": "icons/icon-512.png",
+   "size": 512,
+   "bytes": 439066
+  },
+  {
+   "file": "icons/icon-maskable-192.png",
+   "size": 192,
+   "bytes": 51204
+  },
+  {
+   "file": "icons/icon-maskable-512.png",
+   "size": 512,
+   "bytes": 300826
+  },
+  {
+   "file": "icons/apple-touch-icon.png",
+   "size": 180,
+   "bytes": 62947
+  }
+ ],
+ "iconsGenerated": true,
+ "manifest": "manifest.webmanifest",
+ "serviceWorker": "sw.js",
+ "indexHtmlBytes": 20564,
+ "shell": [
+  "index.html",
+  "again.js",
+  "controls.js",
+  "game.js",
+  "game.wasm",
+  "gpu-check.html",
+  "heard.js",
+  "host.js",
+  "icons/apple-touch-icon.png",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "icons/icon-maskable-192.png",
+  "icons/icon-maskable-512.png",
+  "letters.ttf",
+  "licences.html",
+  "link.js",
+  "main.js",
+  "manifest.webmanifest",
+  "memory.js",
+  "play.js",
+  "saves.js",
+  "sound-worker.js",
+  "sound.js",
+  "stats.js",
+  "thumbs.js",
+  "words.js",
+  "worker.js"
+ ]
+}

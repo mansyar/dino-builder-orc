@@ -1,0 +1,173 @@
+{
+ "command": "see",
+ "verdict": "pass",
+ "exit": 0,
+ "problems": [],
+ "file": "../docs/p5-album-locked.png",
+ "step": 60,
+ "seconds": 1,
+ "camera": {
+  "eye": [
+   0.30000001192092896,
+   1.899999976158142,
+   3.4200000762939453
+  ],
+  "ahead": [
+   -0.08307349681854248,
+   -0.3710615932941437,
+   -0.9248849153518677
+  ],
+  "up": [
+   -0.03319524973630905,
+   0.928608238697052,
+   -0.36957377195358276
+  ],
+  "lens": 36.00000100179127,
+  "near": 0.10000000149011612
+ },
+ "drawn": {
+  "passes": 24,
+  "draws": 61,
+  "instances": 203,
+  "triangles": 266725,
+  "lights": {
+   "selected": 0,
+   "total": 0,
+   "rejected": 0,
+   "prioritySelected": 0,
+   "priorityRejected": 0,
+   "cap": 12
+  },
+  "things": {
+   "total": 55,
+   "seen": 36
+  },
+  "memory": {
+   "textureBytes": 9437200,
+   "screenBytes": 53391208,
+   "bufferBytes": 29987456,
+   "wasmBytes": 63569920,
+   "peakWaitingBytes": 24324600,
+   "heaviestModels": [
+    {
+     "path": "assets/wrench.glb",
+     "bytes": 4494972,
+     "textureBytes": 4194300,
+     "geometryBytes": 300672,
+     "pictures": 3,
+     "maxSide": 512
+    },
+    {
+     "path": "assets/screwdriver.glb",
+     "bytes": 4479356,
+     "textureBytes": 4194300,
+     "geometryBytes": 285056,
+     "pictures": 3,
+     "maxSide": 512
+    },
+    {
+     "path": "assets/dinos/anky/body.glb",
+     "bytes": 1933120,
+     "textureBytes": 0,
+     "geometryBytes": 1933120,
+     "pictures": 0,
+     "maxSide": 0
+    },
+    {
+     "path": "assets/dinos/anky/tail.glb",
+     "bytes": 1281056,
+     "textureBytes": 0,
+     "geometryBytes": 1281056,
+     "pictures": 0,
+     "maxSide": 0
+    },
+    {
+     "path": "assets/screw.glb",
+     "bytes": 1206300,
+     "textureBytes": 1048572,
+     "geometryBytes": 157728,
+     "pictures": 3,
+     "maxSide": 256
+    }
+   ]
+  },
+  "words": 75,
+  "width": 1280,
+  "height": 720
+ },
+ "look": {
+  "colours": 50874,
+  "most": "#e3d6b7",
+  "share": 0.013
+ },
+ "numbers": {
+  "state": "playing",
+  "dino": 2,
+  "who": 2,
+  "name": "Brachiosaurus",
+  "begun": true,
+  "turn": 0,
+  "orbit": 0,
+  "hop": 0,
+  "shouting": false,
+  "ticks": 60,
+  "mode": 5,
+  "built": 3,
+  "sticker": false,
+  "yaw": 0,
+  "spinning": false,
+  "active": -1,
+  "dragging": false,
+  "hover": -1,
+  "cel": 0,
+  "part0": 0,
+  "part1": 0,
+  "part2": 0,
+  "part3": 0,
+  "part4": 0,
+  "part5": 0,
+  "screw0": 0,
+  "sp0": 0,
+  "screw1": 0,
+  "sp1": 0,
+  "screw2": 0,
+  "sp2": 0,
+  "screw3": 0,
+  "sp3": 0,
+  "screw4": 0,
+  "sp4": 0,
+  "screw5": 0,
+  "sp5": 0,
+  "screw6": 0,
+  "sp6": 0,
+  "placed": 0,
+  "tray": 6,
+  "loose": 0,
+  "tight": 0,
+  "album": true,
+  "album_page": 2,
+  "album_name": "Brachiosaurus",
+  "page_built": false,
+  "page_found": true,
+  "page_friend": false,
+  "page_photos": 0,
+  "badges": 5,
+  "badge0": true,
+  "badge1": true,
+  "badge2": true,
+  "badge3": true,
+  "badge4": false,
+  "badge5": true,
+  "badge6": false,
+  "found": 5,
+  "pets": 2,
+  "dived": false,
+  "stars": 5,
+  "snacks": 4,
+  "photos": 5
+ },
+ "width": 1280,
+ "height": 720,
+ "pictures": 1,
+ "drawnIn": "software"
+}

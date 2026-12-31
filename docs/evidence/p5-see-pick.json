@@ -1,0 +1,287 @@
+{
+ "command": "see",
+ "verdict": "pass",
+ "exit": 0,
+ "problems": [],
+ "file": "../docs/p5-pick.png",
+ "step": 220,
+ "seconds": 3.667,
+ "camera": {
+  "eye": [
+   0.30000001192092896,
+   1.899999976158142,
+   3.4200000762939453
+  ],
+  "ahead": [
+   -0.08307349681854248,
+   -0.3710615932941437,
+   -0.9248849153518677
+  ],
+  "up": [
+   -0.03319524973630905,
+   0.928608238697052,
+   -0.36957377195358276
+  ],
+  "lens": 36.00000100179127,
+  "near": 0.10000000149011612
+ },
+ "drawn": {
+  "passes": 24,
+  "draws": 61,
+  "instances": 203,
+  "triangles": 313677,
+  "lights": {
+   "selected": 0,
+   "total": 0,
+   "rejected": 0,
+   "prioritySelected": 0,
+   "priorityRejected": 0,
+   "cap": 12
+  },
+  "things": {
+   "total": 55,
+   "seen": 36
+  },
+  "memory": {
+   "textureBytes": 9437200,
+   "screenBytes": 53391208,
+   "bufferBytes": 29987456,
+   "wasmBytes": 63569920,
+   "peakWaitingBytes": 24324600,
+   "heaviestModels": [
+    {
+     "path": "assets/wrench.glb",
+     "bytes": 4494972,
+     "textureBytes": 4194300,
+     "geometryBytes": 300672,
+     "pictures": 3,
+     "maxSide": 512
+    },
+    {
+     "path": "assets/screwdriver.glb",
+     "bytes": 4479356,
+     "textureBytes": 4194300,
+     "geometryBytes": 285056,
+     "pictures": 3,
+     "maxSide": 512
+    },
+    {
+     "path": "assets/dinos/anky/body.glb",
+     "bytes": 1933120,
+     "textureBytes": 0,
+     "geometryBytes": 1933120,
+     "pictures": 0,
+     "maxSide": 0
+    },
+    {
+     "path": "assets/dinos/anky/tail.glb",
+     "bytes": 1281056,
+     "textureBytes": 0,
+     "geometryBytes": 1281056,
+     "pictures": 0,
+     "maxSide": 0
+    },
+    {
+     "path": "assets/screw.glb",
+     "bytes": 1206300,
+     "textureBytes": 1048572,
+     "geometryBytes": 157728,
+     "pictures": 3,
+     "maxSide": 256
+    }
+   ]
+  },
+  "words": 18,
+  "width": 1280,
+  "height": 720
+ },
+ "look": {
+  "colours": 53308,
+  "most": "#e3d6b7",
+  "share": 0.013
+ },
+ "numbers": {
+  "state": "playing",
+  "dino": 8,
+  "who": 8,
+  "name": "Parasaurolophus",
+  "begun": true,
+  "turn": 0.24,
+  "orbit": 0,
+  "hop": 0,
+  "shouting": false,
+  "ticks": 32,
+  "mode": 0,
+  "built": 0,
+  "sticker": false,
+  "yaw": 0,
+  "spinning": false,
+  "active": -1,
+  "dragging": false,
+  "hover": -1,
+  "cel": 0,
+  "part0": 0,
+  "part1": 0,
+  "part2": 0,
+  "part3": 0,
+  "part4": 0,
+  "part5": 0,
+  "screw0": 0,
+  "sp0": 0,
+  "screw1": 0,
+  "sp1": 0,
+  "screw2": 0,
+  "sp2": 0,
+  "screw3": 0,
+  "sp3": 0,
+  "screw4": 0,
+  "sp4": 0,
+  "screw5": 0,
+  "sp5": 0,
+  "screw6": 0,
+  "sp6": 0,
+  "placed": 0,
+  "tray": 6,
+  "loose": 0,
+  "tight": 0,
+  "album": false,
+  "album_page": 0,
+  "album_name": "Triceratops",
+  "page_built": false,
+  "page_found": false,
+  "page_friend": false,
+  "page_photos": 0,
+  "badges": 0,
+  "badge0": false,
+  "badge1": false,
+  "badge2": false,
+  "badge3": false,
+  "badge4": false,
+  "badge5": false,
+  "badge6": false,
+  "found": 0,
+  "pets": 0,
+  "dived": false,
+  "stars": 0,
+  "snacks": 0,
+  "photos": 0
+ },
+ "width": 1280,
+ "height": 720,
+ "pictures": 1,
+ "drawnIn": "software",
+ "expected": [
+  {
+   "line": 4,
+   "said": "expect state = playing",
+   "ok": true,
+   "got": "playing",
+   "step": 0
+  },
+  {
+   "line": 5,
+   "said": "expect dino = 0",
+   "ok": true,
+   "got": 0,
+   "step": 0
+  },
+  {
+   "line": 6,
+   "said": "expect begun = false",
+   "ok": true,
+   "got": false,
+   "step": 0
+  },
+  {
+   "line": 9,
+   "said": "expect begun = true",
+   "ok": true,
+   "got": true,
+   "step": 32
+  },
+  {
+   "line": 10,
+   "said": "expect dino = 1",
+   "ok": true,
+   "got": 1,
+   "step": 32
+  },
+  {
+   "line": 11,
+   "said": "expect name = T-Rex",
+   "ok": true,
+   "got": "T-Rex",
+   "step": 32
+  },
+  {
+   "line": 14,
+   "said": "expect dino = 2",
+   "ok": true,
+   "got": 2,
+   "step": 64
+  },
+  {
+   "line": 17,
+   "said": "expect dino = 1",
+   "ok": true,
+   "got": 1,
+   "step": 96
+  },
+  {
+   "line": 18,
+   "said": "expect turn < 0.5",
+   "ok": true,
+   "got": 0.24,
+   "step": 96
+  },
+  {
+   "line": 21,
+   "said": "expect shouting = true",
+   "ok": true,
+   "got": true,
+   "step": 107
+  },
+  {
+   "line": 23,
+   "said": "expect shouting = false",
+   "ok": true,
+   "got": false,
+   "step": 187
+  },
+  {
+   "line": 24,
+   "said": "expect hop = 0",
+   "ok": true,
+   "got": 0,
+   "step": 187
+  },
+  {
+   "line": 26,
+   "said": "expect dino = 0",
+   "ok": true,
+   "got": 0,
+   "step": 188
+  },
+  {
+   "line": 27,
+   "said": "expect shouting = false",
+   "ok": true,
+   "got": false,
+   "step": 188
+  },
+  {
+   "line": 30,
+   "said": "expect dino = 8",
+   "ok": true,
+   "got": 8,
+   "step": 220
+  },
+  {
+   "line": 31,
+   "said": "expect name = Parasaurolophus",
+   "ok": true,
+   "got": "Parasaurolophus",
+   "step": 220
+  }
+ ]
+}

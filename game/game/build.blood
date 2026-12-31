@@ -9,6 +9,7 @@ const MODE_BUILD: u32 = 1
 const MODE_CELEBRATE: u32 = 2
 const MODE_BUILT: u32 = 3
 const MODE_TAKEAPART: u32 = 4
+const MODE_ALBUM: u32 = 5
 
 const PS_TRAY: u32 = 0
 const PS_DRAG: u32 = 1
@@ -688,6 +689,10 @@ fn celebrate_step(mut g: Play, mut s: kit.Sound) {
 
 fn built_step(mut g: Play, i: kit.Input, mut s: kit.Sound) {
     g.idle += kit.STEP
+    if i.pressed(BOOK) || tap_book(i) {
+        open_album(mut g, mut s)
+        return
+    }
     if i.pressed(BEGIN) {
         if tap_bottom(i, BTN_APART_X, BTN_APART_Y, BTN_APART_W, BTN_APART_H) {
             start_takeapart(mut g, mut s)

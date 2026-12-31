@@ -1,0 +1,36 @@
+{
+ "command": "check",
+ "verdict": "pass",
+ "exit": 0,
+ "problems": [],
+ "unchecked": [
+  "files, shaders, sounds and 14 kept plays: left out by --tests",
+  "how it looks and whether it is fun: look with orc see, and let somebody play",
+  "speed: everything here is drawn in software",
+  "other browsers than Chromium",
+  "whether the game can be won: no kept play expects state = won",
+  "whether the game can be lost: no kept play expects state = lost"
+ ],
+ "checks": [
+  {
+   "name": "rules",
+   "ok": true,
+   "what": "the folder, the engine's copy, the plays can be read"
+  },
+  {
+   "name": "engine",
+   "ok": true,
+   "what": "ORC BLOOD 0.7.0 (commit c400a9460791), the same files as in this orc"
+  },
+  {
+   "name": "types",
+   "ok": true,
+   "what": "Blood's own check"
+  },
+  {
+   "name": "unit tests",
+   "ok": true,
+   "what": "game/album_tests.blood"
+  }
+ ]
+}
