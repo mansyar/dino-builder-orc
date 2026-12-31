@@ -1,0 +1,23 @@
+# The TURN button: tap it and the toy turntable turns half a circle, tap again and it comes back.
+seed 1
+level medium
+wait 2 point 0.0 -0.28
+hold begin 1
+wait 40
+expect mode = 1
+expect yaw = 0
+# TURN sits at the top right
+wait 1 point 1.44 0.82
+hold begin 1
+wait 10
+expect spinning = true
+expect sound.sfx_whoosh >= 1
+wait 90 point 1.44 0.82
+expect spinning = false
+expect yaw > 3.0
+# tap TURN again: back to the front, with the thud of it settling
+hold begin 1
+wait 100
+expect spinning = false
+expect yaw < 0.2
+expect sound.sfx_thud >= 2

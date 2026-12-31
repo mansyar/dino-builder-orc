@@ -1,0 +1,121 @@
+# Build the whole Triceratops: drag all six parts, tighten the four leg screws, let the
+# turntable turn the toy, tighten the three flank screws, cheer, collect the sticker.
+seed 1
+level medium
+# tap BUILD! at the bottom centre
+wait 2 point 0.0 -0.28
+hold begin 1
+wait 40
+expect mode = 1
+expect tray = 6
+expect loose = 1
+expect placed = 0
+expect sound.sfx_pop >= 1
+# --- drag the head from its tray home to the neck slot
+wait 1 point -0.876 0.124
+hold begin 4 point -0.876 0.124
+hold begin 10 point 0.047 0.267
+expect dragging = true
+wait 40
+expect placed = 1
+expect part0 = 4
+expect screw1 = 1
+expect sound.sfx_click >= 1
+# --- tail
+wait 1 point 1.141 -0.222
+hold begin 4 point 1.141 -0.222
+hold begin 10 point 0.077 0.353
+wait 40
+expect placed = 2
+expect part1 = 4
+expect screw2 = 1
+# --- LegFL
+wait 1 point -0.654 -0.405
+hold begin 4 point -0.654 -0.405
+hold begin 10 point -0.123 0.293
+wait 40
+expect placed = 3
+expect part2 = 4
+expect screw3 = 1
+# --- LegFR
+wait 1 point -0.317 -0.506
+hold begin 4 point -0.317 -0.506
+hold begin 10 point 0.138 0.271
+wait 40
+expect placed = 4
+expect part3 = 4
+expect screw4 = 1
+# --- LegBL
+wait 1 point 0.046 -0.551
+hold begin 4 point 0.046 -0.551
+hold begin 10 point -0.083 0.390
+wait 40
+expect placed = 5
+expect part4 = 4
+expect screw5 = 1
+# --- LegBR: after this the camera glides in close
+wait 1 point 0.440 -0.537
+hold begin 4 point 0.440 -0.537
+hold begin 10 point 0.164 0.370
+wait 60
+expect placed = 6
+expect tray = 0
+expect part5 = 4
+expect screw6 = 1
+expect loose = 7
+# --- LegFL screw (screwdriver, 1.1 s)
+wait 1 point -0.159 0.020
+hold begin 20 point -0.159 0.020
+expect active = 3
+expect sp3 > 0.2
+hold begin 55 point -0.159 0.020
+expect screw3 = 2
+expect tight = 1
+hold begin 70 point 0.0 0.9
+expect sound.sfx_clack >= 1
+expect sound.sfx_tick >= 1
+# --- LegFR screw
+wait 1 point 0.146 -0.010
+hold begin 80 point 0.146 -0.010
+expect screw4 = 2
+hold begin 70 point 0.0 0.9
+# --- LegBL screw (wrench)
+wait 1 point -0.109 0.130
+hold begin 80 point -0.109 0.130
+expect screw5 = 2
+hold begin 70 point 0.0 0.9
+# --- LegBR screw
+wait 1 point 0.177 0.105
+hold begin 80 point 0.177 0.105
+expect screw6 = 2
+expect loose = 3
+expect yaw = 0
+hold begin 70 point 0.0 0.9
+# --- the three flank screws are out of reach: the turntable turns by itself
+wait 200 point 0.0 0.9
+expect yaw > 3.0
+expect spinning = false
+# --- Body, Head and Tail screws are now in reach (close camera, turned away)
+wait 1 point 0.180 0.107
+hold begin 80 point 0.180 0.107
+expect screw0 = 2
+hold begin 70 point 0.0 0.9
+wait 1 point 0.159 0.252
+hold begin 80 point 0.159 0.252
+expect screw1 = 2
+hold begin 70 point 0.0 0.9
+wait 1 point 0.075 -0.050
+hold begin 80 point 0.075 -0.050
+expect screw2 = 2
+expect tight = 7
+expect mode = 2
+# --- cheer: RAWR at 0.62 s, sticker at 2.3 s, shelf at 4.7 s
+wait 30 point 0.0 0.9
+expect cel > 0.3
+expect sound.sfx_roar >= 1
+expect sound.sfx_whoosh >= 1
+wait 300 point 0.0 0.9
+expect sound.sfx_star >= 1
+expect mode = 3
+expect sticker = true
+expect built = 1

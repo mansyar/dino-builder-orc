@@ -1,11 +1,15 @@
-/// Dino Builder on ORC BLOOD 0.7.0 — Phase 1/2: the playroom pick screen, ORC-native.
+/// Dino Builder on ORC BLOOD 0.7.0 — Phase 2: the playroom. Pick a toy dino, drag its six parts from
+/// the tray onto the waiting body, hold each screw with the right tool until it is tight, cheer with a
+/// sticker, then hold the screws again to take the toy apart.
 ///
-/// Every model is made with `orc make` from formulas in `game/models/` (dino_sculpt.blood + dino-spec.mjs),
-/// written by tools/assets/write-models.mjs into game/game/rig_data.blood: the nine dinos are seven parts
-/// each (body, head, tail, four legs/wings/fins) and share one toy screw model. The playroom is built from
-/// kit shapes, the sounds are kit recipes, so nothing in the game comes from another engine.
+/// The nine dinos are the Clay-authored Dino Builder models converted to ORC standard one part a file by
+/// tools/assets/clay-dinos.mjs (assets/dinos/); the screw and the two tools are made with `orc make`
+/// (game/models/); the playroom, the words and the sounds are kit shapes, kit words and kit recipes.
+/// `build.blood` holds the build table and all its rules; this file holds the game trait, the pick screen,
+/// the cheer and the idle poses, and the room.
 namespace game
 
+// ---------- actions, in the order `about` names them ----------
 const LEFT: u32 = 0
 const RIGHT: u32 = 1
 const AHEAD: u32 = 2
@@ -33,12 +37,21 @@ const STAGE_X: f32 = 0.0
 const STAGE_Z: f32 = 0.15
 /// How fast the pick-screen dino turns on the mat, radians a second.
 const SPIN_SPEED: f32 = 0.45
-/// Camera poses: PICK on the mat, lens 38 degrees.
+/// Pick-screen camera: the dino rests turned a little so its face shows in three-quarter view.
 const PICK_EYE: kit.Vec3 = kit.Vec3 { x: 0.30, y: 1.90, z: 3.42 }
 const PICK_LOOK: kit.Vec3 = kit.Vec3 { x: 0.0, y: 0.56, z: 0.08 }
 const LENS: f32 = 36.0
-// Each toy rests turned a little so its face shows in three-quarter view.
 const DINO_REST: f32 = 0.45
+
+// pick-screen buttons, anchored to .Bottom
+const B_PREV_X: f32 = -58.0
+const B_ARROW_Y: f32 = 28.0
+const B_ARROW_W: f32 = 17.0
+const B_ARROW_H: f32 = 17.0
+const B_BUILD_Y: f32 = 28.0
+const B_BUILD_W: f32 = 46.0
+const B_BUILD_W2: f32 = 58.0
+const B_BUILD_H: f32 = 16.0
 
 const SUN: u32 = 0xFFEFD0
 const SKY: u32 = 0xD9E8F5
@@ -51,27 +64,120 @@ const PILL: u32 = 0xFFFFFF
 const NAMES: [str; 9] = ["Triceratops", "T-Rex", "Brachiosaurus", "Stegosaurus", "Pterodactyl", "Sarcosuchus", "Megalodon", "Ankylosaurus", "Parasaurolophus"]
 const HOMES: [str; 9] = ["Sunny Meadow", "Forest Glade", "West Shore", "Meadow Edge", "Open Sky", "Lake Shore", "Deep Lake", "Green Hills", "Tall Grass Meadow"]
 
+/// One short-lived picture effect: an expanding ring, a sparkle or a confetti burst.
+@derive(Copy)
+pub struct Fx {
+    pub at: kit.Vec3 = kit.Vec3 { x: 0.0, y: 0.0, z: 0.0 }
+    pub turn: kit.Turn = kit.Turn {}
+    /// Clock time when it began, seconds.
+    pub when: f32 = 0.0
+    pub kind: u32 = 0
+    pub colour: u32 = 0
+    /// Ring's widest radius, or how hard confetti flies.
+    pub size: f32 = 0.0
+    pub seed: u64 = 0
+}
+
 pub struct Play {
     seed: u64
     detail: u32
-    /// Which dino the pick screen shows, 0..8.
+    // ----- pick screen -----
+    /// Which dino is shown, 0..8.
     who: u32 = 0
     /// False until the first key, tap or thumb.
     begun: bool = false
     state: kit.State = .Playing
-    /// Turntable angle of the dino on the mat, radians. 0 faces the camera.
+    /// Turntable angle of the dino on the pick mat, radians. 0 faces the camera.
     turn: f32 = 0.0
-    /// Camera orbit around the mat, from a dragged mouse or finger.
-    orbit: f32 = 0.0
-    /// Height above the mat while the dino hops for joy.
+    /// Height above the mat while the pick-screen dino hops for joy.
     hop: f32 = 0.0
     rise: f32 = 0.0
-    /// Seconds since the last "RAWR" shout, for the shout text. Below zero: no shout.
+    /// Seconds since the last "RAWR" shout on the pick screen. Below zero: no shout.
     shout: f32 = -1.0
     ticks: u32 = 0
+    /// One bit a dino that has been built and won its sticker (bit `who`).
+    built: u32 = 0
+    /// Seconds since the dino popped in on the pick screen (scale animation).
+    pick_pop: f32 = 1.0
+    // ----- which screen -----
+    /// MODE_PICK, MODE_BUILD, MODE_CELEBRATE, MODE_BUILT or MODE_TAKEAPART (build.blood).
+    mode: u32 = 0
+    /// Seconds since the dino was built, for the idle sway.
+    idle: f32 = 0.0
+    // ----- camera -----
+    pose: u32 = 0
+    cam_eye: kit.Vec3 = kit.Vec3 { x: 0.30, y: 1.90, z: 3.42 }
+    cam_look: kit.Vec3 = kit.Vec3 { x: 0.0, y: 0.56, z: 0.08 }
+    cam_lens: f32 = 36.0
+    /// 0..1 of the glide from the old pose (cam_eye, cam_look, cam_lens) to the pose named by `pose`.
+    cam_k: f32 = 1.0
+    // ----- the build table -----
+    /// For each of the six drag slots (Head, Tail, LegFL, LegFR, LegBL, LegBR): PS_TRAY..PS_POP.
+    pstate: [u32; 6] = [0, 0, 0, 0, 0, 0]
+    /// 0..1 along the part's snap, return or pop animation.
+    pt: [f32; 6] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    pdur: [f32; 6] = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+    /// Where the part's root was when its snap, return or pop animation began.
+    pfrom: [kit.Vec3; 6] = [kit.Vec3 {}, kit.Vec3 {}, kit.Vec3 {}, kit.Vec3 {}, kit.Vec3 {}, kit.Vec3 {}]
+    pfrom_ry: [f32; 6] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    /// Slot being dragged, or -1.
+    drag: i64 = -1
+    /// Slot the dragged part would snap to, or -1.
+    hover: i64 = -1
+    grab_x: f32 = 0.0
+    grab_z: f32 = 0.0
+    /// Where the dragged part's root is now.
+    cur_x: f32 = 0.0
+    cur_z: f32 = 0.0
+    /// For each of the seven screws (0 Body, 1 Head, 2 Tail, 3 LegFL, 4 LegFR, 5 LegBL, 6 LegBR): SS_BLOCKED, SS_LOOSE or SS_TIGHT.
+    sstate: [u32; 7] = [0, 0, 0, 0, 0, 0, 0]
+    /// How tight each screw is: 0 all the way out, 1 tight.
+    sp: [f32; 7] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    /// How far each screw has spun, radians.
+    sspin: [f32; 7] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    /// Screw being turned now, or -1.
+    active: i64 = -1
+    tick_t: f32 = 0.0
+    /// Turntable: 0 faces the camera, TURN_AROUND shows the back.
+    yaw: f32 = 0.0
+    yaw_from: f32 = 0.0
+    yaw_to: f32 = 0.0
+    spin_t: f32 = 0.0
+    spinning: bool = false
+    spin_wait: f32 = 0.0
+    /// After the player turns the table by hand, wait for them to act before turning it by itself.
+    manual: bool = false
+    /// Seconds into the cheer.
+    cel_t: f32 = 0.0
+    cel_roar: bool = false
+    cel_a: bool = false
+    cel_b: bool = false
+    cel_c: bool = false
+    cel_pop: bool = false
+    cel_d: bool = false
+    // effects ring buffer
+    fx: [Fx; 12] = [Fx {}, Fx {}, Fx {}, Fx {}, Fx {}, Fx {}, Fx {}, Fx {}, Fx {}, Fx {}, Fx {}, Fx {}]
+    fx_next: u64 = 0
 }
 
-fn begins(seed: u64, detail: u32) -> Play { Play { seed, detail } }
+fn begins(seed: u64, detail: u32) -> Play {
+    Play {
+        seed
+        detail
+        pstate: [0, 0, 0, 0, 0, 0]
+        pt: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        pdur: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+        pfrom: [kit.Vec3 {}, kit.Vec3 {}, kit.Vec3 {}, kit.Vec3 {}, kit.Vec3 {}, kit.Vec3 {}]
+        pfrom_ry: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        sstate: [0, 0, 0, 0, 0, 0, 0]
+        sp: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        sspin: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        fx: [Fx {}, Fx {}, Fx {}, Fx {}, Fx {}, Fx {}, Fx {}, Fx {}, Fx {}, Fx {}, Fx {}, Fx {}]
+        cam_eye: PICK_EYE
+        cam_look: PICK_LOOK
+        cam_lens: LENS
+    }
+}
 
 fn along_y(angle: f32) -> kit.Turn { kit.turn_about(kit.UP, angle) }
 
@@ -79,6 +185,13 @@ fn wrap_dino(i: i64) -> u32 {
     let n = DINO_COUNT.to_i64()
     let m = i % n
     if m < 0 { (m + n).to_u32() } else { m.to_u32() }
+}
+
+fn built_bit(g: Play) -> bool { ((g.built >> g.who) & 1u32) != 0u32 }
+fn built_count(g: Play) -> u32 {
+    let n = 0u32
+    for i in 0..DINO_COUNT { if ((g.built >> i) & 1u32) != 0u32 { n += 1 } }
+    n
 }
 
 /// One box of the playroom.
@@ -107,60 +220,45 @@ impl kit.Game for Play {
             .recipe("sfx_clack", kit.once(0.10).strike(kit.Strike { of: .Wood, hz: 520.0, ring: 0.05, bright: 0.45, loud: 0.6 }).strike(kit.Strike { at: 0.02, of: .Wood, hz: 780.0, ring: 0.03, bright: 0.5, loud: 0.35 }))
             .recipe("sfx_star", kit.once(0.5).slide(kit.Slide { hz: 880.0, to: 1320.0, within: 0.08, up: 0.01, down: 0.35, rich: 0.5, loud: 0.45 }).slide(kit.Slide { at: 0.06, hz: 1318.5, up: 0.01, down: 0.4, rich: 0.25, loud: 0.3 }).room(0.3))
             .touch()
-            .mouse(.Look)
-            .thumbs([LEFT, RIGHT, BEGIN])
+            .mouse(.Point)
+            .even()
+            .saves("dino-builder", 1)
     }
 
     fn meshes(_level: u32) -> Vec<kit.Mesh> { [] }
     fn start(seed: u64, level: u32) -> Self { begins(seed, level) }
+
+    fn save(g: Self, mut s: kit.Save) {
+        s.count("built", g.built.to_i64())
+    }
+
+    fn load(mut g: Self, s: kit.Saved) -> bool {
+        if s.count("built", 0, 511) is .Some(v) {
+            g.built = v.to_u32()
+            true
+        } else {
+            false
+        }
+    }
 
     fn step(mut g: Self, i: kit.Input, mut s: kit.Sound) {
         g.ticks += 1
         if i.pressed(RESTART) {
             let next = begins(g.seed, g.detail)
             next.begun = g.begun
-            next.shout = -1.0
+            next.built = g.built
             g = next
             return
         }
         if !g.begun && (i.now.held != 0 || i.pressed(BEGIN)) {
             g.begun = true
         }
-        // Pick another dino with the keys, or with the thumbs on a phone.
-        let way: i64 = 0
-        if i.pressed(LEFT) { way = -1 }
-        if i.pressed(RIGHT) { way = 1 }
-        if way != 0 && g.hop <= 0.0 {
-            g.who = wrap_dino(g.who.to_i64() + way)
-            g.turn = 0.0
-            g.shout = -1.0
-            s.play(.Own(S_WHOOSH), kit.How { loud: 0.5, pitch: 1.25 })
-        }
-        g.orbit -= i.now.look_x
-        if g.orbit > 0.9 { g.orbit = 0.9 }
-        if g.orbit < -0.9 { g.orbit = -0.9 }
-        // The dino turns slowly on the mat until it is asked to shout.
-        if g.shout < 0.0 { g.turn += SPIN_SPEED * kit.STEP }
-        // Begin / Space: the dino hops and roars.
-        if (i.pressed(BEGIN) || i.pressed(JUMP)) && g.hop <= 0.0 {
-            g.rise = 4.6
-            g.shout = 0.0
-            g.turn = 0.0
-            s.play(.Own(S_ROAR), kit.How { loud: 0.9, pitch: 1.0 + 0.04 * g.who.to_f32() })
-        }
-        if g.rise != 0.0 || g.hop > 0.0 {
-            g.hop += g.rise * kit.STEP
-            g.rise -= 16.0 * kit.STEP
-            if g.hop <= 0.0 {
-                g.hop = 0.0
-                g.rise = 0.0
-                s.play(.Own(S_THUD), kit.How { loud: 0.7 })
-            }
-        }
-        if g.shout >= 0.0 {
-            g.shout += kit.STEP
-            if g.shout > 1.1 { g.shout = -1.0 }
-        }
+        g.cam_k = (g.cam_k + kit.STEP / T_CAM).min(1.0)
+        if g.mode == MODE_PICK { pick_step(mut g, i, mut s) }
+        else if g.mode == MODE_BUILD { build_step(mut g, i, mut s) }
+        else if g.mode == MODE_CELEBRATE { celebrate_step(mut g, mut s) }
+        else if g.mode == MODE_BUILT { built_step(mut g, i, mut s) }
+        else { takeapart_step(mut g, i, mut s) }
     }
 
     fn state(g: Self) -> kit.State { g.state }
@@ -168,20 +266,46 @@ impl kit.Game for Play {
 
     fn numbers(g: Self, mut n: kit.Numbers) {
         n.number("dino", g.who.to_f32())
+        n.number("who", g.who.to_f32())
         n.word("name", NAMES[g.who])
         n.flag("begun", g.begun)
         n.number("turn", g.turn)
-        n.number("orbit", g.orbit)
+        n.number("orbit", 0.0)
         n.number("hop", g.hop)
         n.flag("shouting", g.shout >= 0.0)
         n.count("ticks", g.ticks.to_i64())
+        n.count("mode", g.mode.to_i64())
+        n.count("built", built_count(g).to_i64())
+        n.flag("sticker", built_bit(g))
+        n.number("yaw", g.yaw)
+        n.flag("spinning", g.spinning)
+        n.number("active", g.active.to_f32())
+        n.flag("dragging", g.drag >= 0)
+        n.number("hover", g.hover.to_f32())
+        n.number("cel", g.cel_t)
+        let placed: i64 = 0
+        let tray: i64 = 0
+        let loose: i64 = 0
+        let tight: i64 = 0
+        for k in 0..6u32 {
+            if g.pstate[k] == PS_PLACED { placed += 1 }
+            if g.pstate[k] == PS_TRAY { tray += 1 }
+            n.number("part${k}", g.pstate[k].to_f32())
+        }
+        for j in 0..7u32 {
+            if g.sstate[j] == SS_LOOSE { loose += 1 }
+            if g.sstate[j] == SS_TIGHT { tight += 1 }
+            n.number("screw${j}", g.sstate[j].to_f32())
+            n.number("sp${j}", g.sp[j])
+        }
+        n.count("placed", placed)
+        n.count("tray", tray)
+        n.count("loose", loose)
+        n.count("tight", tight)
     }
 
     fn draw(g: Self, mut p: kit.Picture) {
-        let o = g.orbit
-        let ex = PICK_EYE.x * o.cos() + PICK_EYE.z * o.sin()
-        let ez = -PICK_EYE.x * o.sin() + PICK_EYE.z * o.cos()
-        p.camera = kit.camera(kit.vec3(ex, PICK_EYE.y, ez), PICK_LOOK, LENS)
+        p.camera = cam_of(g)
         p.time = g.ticks.to_f32() * kit.STEP
         // Soft playroom light: bright sky fill, a warm key from the front left, airy look.
         p.sun = kit.vec3(-0.50, 0.72, 0.48)
@@ -195,16 +319,232 @@ impl kit.Game for Play {
         p.exposure = 1.08
         p.bloom = 0.45
         room(mut p, g)
-        dino(mut p, g)
-        tools(mut p, g)
-        hud(mut p, g)
+        if g.mode == MODE_BUILD || g.mode == MODE_TAKEAPART {
+            draw_table(mut p, g)
+            table_hud(mut p, g)
+        } else {
+            show_dino(mut p, g)
+            draw_fx(mut p, g)
+            if g.mode == MODE_PICK {
+                pick_hud(mut p, g)
+            } else {
+                show_hud(mut p, g)
+            }
+        }
+    }
+}
+
+// ---------- the pick screen ----------
+fn pick_switch(mut g: Play, step: i64, mut s: kit.Sound) {
+    if g.hop > 0.0 { return }
+    g.who = wrap_dino(g.who.to_i64() + step)
+    g.turn = 0.0
+    g.shout = -1.0
+    g.pick_pop = 0.0
+    s.play(.Own(S_WHOOSH), kit.How { loud: 0.5, pitch: 1.25 })
+}
+
+fn pick_step(mut g: Play, i: kit.Input, mut s: kit.Sound) {
+    g.pick_pop = (g.pick_pop + kit.STEP / 0.42).min(1.0)
+    let press = i.pressed(BEGIN)
+    let bw = if built_bit(g) { B_BUILD_W2 } else { B_BUILD_W }
+    if i.pressed(LEFT) || (press && tap_bottom(i, B_PREV_X, B_ARROW_Y, B_ARROW_W, B_ARROW_H)) {
+        pick_switch(mut g, -1, mut s)
+    } else if i.pressed(RIGHT) || (press && tap_bottom(i, -B_PREV_X, B_ARROW_Y, B_ARROW_W, B_ARROW_H)) {
+        pick_switch(mut g, 1, mut s)
+    } else if press && tap_bottom(i, 0.0, B_BUILD_Y, bw, B_BUILD_H) {
+        start_build(mut g, mut s)
+        return
+    } else if i.pressed(JUMP) || press {
+        // Tapping the dino (or Space): it hops and shouts.
+        if g.hop <= 0.0 {
+            g.rise = 4.6
+            g.shout = 0.0
+            g.turn = 0.0
+            s.play(.Own(S_ROAR), kit.How { loud: 0.9, pitch: 1.0 + 0.04 * g.who.to_f32() })
+        }
+    }
+    // The dino turns slowly on the mat until it is asked to shout or the player picks it.
+    if g.shout < 0.0 { g.turn += SPIN_SPEED * kit.STEP }
+    if g.rise != 0.0 || g.hop > 0.0 {
+        g.hop += g.rise * kit.STEP
+        g.rise -= 16.0 * kit.STEP
+        if g.hop <= 0.0 {
+            g.hop = 0.0
+            g.rise = 0.0
+            s.play(.Own(S_THUD), kit.How { loud: 0.7 })
+        }
+    }
+    if g.shout >= 0.0 {
+        g.shout += kit.STEP
+        if g.shout > 1.1 { g.shout = -1.0 }
+    }
+}
+
+fn pick_hud(mut p: kit.Picture, g: Play) {
+    p.words.text(.TopLeft, 4.0, 4.0, 7.0, kit.rgb(INK), "Dino Builder")
+    p.words.text(.TopLeft, 4.0, 12.5, 4.2, kit.rgb(SOFT_INK), "Pick your dino")
+    p.words.text(.TopRight, 4.0, 5.0, 4.4, kit.rgb(SOFT_INK), "${built_count(g)} / 9 built")
+    // arrows either side of the big BUILD button
+    button(mut p, .Bottom, B_PREV_X, B_ARROW_Y, B_ARROW_W, B_ARROW_H, 8.5, 0xFFFFFF, 0xD8DEE6, "<", 8.0, INK)
+    button(mut p, .Bottom, -B_PREV_X, B_ARROW_Y, B_ARROW_W, B_ARROW_H, 8.5, 0xFFFFFF, 0xD8DEE6, ">", 8.0, INK)
+    let bw = if built_bit(g) { B_BUILD_W2 } else { B_BUILD_W }
+    let label = if built_bit(g) { "BUILD AGAIN!" } else { "BUILD!" }
+    button(mut p, .Bottom, 0.0, B_BUILD_Y, bw, B_BUILD_H, 8.0, 0xFF7AA8, 0xD9547F, label, 7.0, 0xFFFFFF)
+    // Name pill at the bottom centre.
+    p.words.box(.Bottom, 0.0, 12.0, 52.0, 9.5, 4.75, kit.rgb(PILL))
+    p.words.text(.Bottom, 0.0, 12.0 + (9.5 - 5.2) * 0.5, 5.2, kit.rgb(INK), NAMES[g.who])
+    p.words.text(.Bottom, 0.0, 4.0, 3.8, kit.rgb(SOFT_INK), HOMES[g.who])
+    if g.shout >= 0.0 && g.shout < 1.1 {
+        p.words.text(.Top, 0.0, 22.0, 12.0, kit.rgb(0xF2708F), "RAWR!")
+    }
+    if !g.begun {
+        p.words.text(.BottomLeft, 4.0, 4.0, 3.6, kit.rgb(SOFT_INK), "Tap BUILD! to start")
+    }
+}
+
+// ---------- the cheer and the finished toy ----------
+fn show_hud(mut p: kit.Picture, g: Play) {
+    p.words.text(.TopLeft, 4.0, 4.0, 7.0, kit.rgb(INK), "Dino Builder")
+    p.words.text(.TopRight, 4.0, 5.0, 4.4, kit.rgb(SOFT_INK), "${built_count(g)} / 9 built")
+    if g.mode == MODE_CELEBRATE {
+        let t = g.cel_t
+        if t >= 0.62 && t < 1.85 {
+            p.words.text(.Top, 0.0, 18.0, 13.0, kit.rgb(0xF2708F), "RAWR!")
+        }
+        if t >= 2.3 {
+            p.words.box(.Top, 0.0, 13.0, 46.0, 12.5, 6.25, kit.rgb(0xFFC23A))
+            p.words.box(.Top, 0.0, 12.2, 46.0, 12.5, 6.25, kit.rgb(0xD99B1E))
+            p.words.box(.Top, 0.0, 13.0, 46.0, 12.5, 6.25, kit.rgb(0xFFC23A))
+            p.words.text(.Top, 0.0, 13.0 + (12.5 - 6.5) * 0.5, 6.5, kit.rgb(INK), "NEW STICKER!")
+        }
+    } else {
+        button(mut p, .Bottom, BTN_APART_X, BTN_APART_Y, BTN_APART_W, BTN_APART_H, 7.0, 0xFFD23F, 0xD9A626, "TAKE APART", 5.2, INK)
+        button(mut p, .Bottom, BTN_DONE_X, BTN_DONE_Y, BTN_DONE_W, BTN_DONE_H, 7.0, 0x7CC98A, 0x56A566, "ALL DONE", 5.2, 0xFFFFFF)
+        p.words.box(.Bottom, 0.0, 12.0, 52.0, 9.5, 4.75, kit.rgb(PILL))
+        p.words.text(.Bottom, 0.0, 12.0 + (9.5 - 5.2) * 0.5, 5.2, kit.rgb(INK), NAMES[g.who])
+        p.words.text(.Bottom, 0.0, 4.0, 3.8, kit.rgb(SOFT_INK), HOMES[g.who])
+    }
+}
+
+/// The dino as it stands for showing off: spinning on the pick screen, cheering for its sticker, or
+/// breathing on the shelf. Poses follow the Clay game: a crouch and three hops, a roar, a wagging tail,
+/// flapping wings for the Pterodactyl and fins for the Megalodon.
+fn show_dino(mut p: kit.Picture, g: Play) {
+    let clock = g.ticks.to_f32() * kit.STEP
+    let mode = g.mode
+    let celebrating = mode == MODE_CELEBRATE
+    let after = celebrating && g.cel_t >= 2.3
+    let t = if celebrating { g.cel_t } else if mode == MODE_PICK { clock } else { g.idle }
+    let hop: f32 = 0.0
+    let crouch: f32 = 0.0
+    let lift: f32 = 0.0
+    let roll: f32 = 0.0
+    let yaw_sway: f32 = 0.0
+    let scale: f32 = 1.0
+    let ptero = g.who == 4
+    let mega = g.who == 6
+    let head_y: f32 = 0.0
+    let head_z: f32 = 0.0
+    let tail_y: f32 = 0.0
+    let tail_z: f32 = 0.0
+    let lx: [f32; 4] = [0.0, 0.0, 0.0, 0.0]
+    let lz: [f32; 4] = [0.0, 0.0, 0.0, 0.0]
+    if celebrating {
+        if t < 0.45 {
+            crouch = (PI * t / 0.45).sin()
+        } else if t < 2.25 {
+            let u = ((t - 0.45) / 0.6 * PI).sin().abs()
+            hop = u.pow(0.85)
+        }
+        let bounce = if after { 0.022 * ((t - 2.3) * 4.2).sin().abs() } else { 0.0 }
+        lift = 0.25 * hop - 0.07 * crouch + bounce
+        roll = if after { 0.02 * ((t - 2.3) * 4.2).sin() } else { 0.04 * (t * 7.0).sin() * hop }
+        yaw_sway = if after { 0.05 * ((t - 2.3) * 2.1).sin() } else { 0.0 }
+        head_z = 0.16 * (t * 9.0).sin() * (if after { 0.0 } else { 1.0 }) + 0.07 * hop
+        head_y = 0.2 * (t * 4.6).sin() * (if after { 0.6 } else { 0.45 })
+        if t >= 0.62 && t < 1.8 {
+            let u = (t - 0.62) / 1.18
+            let env = if u < 0.18 { u / 0.18 } else if u > 0.8 { (1.0 - u) / 0.2 } else { 1.0 }
+            head_z += 0.42 * env + 0.05 * (t * 32.0).sin() * env
+            head_y *= 0.3
+        }
+        if after {
+            head_y = 0.26 * ((t - 2.3) * 2.5).sin()
+            head_z = 0.07 * (t * 4.4).sin()
+        }
+        tail_y = 0.36 * (t * (if after { 4.2 } else { 11.0 })).sin()
+        tail_z = 0.18 * hop + 0.07 * (t * 5.5).sin()
+        if ptero {
+            let flap = 0.14 + (t * 13.5).sin() * (if after { 0.22 } else { 0.48 })
+            lx[0] = -flap
+            lx[1] = flap
+            lz[2] = -0.38 * hop
+            lz[3] = -0.38 * hop
+        } else if mega {
+            let fin = (t * 10.5).sin() * (if after { 0.16 } else { 0.34 })
+            lx[0] = -fin
+            lx[1] = fin
+            lx[2] = -fin * 0.7
+            lx[3] = fin * 0.7
+        } else {
+            lz[0] = 0.36 * hop
+            lz[1] = 0.36 * hop
+            lz[2] = -0.36 * hop
+            lz[3] = -0.36 * hop
+        }
+    } else {
+        // Pick screen and shelf: gentle idle. The pick dino also hops and spins.
+        if mode == MODE_PICK {
+            lift = g.hop
+            scale = 0.8 + 0.2 * ease_out_back(clamp01(g.pick_pop))
+        } else {
+            lift = 0.014 * (t * 2.2).sin().abs()
+            roll = 0.012 * (t * 1.1).sin()
+        }
+        head_y = 0.2 * (t * 0.85).sin()
+        head_z = 0.055 * (t * 2.2 + 0.6).sin()
+        tail_y = 0.32 * (t * 2.6).sin()
+        tail_z = 0.06 * (t * 2.2).sin()
+        if ptero {
+            let flap = 0.06 + (t * 2.4).sin() * 0.09
+            lx[0] = -flap
+            lx[1] = flap
+        } else if mega {
+            let fin = (t * 2.3).sin() * 0.08
+            lx[0] = -fin
+            lx[1] = fin
+            lx[2] = -fin * 0.6
+            lx[3] = fin * 0.6
+        }
+    }
+    let turning = if mode == MODE_PICK { g.turn } else { 0.0 }
+    let dt = along_y(TURN_AROUND + DINO_REST + turning + yaw_sway).then(along_z(roll))
+    let base = kit.vec3(STAGE_X, MAT_Y + lift, STAGE_Z)
+    let sz = kit.vec3(scale, scale, scale)
+    let bp = g.who * PART_COUNT
+    for part in 0..PART_COUNT {
+        let local = if part == 1 {
+            along_y(head_y).then(along_z(head_z))
+        } else if part == 2 {
+            along_y(tail_y).then(along_z(tail_z))
+        } else if part >= 3 {
+            along_x(lx[part - 3]).then(along_z(lz[part - 3]))
+        } else {
+            kit.Turn {}
+        }
+        let at = base.plus(dt.apply(DINO_PART_AT[bp + part]))
+        p.add(kit.Thing { shape: .Model(DINO_PART_MODEL[bp + part]), at, turn: local.then(dt), size: sz, casts: true })
+        let sd = DINO_SCREW[bp + part]
+        let sp = base.plus(dt.apply(DINO_PART_AT[bp + part].plus(local.apply(sd.seat))))
+        p.add(kit.Thing { shape: .Model(MODEL_SCREW), at: sp, turn: sd.quat.then(local).then(dt), size: sz, casts: true })
     }
 }
 
 /// The playroom, built from kit boxes: floor, wooden table, mat, striped wall with posters and bunting,
 /// blocks, a topiary pot and the tool pad.
 fn room(mut p: kit.Picture, g: Play) {
-    // floor and table top (top at y = -0.02)
+    // floor and table top
     crate(mut p, kit.vec3(0.0, -1.85, 0.3), kit.vec3(60.0, 0.1, 48.0), FLOOR)
     crate(mut p, kit.vec3(0.0, -0.27, 0.3), kit.vec3(34.0, 0.5, 17.0), 0xD9A86A)
     crate(mut p, kit.vec3(0.0, -0.60, 0.3), kit.vec3(32.0, 0.2, 15.5), 0xC28F55)
@@ -254,57 +594,4 @@ fn room(mut p: kit.Picture, g: Play) {
     crate(mut p, kit.vec3(2.15, 0.02, 2.08), kit.vec3(1.26, 0.04, 0.44), 0xE2CBA0)
     crate(mut p, kit.vec3(2.15, 0.03, 2.08), kit.vec3(1.10, 0.04, 0.30), 0xEDD9B4)
     let _ = g
-}
-
-/// The chosen dino: its seven parts on the mat and the shared screw seated at each part's seat.
-fn dino(mut p: kit.Picture, g: Play) {
-    let yaw = TURN_AROUND + DINO_REST + g.turn
-    let turn = along_y(yaw)
-    let base = kit.vec3(STAGE_X, MAT_Y + g.hop, STAGE_Z)
-    let base_part = g.who * PART_COUNT
-    loop (part: u32 = 0) {
-        if part >= PART_COUNT { break }
-        let at = base.plus(turn.apply(DINO_PART_AT[base_part + part]))
-        p.add(kit.Thing {
-            shape: .Model(DINO_PART_MODEL[base_part + part])
-            at
-            turn
-            casts: true
-        })
-        let sd = DINO_SCREW[base_part + part]
-        // The screw sits in the part's frame at its seat; its own root is the screw-local frame.
-        let sp = base.plus(turn.apply(DINO_PART_AT[base_part + part].plus(sd.seat)))
-        p.add(kit.Thing {
-            shape: .Model(MODEL_SCREW)
-            at: sp
-            turn: turn.then(sd.quat)
-            casts: true
-        })
-        continue(part + 1)
-    }
-}
-
-/// The two tools resting on the tool pad.
-fn tools(mut p: kit.Picture, g: Play) {
-    p.add(kit.Thing { shape: .Model(TOOL_DRIVER), at: kit.vec3(2.42, 0.05, 2.14), turn: along_y(-0.4) })
-    p.add(kit.Thing { shape: .Model(TOOL_WRENCH), at: kit.vec3(1.86, 0.05, 2.08), turn: along_y(0.5) })
-    let _ = g
-}
-
-fn hud(mut p: kit.Picture, g: Play) {
-    p.words.text(.TopLeft, 4.0, 4.0, 7.0, kit.rgb(INK), "Dino Builder")
-    p.words.text(.TopLeft, 4.0, 12.5, 4.2, kit.rgb(SOFT_INK), "Pick your dino")
-    p.words.text(.TopRight, 4.0, 5.0, 5.0, kit.rgb(SOFT_INK), "${g.who + 1} / 9")
-    // Name pill at the bottom centre.
-    let name = NAMES[g.who]
-    let home = HOMES[g.who]
-    p.words.box(.Bottom, 0.0, 13.0, 46.0, 11.5, 5.5, kit.rgb(PILL))
-    p.words.text(.Bottom, 0.0, 13.0, 6.0, kit.rgb(INK), name)
-    p.words.text(.Bottom, 0.0, 5.0, 4.0, kit.rgb(SOFT_INK), home)
-    if g.shout >= 0.0 && g.shout < 1.1 {
-        p.words.text(.Top, 0.0, 22.0, 12.0, kit.rgb(0xF2708F), "RAWR!")
-    }
-    if !g.begun {
-        p.words.text(.BottomLeft, 4.0, 6.0, 4.0, kit.rgb(SOFT_INK), "A/D choose  drag to look  Enter to shout")
-    }
 }

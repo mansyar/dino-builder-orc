@@ -19,6 +19,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -269,6 +270,21 @@ const PARTS = ['Body', 'Head', 'Tail', 'LegFL', 'LegFR', 'LegBL', 'LegBR'];
 const PART_FILES = ['body', 'head', 'tail', 'leg_fl', 'leg_fr', 'leg_bl', 'leg_br'];
 // cross screws use the yellow screwdriver (0), hex bolts the red wrench (1)
 const SCREW_TOOL = { Body: 1, Head: 0, Tail: 0, LegFL: 0, LegFR: 0, LegBL: 1, LegBR: 1 };
+// Tray homes on the mat (Clay src/game/config.ts), in drag order Head, Tail, LegFL, LegFR, LegBL, LegBR: x, y, z, yaw.
+const PI = Math.PI;
+const HOME_HEAD = [-2.35, 0.135, 0.42, -0.5];
+const HOME_TAIL = [2.45, 0.17, 0.38, 0.35];
+const HOMES = {
+  trike: [HOME_HEAD, HOME_TAIL, [-1.08, 0.42, 1.92, 0.28], [-0.36, 0.42, 2.08, -0.16], [0.36, 0.42, 2.08, 0.16], [1.08, 0.42, 1.92, -0.28]],
+  trex: [HOME_HEAD, HOME_TAIL, [-1.08, 0.38, 1.96, 0.28], [-0.36, 0.38, 2.1, -0.16], [0.36, 0.42, 2.08, 0.16], [1.08, 0.42, 1.92, -0.28]],
+  brachio: [HOME_HEAD, HOME_TAIL, [-1.08, 0.42, 1.92, 0.28], [-0.36, 0.42, 2.08, -0.16], [0.36, 0.42, 2.08, 0.16], [1.08, 0.42, 1.92, -0.28]],
+  steg: [HOME_HEAD, HOME_TAIL, [-1.08, 0.388, 1.92, 0.28], [-0.36, 0.388, 2.08, -0.16], [0.36, 0.42, 2.08, 0.16], [1.08, 0.42, 1.92, -0.28]],
+  ptero: [HOME_HEAD, HOME_TAIL, [-1.08, 0.045, 1.92, PI], [-0.36, 0.045, 2.02, 0], [0.36, 0.42, 2.08, 0.16], [1.08, 0.42, 1.92, -0.28]],
+  sarc: [HOME_HEAD, HOME_TAIL, [-1.08, 0.35, 1.92, 0.28], [-0.36, 0.35, 2.08, -0.16], [0.36, 0.35, 2.08, 0.16], [1.08, 0.35, 1.92, -0.28]],
+  mega: [[-2.35, 0.42, 0.42, -0.5], [2.45, 0.44, 0.38, 0.35], [-1.08, 0.04, 1.92, PI], [-0.36, 0.04, 2.02, 0], [0.42, 0.04, 2.0, PI], [1.14, 0.04, 1.88, 0]],
+  anky: [HOME_HEAD, HOME_TAIL, [-1.08, 0.38, 1.92, 0.28], [-0.36, 0.38, 2.08, -0.16], [0.36, 0.38, 2.08, 0.16], [1.08, 0.38, 1.92, -0.28]],
+  para: [HOME_HEAD, HOME_TAIL, [-1.08, 0.38, 1.96, 0.28], [-0.36, 0.38, 2.1, -0.16], [0.36, 0.42, 2.08, 0.16], [1.08, 0.42, 1.92, -0.28]],
+};
 
 // Model order: Trike's seven parts, then the three ORC-made props, then the other eight dinos' parts.
 const models = []; // { file, role, dino?, part?, sha256, bytes, triangles }
@@ -353,6 +369,32 @@ for (let d = 0; d < DINOS.length; d++) {
   }
 }
 
+// ---------- part bounds (for picking and dragging with a finger or the mouse) -----------------------------------------
+// Measured by the engine's own `orc model --measure`: middle and size of every part in its own pivot frame.
+const partMid = [];
+const partRadius = [];
+{
+  const files = models.slice().sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0)).filter((m) => m.role === 'part').map((m) => `assets/${m.file}`);
+  const orc = path.join(WORKSPACE, 'engine', 'orc-blood', 'cli', 'orc.mjs');
+  let raw;
+  try {
+    raw = execFileSync(process.execPath, [orc, 'model', '--measure', ...files, '--json'], { cwd: path.join(WORKSPACE, 'game'), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  } catch (e) {
+    raw = (e && e.stdout) || '';
+    if (!raw.includes('"models"')) throw new Error('orc model --measure failed: ' + (e && e.message));
+  }
+  const json = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
+  const byFile = new Map(json.models.map((m) => [m.file, m]));
+  for (let slot = 0; slot < partModelOf.length; slot++) {
+    const m = models[partModelOf[slot]];
+    const mm = byFile.get(`assets/${m.file}`);
+    if (!mm) throw new Error(`no measure for ${m.file}`);
+    const s = mm.size;
+    partMid[slot] = mm.middle;
+    partRadius[slot] = 0.5 * Math.hypot(s.x, s.y, s.z);
+  }
+}
+
 // ---------- generated Blood data ----------------------------------------------------------------------------------
 const f = (x) => { let s = Number(x).toFixed(6); if (s === '-0.000000') s = '0.000000'; return s; };
 const vec = (v) => `kit.vec3(${f(v[0])}, ${f(v[1])}, ${f(v[2])})`;
@@ -374,6 +416,21 @@ src += '// [dino * 7 + part], part 0..6 = Body, Head, Tail, LegFL, LegFR, LegBL,
 src += `pub const DINO_PART_MODEL: [u32; ${partModelOf.length}] = [${partModelOf.join(', ')}]\n`;
 src += `pub const DINO_PART_AT: [kit.Vec3; ${partAt.length}] = [\n${partAt.map((v) => '    ' + vec(v) + ',').join('\n')}\n]\n`;
 src += `pub const DINO_SCREW: [ScrewDef; ${screws.length}] = [\n${screws.map((s, i) => `    ScrewDef { key: ${i % 7}, tool: ${s.tool}, seat: ${vec(s.seat)}, axis: ${vec(s.axis)}, tilt: ${vec(s.tilt)}, quat: ${turn(s.quat)} },`).join('\n')}\n]\n\n`;
+// Where each dino's waited-on part is drawn grey-blue on the body: the centroid of the whole assembled toy, and how far it reaches.
+const homeAt = [];
+const homeRy = [];
+for (const d of DINOS) {
+  for (const h of HOMES[d.id]) {
+    homeAt.push([h[0], h[1], h[2]]);
+    homeRy.push(h[3]);
+  }
+}
+src += '// Tray homes on the mat, in drag order Head, Tail, LegFL, LegFR, LegBL, LegBR: [dino * 6 + slot]\n';
+src += `pub const DINO_HOME_AT: [kit.Vec3; ${homeAt.length}] = [\n${homeAt.map((v) => '    ' + vec(v) + ',').join('\n')}\n]\n`;
+src += `pub const DINO_HOME_RY: [f32; ${homeRy.length}] = [${homeRy.map(f).join(', ')}]\n\n`;
+src += '// Each part in its own pivot frame: middle and a ball around it, metres (orc model --measure); [dino * 7 + part]\n';
+src += `pub const DINO_PART_MID: [kit.Vec3; ${partMid.length}] = [\n${partMid.map((v) => '    ' + vec(v) + ',').join('\n')}\n]\n`;
+src += `pub const DINO_PART_RADIUS: [f32; ${partRadius.length}] = [${partRadius.map(f).join(', ')}]\n\n`;
 src += '// Every model of this game, in index order: eager ones first (the picker needs them for the first picture), later ones after.\n';
 src += 'pub fn add_models(move a: kit.About) -> kit.About {\n';
 src += '    let a = a\n';

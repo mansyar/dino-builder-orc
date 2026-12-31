@@ -1,0 +1,900 @@
+/// The build table: drag the six parts from the tray onto the waiting body, hold a loose screw with the
+/// right tool to tighten it, cheer, then hold the screws again to take the toy apart.
+/// Every rule here is plain state in `Play` (game.blood); drawing only reads it.
+namespace game
+
+// ---------- modes and part and screw states ----------
+const MODE_PICK: u32 = 0
+const MODE_BUILD: u32 = 1
+const MODE_CELEBRATE: u32 = 2
+const MODE_BUILT: u32 = 3
+const MODE_TAKEAPART: u32 = 4
+
+const PS_TRAY: u32 = 0
+const PS_DRAG: u32 = 1
+const PS_RETURN: u32 = 2
+const PS_SNAP: u32 = 3
+const PS_PLACED: u32 = 4
+const PS_POP: u32 = 5
+
+const SS_BLOCKED: u32 = 0
+const SS_LOOSE: u32 = 1
+const SS_TIGHT: u32 = 2
+
+/// Drag slots in tray order, 0..5: Head, Tail, LegFL, LegFR, LegBL, LegBR. Part and screw 0 is Body.
+const DRAG_COUNT: u32 = 6
+const SCREW_ALL: u32 = 7
+
+// ---------- timings and reaches (Clay src/game/config.ts) ----------
+const T_HOLD_TIGHT: f32 = 1.1
+const T_HOLD_LOOSE: f32 = 0.95
+const T_SNAP: f32 = 0.3
+const T_BACK: f32 = 0.32
+const T_POP: f32 = 0.62
+const T_SPIN: f32 = 1.05
+const T_SPIN_WAIT: f32 = 0.55
+const T_CAM: f32 = 0.38
+const T_CELEBRATE: f32 = 4.7
+const LOOSE_LIFT: f32 = 0.06
+const LOOSE_TILT: f32 = 0.24
+const LIFT_Y: f32 = 1.08
+const SNAP_R: f32 = 0.38
+const SCREW_R: f32 = 0.30
+const PI: f32 = 3.1415927
+const TAU: f32 = 6.2831853
+
+// ---------- camera poses ----------
+const POSE_PICK: u32 = 0
+const POSE_BUILD: u32 = 1
+const POSE_CLOSE: u32 = 2
+
+const BUILD_EYE: kit.Vec3 = kit.Vec3 { x: 0.90, y: 4.35, z: 5.85 }
+const BUILD_LOOK: kit.Vec3 = kit.Vec3 { x: 0.0, y: 0.38, z: 0.45 }
+const CLOSE_EYE: kit.Vec3 = kit.Vec3 { x: 0.90, y: 3.50, z: 5.15 }
+const CLOSE_LOOK: kit.Vec3 = kit.Vec3 { x: 0.0, y: 0.50, z: 0.30 }
+const BUILD_LENS: f32 = 38.0
+
+// ---------- HUD buttons: anchored to .Top or .Bottom, so a tap at point_x, point_y finds them ----------
+const BTN_BACK_X: f32 = -67.0
+const BTN_BACK_Y: f32 = 4.0
+const BTN_BACK_W: f32 = 26.0
+const BTN_BACK_H: f32 = 10.5
+const BTN_TURN_X: f32 = 72.0
+const BTN_TURN_Y: f32 = 3.6
+const BTN_TURN_W: f32 = 18.0
+const BTN_TURN_H: f32 = 11.0
+const BTN_APART_X: f32 = -25.0
+const BTN_APART_Y: f32 = 27.0
+const BTN_APART_W: f32 = 44.0
+const BTN_APART_H: f32 = 14.0
+const BTN_DONE_X: f32 = 25.0
+const BTN_DONE_Y: f32 = 27.0
+const BTN_DONE_W: f32 = 36.0
+const BTN_DONE_H: f32 = 14.0
+
+// effects and their ring buffer
+const FX_COUNT: u32 = 12
+const FX_RING: u32 = 0
+const FX_SPARK: u32 = 1
+const FX_CONFETTI: u32 = 2
+
+const CONFETTI: [u32; 7] = [0xF2708F, 0xFFC23A, 0x41B6D9, 0x8ED88C, 0xE9534B, 0xB388FF, 0xFFFFFF]
+
+// ---------- small maths and turns ----------
+fn clamp01(x: f32) -> f32 { x.max(0.0).min(1.0) }
+fn smooth01(x: f32) -> f32 { let t = clamp01(x); t * t * (3.0 - 2.0 * t) }
+fn ease_out_back(t: f32) -> f32 {
+    let c1: f32 = 1.70158
+    let u = t - 1.0
+    1.0 + (c1 + 1.0) * u * u * u + c1 * u * u
+}
+fn ease_out_cubic(t: f32) -> f32 {
+    let u = 1.0 - clamp01(t)
+    1.0 - u * u * u
+}
+fn along_x(a: f32) -> kit.Turn { kit.turn_about(kit.RIGHT, a) }
+fn along_z(a: f32) -> kit.Turn { kit.turn_about(kit.vec3(0.0, 0.0, 1.0), a) }
+/// A ring lying flat, as on the mat.
+fn flat_ring() -> kit.Turn { kit.turn_from_to(kit.vec3(0.0, 0.0, 1.0), kit.UP) }
+/// A ring square to `axis`, as a halo round a screw head.
+fn ring_turn(axis: kit.Vec3) -> kit.Turn { kit.turn_from_to(kit.vec3(0.0, 0.0, 1.0), axis) }
+
+// ---------- where things are ----------
+fn base_of(g: Play) -> kit.Vec3 { kit.vec3(STAGE_X, MAT_Y, STAGE_Z) }
+/// The dino on the build table: facing the camera at yaw 0, turned around at yaw PI.
+fn table_turn(g: Play) -> kit.Turn { along_y(TURN_AROUND + g.yaw) }
+fn part_at(g: Play, part: u32) -> kit.Vec3 { DINO_PART_AT[g.who * PART_COUNT + part] }
+fn part_mid(g: Play, part: u32) -> kit.Vec3 { DINO_PART_MID[g.who * PART_COUNT + part] }
+fn slot_root(g: Play, k: u32) -> kit.Vec3 { base_of(g).plus(table_turn(g).apply(part_at(g, k + 1))) }
+fn slot_centre(g: Play, k: u32) -> kit.Vec3 { base_of(g).plus(table_turn(g).apply(part_at(g, k + 1).plus(part_mid(g, k + 1)))) }
+fn home_at(g: Play, k: u32) -> kit.Vec3 { DINO_HOME_AT[g.who * DRAG_COUNT + k] }
+fn home_ry(g: Play, k: u32) -> f32 { DINO_HOME_RY[g.who * DRAG_COUNT + k] }
+fn home_centre(g: Play, k: u32) -> kit.Vec3 { home_at(g, k).plus(along_y(home_ry(g, k)).apply(part_mid(g, k + 1))) }
+
+fn all_placed(g: Play) -> bool {
+    for k in 0..DRAG_COUNT { if g.pstate[k] != PS_PLACED { return false } }
+    true
+}
+fn all_tray(g: Play) -> bool {
+    for k in 0..DRAG_COUNT { if g.pstate[k] != PS_TRAY { return false } }
+    true
+}
+fn settled(g: Play) -> bool {
+    for k in 0..DRAG_COUNT {
+        let st = g.pstate[k]
+        if st != PS_PLACED && st != PS_TRAY { return false }
+    }
+    true
+}
+
+// ---------- camera ----------
+fn pose_eye(pose: u32) -> kit.Vec3 {
+    if pose == POSE_BUILD { return BUILD_EYE }
+    if pose == POSE_CLOSE { return CLOSE_EYE }
+    PICK_EYE
+}
+fn pose_look(pose: u32) -> kit.Vec3 {
+    if pose == POSE_BUILD { return BUILD_LOOK }
+    if pose == POSE_CLOSE { return CLOSE_LOOK }
+    PICK_LOOK
+}
+fn pose_lens(pose: u32) -> f32 {
+    if pose == POSE_PICK { LENS } else { BUILD_LENS }
+}
+fn cam_of(g: Play) -> kit.Camera {
+    let e = smooth01(g.cam_k)
+    let eye = g.cam_eye.mix(pose_eye(g.pose), e)
+    let look = g.cam_look.mix(pose_look(g.pose), e)
+    let lens = g.cam_lens + (pose_lens(g.pose) - g.cam_lens) * e
+    kit.camera(eye, look, lens)
+}
+fn set_pose(mut g: Play, pose: u32) {
+    if g.pose == pose { return }
+    let e = smooth01(g.cam_k)
+    g.cam_eye = g.cam_eye.mix(pose_eye(g.pose), e)
+    g.cam_look = g.cam_look.mix(pose_look(g.pose), e)
+    g.cam_lens = g.cam_lens + (pose_lens(g.pose) - g.cam_lens) * e
+    g.pose = pose
+    g.cam_k = 0.0
+}
+
+// ---------- screen and rays, in `.even()` measure (halves of the picture's height) ----------
+fn shows_even(c: kit.Camera, at: kit.Vec3) -> Option<(f32, f32)> {
+    let d = at.minus(c.at)
+    let far = d.dot(c.ahead)
+    if !(far > c.near) { return .None }
+    let high = far * (c.lens * 0.5).tan()
+    if !(high > 0.0) { return .None }
+    .Some((d.dot(c.right()) / high, d.dot(c.up) / high))
+}
+fn ray_height(c: kit.Camera, px: f32, py: f32, height: f32) -> Option<kit.Vec3> {
+    let r = c.ray_through(px, py, 1.0)
+    if r.way.y.abs() < 0.0001 { return .None }
+    let t = (height - r.from.y) / r.way.y
+    if t <= 0.0 { return .None }
+    .Some(r.point(t))
+}
+fn ray_ball(c: kit.Camera, px: f32, py: f32, centre: kit.Vec3, radius: f32) -> Option<f32> {
+    let r = c.ray_through(px, py, 1.0)
+    let m = r.from.minus(centre)
+    let b = m.dot(r.way)
+    let disc = b * b - (m.dot(m) - radius * radius)
+    if disc < 0.0 { return .None }
+    let t = -b - disc.sqrt()
+    if t <= 0.0 { return .None }
+    .Some(t)
+}
+fn tap_top(i: kit.Input, x: f32, y: f32, w: f32, h: f32) -> bool { kit.over_at(i.now, .Top, x, y, w, h) }
+fn tap_bottom(i: kit.Input, x: f32, y: f32, w: f32, h: f32) -> bool { kit.over_at(i.now, .Bottom, x, y, w, h) }
+
+// ---------- where a screw is ----------
+fn screw_seat_w(g: Play, j: u32) -> kit.Vec3 {
+    let sd = DINO_SCREW[g.who * SCREW_ALL + j]
+    base_of(g).plus(table_turn(g).apply(part_at(g, j).plus(sd.seat)))
+}
+fn screw_axis_w(g: Play, j: u32) -> kit.Vec3 { table_turn(g).apply(DINO_SCREW[g.who * SCREW_ALL + j].axis) }
+fn screw_head_w(g: Play, j: u32) -> kit.Vec3 {
+    let lift = (1.0 - g.sp[j]) * LOOSE_LIFT
+    screw_seat_w(g, j).plus(screw_axis_w(g, j).times(lift + 0.07))
+}
+/// The screw faces the camera side, so the tool can get at it. Leg screws point mostly up and always do;
+/// the body, head and tail screws sit on one flank and only show after the turntable has turned the toy.
+fn screw_facing(g: Play, j: u32) -> bool {
+    let cam = cam_of(g)
+    let axis = screw_axis_w(g, j)
+    axis.dot(cam.at.minus(screw_head_w(g, j))) > 0.0
+}
+
+fn pick_tray(g: Play, px: f32, py: f32) -> i64 {
+    let cam = cam_of(g)
+    let best: i64 = -1
+    let best_t: f32 = 1000000.0
+    for k in 0..DRAG_COUNT {
+        if g.pstate[k] != PS_TRAY { continue }
+        let centre = home_at(g, k).plus(along_y(home_ry(g, k)).apply(part_mid(g, k + 1)))
+        let radius = DINO_PART_RADIUS[g.who * PART_COUNT + k + 1]
+        if ray_ball(cam, px, py, centre, radius) is .Some(t) {
+            if t < best_t { best_t = t; best = k.to_i64() }
+        }
+    }
+    best
+}
+
+fn nearest_screw(g: Play, px: f32, py: f32, want: u32, include_body: bool) -> i64 {
+    let cam = cam_of(g)
+    let best: i64 = -1
+    let best_d: f32 = SCREW_R
+    for j in 0..SCREW_ALL {
+        if g.sstate[j] != want { continue }
+        if !include_body && j == 0 { continue }
+        if g.mode == MODE_TAKEAPART && j == 0 { continue }
+        if !screw_facing(g, j) { continue }
+        if shows_even(cam, screw_head_w(g, j)) is .Some((sx, sy)) {
+            let d = ((px - sx) * (px - sx) + (py - sy) * (py - sy)).sqrt()
+            if d < best_d { best_d = d; best = j.to_i64() }
+        }
+    }
+    best
+}
+
+// ---------- effects ----------
+fn fx_now(g: Play) -> f32 { g.ticks.to_f32() * kit.STEP }
+fn push_fx(mut g: Play, kind: u32, at: kit.Vec3, turn: kit.Turn, colour: u32, size: f32) {
+    let i = (g.fx_next % FX_COUNT.to_u64()).to_u32()
+    g.fx[i] = Fx { at, turn, when: fx_now(g), kind, colour, size, seed: g.fx_next * 2654435761 + 977 }
+    g.fx_next += 1
+}
+fn ring_pulse(mut g: Play, at: kit.Vec3, axis: kit.Vec3, colour: u32, size: f32) {
+    push_fx(mut g, FX_RING, at, ring_turn(axis), colour, size)
+}
+fn sparkle(mut g: Play, at: kit.Vec3, colour: u32) {
+    push_fx(mut g, FX_SPARK, at, kit.Turn {}, colour, 1.0)
+}
+fn confetti(mut g: Play, at: kit.Vec3, power: f32) {
+    push_fx(mut g, FX_CONFETTI, at, kit.Turn {}, 0, power)
+}
+
+// ---------- mode changes ----------
+fn enter_pick(mut g: Play, mut s: kit.Sound) {
+    g.mode = MODE_PICK
+    g.turn = 0.0
+    g.hop = 0.0
+    g.rise = 0.0
+    g.shout = -1.0
+    g.pick_pop = 0.0
+    g.active = -1
+    g.drag = -1
+    g.hover = -1
+    g.spinning = false
+    g.yaw = 0.0
+    // Leaving mid-build drops what was done: parts back in the tray, only the body screw loose.
+    for k in 0..DRAG_COUNT {
+        g.pstate[k] = PS_TRAY
+        g.pt[k] = 0.0
+    }
+    for j in 0..SCREW_ALL {
+        g.sstate[j] = if j == 0 { SS_LOOSE } else { SS_BLOCKED }
+        g.sp[j] = if j == 0 { 0.0 } else { 1.0 }
+        g.sspin[j] = 0.0
+    }
+    g.fx_next = 0
+    set_pose(mut g, POSE_PICK)
+    s.play(.Own(S_CLICK), kit.How { loud: 0.6, pitch: 1.2 })
+}
+
+fn start_build(mut g: Play, mut s: kit.Sound) {
+    g.mode = MODE_BUILD
+    g.yaw = 0.0
+    g.spinning = false
+    g.spin_wait = 0.0
+    g.manual = false
+    g.drag = -1
+    g.hover = -1
+    g.active = -1
+    g.cel_t = 0.0
+    for k in 0..DRAG_COUNT {
+        g.pstate[k] = PS_TRAY
+        g.pt[k] = 0.0
+        g.pdur[k] = 1.0
+    }
+    for j in 0..SCREW_ALL {
+        g.sstate[j] = SS_BLOCKED
+        g.sp[j] = 0.0
+        g.sspin[j] = 0.0
+    }
+    g.sstate[0] = SS_LOOSE
+    set_pose(mut g, POSE_BUILD)
+    s.play(.Own(S_POP), kit.How { loud: 0.5, pitch: 1.5 })
+}
+
+fn start_takeapart(mut g: Play, mut s: kit.Sound) {
+    g.mode = MODE_TAKEAPART
+    g.yaw = 0.0
+    g.spinning = false
+    g.spin_wait = 0.0
+    g.manual = false
+    g.drag = -1
+    g.hover = -1
+    g.active = -1
+    g.cel_t = 0.0
+    for k in 0..DRAG_COUNT {
+        g.pstate[k] = PS_PLACED
+        g.pt[k] = 0.0
+        g.pdur[k] = 1.0
+    }
+    for j in 0..SCREW_ALL {
+        g.sstate[j] = SS_TIGHT
+        g.sp[j] = 1.0
+        g.sspin[j] = 0.0
+    }
+    set_pose(mut g, POSE_CLOSE)
+    s.play(.Own(S_POP), kit.How { loud: 0.5, pitch: 1.2 })
+}
+
+fn begin_celebrate(mut g: Play, mut s: kit.Sound) {
+    g.mode = MODE_CELEBRATE
+    g.cel_t = 0.0
+    g.cel_roar = false
+    g.cel_a = false
+    g.cel_b = false
+    g.cel_c = false
+    g.cel_pop = false
+    g.cel_d = false
+    g.active = -1
+    g.drag = -1
+    g.hover = -1
+    g.spinning = false
+    g.yaw = 0.0
+    set_pose(mut g, POSE_PICK)
+    s.play(.Own(S_TADA), kit.How { loud: 0.85 })
+}
+
+fn finish_celebrate(mut g: Play) {
+    g.mode = MODE_BUILT
+    g.idle = 0.0
+    g.cel_t = 0.0
+}
+
+fn finish_takeapart(mut g: Play, mut s: kit.Sound) {
+    g.mode = MODE_BUILD
+    g.yaw = 0.0
+    g.spinning = false
+    g.spin_wait = 0.0
+    g.manual = false
+    g.drag = -1
+    g.hover = -1
+    g.active = -1
+    for j in 1..SCREW_ALL {
+        g.sstate[j] = SS_BLOCKED
+        g.sp[j] = 0.0
+        g.sspin[j] = 0.0
+    }
+    set_pose(mut g, POSE_BUILD)
+    s.play(.Own(S_STAR), kit.How { loud: 0.45, pitch: 0.85 })
+}
+
+// ---------- turntable ----------
+fn begin_spin(mut g: Play, manual: bool, mut s: kit.Sound) {
+    if g.spinning { return }
+    g.spinning = true
+    g.spin_t = 0.0
+    g.yaw_from = g.yaw
+    g.yaw_to = g.yaw + PI
+    g.spin_wait = 0.0
+    if manual { g.manual = true }
+    s.play(.Own(S_WHOOSH), kit.How { loud: 0.7 })
+}
+/// Counts the spin along; true while the table is still turning.
+fn spin_step(mut g: Play, mut s: kit.Sound) -> bool {
+    if !g.spinning { return false }
+    g.spin_t += kit.STEP / T_SPIN
+    g.yaw = g.yaw_from + (g.yaw_to - g.yaw_from) * smooth01(g.spin_t)
+    if g.spin_t >= 1.0 {
+        g.yaw = if g.yaw_to >= TAU - 0.001 { 0.0 } else { g.yaw_to }
+        g.spinning = false
+        g.spin_wait = 0.0
+        s.play(.Own(S_THUD), kit.How { loud: 0.4, pitch: 1.5 })
+    }
+    true
+}
+fn auto_spin(mut g: Play, want: u32, include_body: bool, mut s: kit.Sound) {
+    let any_left = false
+    let any_reach = false
+    for j in 0..SCREW_ALL {
+        if g.sstate[j] == want && (include_body || j != 0) {
+            any_left = true
+            if screw_facing(g, j) { any_reach = true }
+        }
+    }
+    if any_left && !any_reach {
+        g.spin_wait += kit.STEP
+        if g.spin_wait >= T_SPIN_WAIT { begin_spin(mut g, false, mut s) }
+    } else {
+        g.spin_wait = 0.0
+    }
+}
+
+// ---------- parts: dragging, snapping, popping ----------
+fn begin_drag(mut g: Play, k: u32, mut s: kit.Sound) {
+    let home = home_at(g, k)
+    g.drag = k.to_i64()
+    g.pstate[k] = PS_DRAG
+    g.pt[k] = 0.0
+    g.hover = -1
+    g.cur_x = home.x
+    g.cur_z = home.z
+    g.manual = false
+    s.play(.Own(S_POP), kit.How { loud: 0.35, pitch: 1.7 })
+}
+
+fn update_drag(mut g: Play, i: kit.Input) {
+    let k = g.drag.to_u32()
+    let cam = cam_of(g)
+    let clock = fx_now(g)
+    let hry = home_ry(g, k)
+    let mid = part_mid(g, k + 1)
+    let centre = along_y(hry).apply(mid)
+    if ray_height(cam, i.now.point_x, i.now.point_y, LIFT_Y) is .Some(hit) {
+        let tx = hit.x - centre.x
+        let tz = hit.z - centre.z
+        let f = (kit.STEP * 22.0).min(1.0)
+        g.cur_x += (tx - g.cur_x) * f
+        g.cur_z += (tz - g.cur_z) * f
+    }
+    // Hover over the waiting slots: the slot nearest under the dragged part on the table, in the plane
+    // it hovers in. Comparing straight under the part (not on the picture) keeps the four legs apart.
+    let best: i64 = -1
+    let best_d: f32 = SNAP_R
+    for q in 0..DRAG_COUNT {
+        // Unfilled slots wait in the tray; the dragged part may also drop back into its own slot.
+        if q.to_i64() != g.drag && g.pstate[q] != PS_TRAY { continue }
+        let s = slot_root(g, q)
+        let dx = g.cur_x - s.x
+        let dz = g.cur_z - s.z
+        let d = (dx * dx + dz * dz).sqrt()
+        if d < best_d { best_d = d; best = q.to_i64() }
+    }
+    g.hover = best
+}
+
+fn finish_drag(mut g: Play, mut s: kit.Sound) {
+    let k = g.drag.to_u32()
+    let clock = fx_now(g)
+    g.pfrom[k] = kit.vec3(g.cur_x, LIFT_Y - 0.08, g.cur_z)
+    g.pfrom_ry[k] = home_ry(g, k) + (clock * 8.0).sin() * 0.07
+    g.pt[k] = 0.0
+    if g.hover == g.drag {
+        g.pstate[k] = PS_SNAP
+        g.pdur[k] = T_SNAP
+        s.play(.Own(S_POP), kit.How { loud: 0.45, pitch: 0.8 })
+    } else {
+        g.pstate[k] = PS_RETURN
+        g.pdur[k] = T_BACK
+        s.play(.Own(S_POP), kit.How { loud: 0.25, pitch: 1.9 })
+    }
+    g.drag = -1
+    g.hover = -1
+}
+
+fn anim_parts(mut g: Play, mut s: kit.Sound) {
+    for k in 0..DRAG_COUNT {
+        let st = g.pstate[k]
+        if st == PS_RETURN || st == PS_SNAP || st == PS_POP {
+            g.pt[k] += kit.STEP / g.pdur[k]
+            if g.pt[k] >= 1.0 {
+                g.pt[k] = 1.0
+                land(mut g, k, mut s)
+            }
+        }
+    }
+}
+
+fn land(mut g: Play, k: u32, mut s: kit.Sound) {
+    let st = g.pstate[k]
+    if st == PS_SNAP {
+        g.pstate[k] = PS_PLACED
+        g.pt[k] = 0.0
+        s.play(.Own(S_CLICK), kit.How { loud: 0.9, pitch: 1.0 })
+        let c = slot_centre(g, k)
+        sparkle(mut g, c, 0xFFE46B)
+        ring_pulse(mut g, c, kit.UP, 0x5BE398, 0.55)
+        let j = k + 1
+        g.sstate[j] = SS_LOOSE
+        g.sp[j] = 0.0
+        g.sspin[j] = 0.0
+        g.spin_wait = 0.0
+        return
+    }
+    if st == PS_RETURN {
+        g.pstate[k] = PS_TRAY
+        g.pt[k] = 0.0
+        s.play(.Own(S_THUD), kit.How { loud: 0.4, pitch: 1.25 })
+        return
+    }
+    if st == PS_POP {
+        g.pstate[k] = PS_TRAY
+        g.pt[k] = 0.0
+        s.play(.Own(S_THUD), kit.How { loud: 0.45, pitch: 1.05 })
+        if g.mode == MODE_TAKEAPART && all_tray(g) {
+            finish_takeapart(mut g, mut s)
+        }
+    }
+}
+
+// ---------- screws: holding the tool ----------
+fn hold_screw(mut g: Play, i: kit.Input, unscrew: bool, mut s: kit.Sound) {
+    if g.active < 0 { return }
+    if !i.holds(BEGIN) {
+        g.active = -1
+        return
+    }
+    let j = g.active.to_u32()
+    let heavy = DINO_SCREW[g.who * SCREW_ALL + j].tool == 1
+    g.tick_t -= kit.STEP
+    if !unscrew {
+        g.sp[j] = (g.sp[j] + kit.STEP / T_HOLD_TIGHT).min(1.0)
+        g.sspin[j] += kit.STEP * (if heavy { 10.0 } else { 14.0 })
+        if g.tick_t <= 0.0 {
+            let heavy_pitch: f32 = if heavy { 0.62 } else { 0.85 }
+            s.play(.Own(S_TICK), kit.How { loud: 0.35 + 0.3 * g.sp[j], pitch: heavy_pitch + 0.45 * g.sp[j] })
+            g.tick_t = if heavy { 0.095 } else { 0.075 }
+        }
+        if g.sp[j] >= 1.0 { complete_tighten(mut g, j, mut s) }
+    } else {
+        g.sp[j] = (g.sp[j] - kit.STEP / T_HOLD_LOOSE).max(0.0)
+        g.sspin[j] -= kit.STEP * (if heavy { 9.0 } else { 12.0 })
+        if g.tick_t <= 0.0 {
+            let heavy_pitch: f32 = if heavy { 0.52 } else { 0.72 }
+            s.play(.Own(S_TICK), kit.How { loud: 0.35 + 0.3 * g.sp[j], pitch: heavy_pitch + 0.35 * g.sp[j] })
+            g.tick_t = if heavy { 0.105 } else { 0.085 }
+        }
+        if g.sp[j] <= 0.0 { complete_loosen(mut g, j, mut s) }
+    }
+}
+
+fn complete_tighten(mut g: Play, j: u32, mut s: kit.Sound) {
+    g.sp[j] = 1.0
+    g.sspin[j] = 0.0
+    g.sstate[j] = SS_TIGHT
+    g.active = -1
+    s.play(.Own(S_CLACK), kit.How { loud: 0.95 })
+    let head = screw_seat_w(g, j).plus(screw_axis_w(g, j).times(0.07))
+    sparkle(mut g, head, 0xFFE46B)
+    ring_pulse(mut g, head, screw_axis_w(g, j), 0xFFE066, 0.42)
+    if g.mode == MODE_BUILD && all_placed(g) {
+        let all_tight = true
+        for q in 0..SCREW_ALL { if g.sstate[q] != SS_TIGHT { all_tight = false } }
+        if all_tight { begin_celebrate(mut g, mut s) }
+    }
+}
+
+fn complete_loosen(mut g: Play, j: u32, mut s: kit.Sound) {
+    g.sp[j] = 0.0
+    g.sspin[j] = 0.0
+    g.sstate[j] = SS_BLOCKED
+    g.active = -1
+    s.play(.Own(S_POP), kit.How { loud: 0.9 })
+    if j == 0 { return }
+    let k = j - 1
+    if g.pstate[k] != PS_PLACED { return }
+    g.pstate[k] = PS_POP
+    g.pt[k] = 0.0
+    g.pdur[k] = T_POP
+    g.pfrom[k] = slot_root(g, k)
+    g.pfrom_ry[k] = TURN_AROUND + g.yaw
+    let c = slot_centre(g, k)
+    sparkle(mut g, c, 0xCFEFFF)
+    ring_pulse(mut g, c, kit.UP, 0x70D0FF, 0.62)
+}
+
+// ---------- stepping each mode ----------
+fn build_step(mut g: Play, i: kit.Input, mut s: kit.Sound) {
+    if all_placed(g) { set_pose(mut g, POSE_CLOSE) } else { set_pose(mut g, POSE_BUILD) }
+    if spin_step(mut g, mut s) { return }
+    anim_parts(mut g, mut s)
+    let down = i.holds(BEGIN)
+    if i.pressed(BEGIN) && g.drag < 0 && g.active < 0 {
+        if tap_top(i, BTN_BACK_X, BTN_BACK_Y, BTN_BACK_W, BTN_BACK_H) {
+            enter_pick(mut g, mut s)
+            return
+        }
+        if tap_top(i, BTN_TURN_X, BTN_TURN_Y, BTN_TURN_W, BTN_TURN_H) && !g.spinning {
+            begin_spin(mut g, true, mut s)
+            return
+        }
+        let k = pick_tray(g, i.now.point_x, i.now.point_y)
+        if k >= 0 {
+            begin_drag(mut g, k.to_u32(), mut s)
+        } else {
+            let j = nearest_screw(g, i.now.point_x, i.now.point_y, SS_LOOSE, true)
+            if j >= 0 {
+                g.active = j
+                g.tick_t = 0.0
+                g.manual = false
+                g.spin_wait = 0.0
+            }
+        }
+    }
+    if g.drag >= 0 {
+        update_drag(mut g, i)
+        if !down { finish_drag(mut g, mut s) }
+    }
+    if g.active >= 0 { hold_screw(mut g, i, false, mut s) }
+    if g.mode == MODE_BUILD && g.drag < 0 && g.active < 0 && !g.spinning && !g.manual && all_placed(g) {
+        auto_spin(mut g, SS_LOOSE, true, mut s)
+    }
+}
+
+fn takeapart_step(mut g: Play, i: kit.Input, mut s: kit.Sound) {
+    set_pose(mut g, POSE_CLOSE)
+    if spin_step(mut g, mut s) { return }
+    anim_parts(mut g, mut s)
+    if g.mode != MODE_TAKEAPART { return }
+    let down = i.holds(BEGIN)
+    if i.pressed(BEGIN) && g.active < 0 {
+        if tap_top(i, BTN_BACK_X, BTN_BACK_Y, BTN_BACK_W, BTN_BACK_H) {
+            enter_pick(mut g, mut s)
+            return
+        }
+        if tap_top(i, BTN_TURN_X, BTN_TURN_Y, BTN_TURN_W, BTN_TURN_H) && !g.spinning {
+            begin_spin(mut g, true, mut s)
+            return
+        }
+        let j = nearest_screw(g, i.now.point_x, i.now.point_y, SS_TIGHT, false)
+        if j >= 0 {
+            g.active = j
+            g.tick_t = 0.0
+            g.manual = false
+            g.spin_wait = 0.0
+        }
+    }
+    if g.active >= 0 { hold_screw(mut g, i, true, mut s) }
+    if g.mode == MODE_TAKEAPART && g.active < 0 && !g.spinning && !g.manual && settled(g) {
+        auto_spin(mut g, SS_TIGHT, false, mut s)
+    }
+}
+
+fn celebrate_step(mut g: Play, mut s: kit.Sound) {
+    g.cel_t += kit.STEP
+    let t = g.cel_t
+    if !g.cel_roar && t >= 0.62 {
+        g.cel_roar = true
+        s.play(.Own(S_ROAR), kit.How { loud: 0.9 })
+    }
+    if !g.cel_a && t >= 0.45 {
+        g.cel_a = true
+        confetti(mut g, kit.vec3(-0.75, 0.95, 0.25), 0.95)
+    }
+    if !g.cel_b && t >= 1.05 {
+        g.cel_b = true
+        confetti(mut g, kit.vec3(0.2, 1.05, 0.25), 1.0)
+    }
+    if !g.cel_c && t >= 1.65 {
+        g.cel_c = true
+        confetti(mut g, kit.vec3(0.85, 0.95, 0.3), 0.95)
+    }
+    if !g.cel_pop && t >= 2.3 {
+        g.cel_pop = true
+        s.play(.Own(S_STAR), kit.How { loud: 0.9 })
+        g.built = g.built | (1u32 << g.who)
+        confetti(mut g, kit.vec3(0.0, 1.25, 0.15), 1.15)
+    }
+    if !g.cel_d && t >= 2.42 {
+        g.cel_d = true
+        confetti(mut g, kit.vec3(-0.45, 1.3, 0.2), 1.0)
+    }
+    if t >= T_CELEBRATE { finish_celebrate(mut g) }
+}
+
+fn built_step(mut g: Play, i: kit.Input, mut s: kit.Sound) {
+    g.idle += kit.STEP
+    if i.pressed(BEGIN) {
+        if tap_bottom(i, BTN_APART_X, BTN_APART_Y, BTN_APART_W, BTN_APART_H) {
+            start_takeapart(mut g, mut s)
+            return
+        }
+        if tap_bottom(i, BTN_DONE_X, BTN_DONE_Y, BTN_DONE_W, BTN_DONE_H) {
+            enter_pick(mut g, mut s)
+        }
+    }
+}
+
+// ---------- drawing the build table ----------
+fn part_pose(g: Play, k: u32) -> (kit.Vec3, kit.Turn, kit.Vec3) {
+    let st = g.pstate[k]
+    let home = home_at(g, k)
+    let hry = home_ry(g, k)
+    let t = g.pt[k]
+    if st == PS_DRAG {
+        let ry = hry + (fx_now(g) * 8.0).sin() * 0.07
+        return (kit.vec3(g.cur_x, LIFT_Y - 0.08, g.cur_z), along_y(ry), kit.vec3(1.08, 1.08, 1.08))
+    }
+    if st == PS_RETURN {
+        let e = smooth01(t)
+        return (g.pfrom[k].mix(home, e), along_y(g.pfrom_ry[k] + (hry - g.pfrom_ry[k]) * e), kit.vec3(1.0, 1.0, 1.0))
+    }
+    if st == PS_SNAP {
+        let e = clamp01(t)
+        let target = slot_root(g, k)
+        let p = g.pfrom[k].mix(target, ease_out_back(e))
+        let ry = g.pfrom_ry[k] + (TURN_AROUND + g.yaw - g.pfrom_ry[k]) * e
+        let s = 1.0 + 0.06 * (PI * e).sin()
+        return (p, along_y(ry), kit.vec3(s, s, s))
+    }
+    if st == PS_POP {
+        let e = clamp01(t)
+        let p0 = g.pfrom[k].mix(home, ease_out_cubic(e))
+        let p = kit.vec3(p0.x, p0.y + (PI * e).sin() * 0.55, p0.z)
+        let ry = g.pfrom_ry[k] + (hry - g.pfrom_ry[k]) * e
+        return (p, along_y(ry), kit.vec3(1.0, 1.0, 1.0))
+    }
+    if st == PS_PLACED {
+        return (slot_root(g, k), table_turn(g), kit.vec3(1.0, 1.0, 1.0))
+    }
+    (home, along_y(hry), kit.vec3(1.0, 1.0, 1.0))
+}
+
+fn draw_screw_table(mut p: kit.Picture, g: Play, j: u32, clock: f32) {
+    let sd = DINO_SCREW[g.who * SCREW_ALL + j]
+    let tt = table_turn(g)
+    let pp = clamp01(1.0 - g.sp[j])
+    let ph = j.to_f32() * 1.7
+    let tilt = pp * (LOOSE_TILT + 0.035 * (clock * 5.5 + ph).sin())
+    let lift = pp * LOOSE_LIFT
+    let at = base_of(g).plus(tt.apply(part_at(g, j).plus(sd.seat).plus(sd.axis.times(lift))))
+    let heading = along_y(g.sspin[j]).then(kit.turn_about(sd.tilt, tilt)).then(sd.quat).then(tt)
+    p.add(kit.Thing { shape: .Model(MODEL_SCREW), at, turn: heading, casts: true })
+    // Halo: yellow round a loose screw being tightened; blue round a tight one ready to come out.
+    let halo: u32 = 0
+    if g.mode == MODE_BUILD && g.sstate[j] == SS_LOOSE { halo = 1 }
+    if g.mode == MODE_TAKEAPART && g.sstate[j] == SS_TIGHT && j != 0 { halo = 2 }
+    if halo != 0 {
+        let axis_w = tt.apply(sd.axis)
+        let hc = base_of(g).plus(tt.apply(part_at(g, j).plus(sd.seat).plus(sd.axis.times(lift + 0.068))))
+        let rt = ring_turn(axis_w)
+        let pulse = 1.0 + 0.1 * (clock * 5.2 + ph).sin()
+        if halo == 2 {
+            p.ring(hc, rt, 0.14 * pulse, 0.032, kit.rgb(0x70D0FF), 2.6)
+            p.ring(hc, rt, 0.20 * (1.0 + 0.08 * (clock * 5.2 + ph - 0.55).sin()), 0.045, kit.rgb(0xB0E8FF), 1.2)
+        } else {
+            p.ring(hc, rt, 0.14 * pulse, 0.032, kit.rgb(0xFFD23F), 2.8)
+            p.ring(hc, rt, 0.20 * (1.0 + 0.08 * (clock * 5.2 + ph - 0.55).sin()), 0.045, kit.rgb(0xFFE885), 1.3)
+        }
+    }
+}
+
+fn draw_tool_on(mut p: kit.Picture, g: Play, j: u32) {
+    let sd = DINO_SCREW[g.who * SCREW_ALL + j]
+    let tt = table_turn(g)
+    let axis_w = tt.apply(sd.axis)
+    let lift = (1.0 - g.sp[j]) * LOOSE_LIFT
+    let seat = screw_seat_w(g, j).plus(axis_w.times(lift))
+    if sd.tool == 0 {
+        // Screwdriver: handle outside, blade tip (local y 0.62) in the cross of the screw head.
+        let align = kit.turn_from_to(kit.UP, axis_w.times(-1.0))
+        let turn = along_y(g.sspin[j]).then(align)
+        let at = seat.plus(axis_w.times(0.585))
+        p.add(kit.Thing { shape: .Model(TOOL_DRIVER), at, turn, casts: true })
+    } else {
+        // Wrench: lies against the flank, its ring (local centre -0.205, 0.028, 0) round the screw head.
+        let align = kit.turn_from_to(kit.UP, axis_w)
+        let turn = along_y(g.sspin[j]).then(align)
+        let at = seat.minus(turn.apply(kit.vec3(-0.205, 0.028, 0.0)))
+        p.add(kit.Thing { shape: .Model(TOOL_WRENCH), at, turn, casts: true })
+    }
+}
+
+fn draw_tools_table(mut p: kit.Picture, g: Play) {
+    let a = g.active
+    let driver_on = a >= 0 && DINO_SCREW[g.who * SCREW_ALL + a.to_u32()].tool == 0
+    let wrench_on = a >= 0 && DINO_SCREW[g.who * SCREW_ALL + a.to_u32()].tool == 1
+    if driver_on { draw_tool_on(mut p, g, a.to_u32()) } else {
+        p.add(kit.Thing { shape: .Model(TOOL_DRIVER), at: kit.vec3(2.42, 0.05, 2.14), turn: along_y(-0.4), casts: true })
+    }
+    if wrench_on { draw_tool_on(mut p, g, a.to_u32()) } else {
+        p.add(kit.Thing { shape: .Model(TOOL_WRENCH), at: kit.vec3(1.86, 0.05, 2.08), turn: along_y(0.5), casts: true })
+    }
+}
+
+fn draw_fx(mut p: kit.Picture, g: Play) {
+    let now = fx_now(g)
+    for i in 0..FX_COUNT {
+        let f = g.fx[i]
+        let age = now - f.when
+        if age < 0.0 || age > 2.6 { continue }
+        if f.kind == FX_RING {
+            let u = age / 0.44
+            if u < 1.0 {
+                let e = 1.0 - (1.0 - u) * (1.0 - u) * (1.0 - u)
+                p.ring(f.at, f.turn, f.size * (0.3 + 0.7 * e), 0.045, kit.rgb(f.colour), 3.4 * (1.0 - u))
+            }
+        } else if f.kind == FX_SPARK {
+            p.burst(g.seed ^ f.seed, "fx_spark", f.at, age, kit.Burst { look: .Spark, count: 14, speed: 1.7, life: 0.68, size: 0.035, color: kit.rgb(f.colour), bright: 4.0, falls: 3.6, way: kit.UP, spread: 0.95 })
+        } else if f.kind == FX_CONFETTI {
+            let first = (f.seed % 7).to_u32()
+            for c in 0..3u32 {
+                let col = CONFETTI[(first + c * 2) % 7]
+                p.burst(g.seed ^ f.seed ^ (c.to_u64() * 7919), "fx_conf", f.at, age, kit.Burst { look: .Dust, count: 22, speed: 2.9 * f.size, life: 2.5, size: 0.075, color: kit.rgb(col), bright: 1.25, falls: 6.8, way: kit.UP, spread: 0.85 })
+            }
+        }
+    }
+}
+
+fn draw_table(mut p: kit.Picture, g: Play) {
+    let clock = fx_now(g)
+    let base = base_of(g)
+    let tt = table_turn(g)
+    // The body is always there, waiting for its parts.
+    let body_at = base.plus(tt.apply(part_at(g, 0)))
+    p.add(kit.Thing { shape: .Model(DINO_PART_MODEL[g.who * PART_COUNT]), at: body_at, turn: tt, casts: true })
+    // Parts that have landed stand on the body in its frame.
+    for k in 0..DRAG_COUNT {
+        if g.pstate[k] == PS_PLACED {
+            let part = k + 1
+            let at = base.plus(tt.apply(part_at(g, part)))
+            p.add(kit.Thing { shape: .Model(DINO_PART_MODEL[g.who * PART_COUNT + part]), at, turn: tt, casts: true })
+        }
+    }
+    // Parts in hand or on their way (tray, drag, return, snap, pop).
+    for k in 0..DRAG_COUNT {
+        if g.pstate[k] != PS_PLACED {
+            let (at, turn, size) = part_pose(g, k)
+            p.add(kit.Thing { shape: .Model(DINO_PART_MODEL[g.who * PART_COUNT + k + 1]), at, turn, size, casts: true })
+        }
+    }
+    // Screws of the body and of every seated part.
+    for j in 0..SCREW_ALL {
+        if j == 0 || g.pstate[j - 1] == PS_PLACED {
+            draw_screw_table(mut p, g, j, clock)
+        }
+    }
+    // Ring markers where the waiting parts will go; the one under the dragged part turns green.
+    let flat = flat_ring()
+    for k in 0..DRAG_COUNT {
+        let st = g.pstate[k]
+        if st == PS_TRAY || st == PS_RETURN || st == PS_DRAG {
+            let c = slot_centre(g, k)
+            let r0 = 0.42 * DINO_PART_RADIUS[g.who * PART_COUNT + k + 1]
+            let hot = g.drag >= 0 && g.hover == k.to_i64()
+            let pulse = 1.0 + 0.06 * (clock * 4.0 + k.to_f32() * 1.3).sin()
+            if hot {
+                p.ring(c, flat, r0 * 1.35 * pulse, 0.05, kit.rgb(0x5BE398), 3.2)
+            } else {
+                p.ring(c, flat, r0 * pulse, 0.035, kit.rgb(0x8FD3F4), 1.8)
+            }
+        }
+    }
+    draw_tools_table(mut p, g)
+    draw_fx(mut p, g)
+}
+
+// ---------- drawing the HUD of the build table ----------
+fn button(mut p: kit.Picture, corner: kit.Corner, x: f32, y: f32, w: f32, h: f32, r: f32, face: u32, shade: u32, label: str, size: f32, ink: u32) {
+    p.words.box(corner, x, y - 0.9, w, h, r, kit.rgb(shade))
+    p.words.box(corner, x, y, w, h, r, kit.rgb(face))
+    p.words.text(corner, x, y + (h - size) * 0.5, size, kit.rgb(ink), label)
+}
+
+fn table_hud(mut p: kit.Picture, g: Play) {
+    button(mut p, .Top, BTN_BACK_X, BTN_BACK_Y, BTN_BACK_W, BTN_BACK_H, 5.25, 0xFFFFFF, 0xD8DEE6, "< DINOS", 4.0, INK)
+    // Seven screw pips: gold tight, yellow loose, pale blocked.
+    for j in 0..SCREW_ALL {
+        let col: u32 = if g.sstate[j] == SS_TIGHT { 0xFFB13B } else if g.sstate[j] == SS_LOOSE { 0xFFE066 } else { 0xE3E7EC }
+        p.words.box(.Top, 10.0 + j.to_f32() * 7.2, 6.6, 5.6, 5.6, 2.8, kit.rgb(col))
+    }
+    let hint = if g.mode == MODE_BUILD { "Drag a part onto your dino. Hold a screw to tighten it." } else { "Hold a screw to take the part off." }
+    p.words.text(.Top, 0.0, 18.0, 4.0, kit.rgb(SOFT_INK), hint)
+    if !g.spinning {
+        button(mut p, .Top, BTN_TURN_X, BTN_TURN_Y, BTN_TURN_W, BTN_TURN_H, 5.5, 0xFFFFFF, 0xD8DEE6, "TURN", 3.8, INK)
+    }
+    if g.active >= 0 {
+        let j = g.active.to_u32()
+        let frac = if g.mode == MODE_TAKEAPART { 1.0 - g.sp[j] } else { g.sp[j] }
+        p.words.box(.Bottom, 0.0, 2.5, 44.0, 5.5, 2.75, kit.rgb(0xFFFFFF))
+        let w = 44.0 * clamp01(frac)
+        if w > 0.6 {
+            let col: u32 = if g.mode == MODE_TAKEAPART { 0x41B6D9 } else { 0xFFC23A }
+            p.words.box(.Bottom, 0.0, 2.5, w, 5.5, 2.75, kit.rgb(col))
+        }
+    }
+}

@@ -1,0 +1,84 @@
+# T-Rex: pick the next dino with the ">" arrow, build it all the way to its sticker,
+# then ALL DONE back to the picker where it now says it is built.
+seed 1
+level medium
+# ">" arrow, bottom right of the BUILD button
+wait 2 point 1.16 -0.27
+hold begin 1
+wait 30
+expect dino = 1
+expect name = T-Rex
+# tap BUILD!
+wait 1 point 0.0 -0.28
+hold begin 1
+wait 40
+expect mode = 1
+# --- drag the six parts
+wait 1 point -0.865 0.062
+hold begin 4 point -0.865 0.062
+hold begin 10 point 0.046 0.266
+wait 40
+wait 1 point 1.143 -0.217
+hold begin 4 point 1.143 -0.217
+hold begin 10 point 0.077 0.352
+wait 40
+wait 1 point -0.662 -0.424
+hold begin 4 point -0.662 -0.424
+hold begin 10 point -0.121 0.285
+wait 40
+wait 1 point -0.329 -0.519
+hold begin 4 point -0.329 -0.519
+hold begin 10 point 0.132 0.263
+wait 40
+wait 1 point 0.046 -0.553
+hold begin 4 point 0.046 -0.553
+hold begin 10 point -0.083 0.390
+wait 40
+wait 1 point 0.440 -0.539
+hold begin 4 point 0.440 -0.539
+hold begin 10 point 0.164 0.370
+wait 60
+expect placed = 6
+expect loose = 7
+# --- legs
+wait 1 point -0.159 0.018
+hold begin 80 point -0.159 0.018
+hold begin 70 point 0.0 0.9
+wait 1 point 0.146 -0.012
+hold begin 80 point 0.146 -0.012
+hold begin 70 point 0.0 0.9
+wait 1 point -0.109 0.128
+hold begin 80 point -0.109 0.128
+hold begin 70 point 0.0 0.9
+wait 1 point 0.177 0.102
+hold begin 80 point 0.177 0.102
+hold begin 70 point 0.0 0.9
+expect loose = 3
+# --- the turntable turns by itself
+wait 200 point 0.0 0.9
+expect yaw > 3.0
+# --- flank screws
+wait 1 point 0.170 0.112
+hold begin 80 point 0.170 0.112
+hold begin 70 point 0.0 0.9
+wait 1 point 0.159 0.245
+hold begin 80 point 0.159 0.245
+hold begin 70 point 0.0 0.9
+wait 1 point 0.079 -0.045
+hold begin 80 point 0.079 -0.045
+hold begin 70 point 0.0 0.9
+expect mode = 2
+expect tight = 7
+wait 300 point 0.0 0.9
+expect mode = 3
+expect sticker = true
+expect built = 1
+# --- ALL DONE (green button, right of centre)
+wait 2 point 0.5 -0.32
+hold begin 1
+wait 40
+expect mode = 0
+expect dino = 1
+expect name = T-Rex
+expect sticker = true
+expect built = 1

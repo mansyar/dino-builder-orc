@@ -1,8 +1,14 @@
 {
+  "plays/back.play": "2f6e1230e83c9d07da2c1416c811de731c5b5876728560e514fa56e479a8c669",
   "plays/brachio.play": "29f3ea064edc77c5ee204225d1154f2c3c6b5381ca5a4b81d367cb6bd5c82939",
+  "plays/build-basic.play": "23618aa4217595eaf1f17c473e12f3b4fff5cfd474b758e9d897a0776fed0b35",
+  "plays/build-ptero.play": "4c3bc09f4caa9b2618765a88490f3a6e2fe774af50dacf8cef117e1aeafe78da",
+  "plays/build-trex.play": "73651cb674bdf60feb1e5e652104e264607559d8eb551b597d323e714eba66c9",
   "plays/demo.play": "539bb360ea3203aa520434638511b96990417748bdc4b8fe7e626ee85c794259",
   "plays/mega.play": "9d02762bfd0d94bfb8c32b033ec9bbd4d8488e056329ee996225cf4820617507",
   "plays/para.play": "d1582370b3631be242cb44d90b6c5589a5a6e31511a7b3f9d50df73fcfdf6791",
   "plays/pick.play": "448b1a01b34866e295bd7a0c463625ff3f4c32deb55b82e3bbc27d128d91feb4",
-  "plays/trex.play": "96755f7c057fac1691503162a5ceceed83b94664748a739b1259ff396e43c1dd"
+  "plays/takeapart.play": "fb7055ddb76e3fa68fe792b946a06459352c5aee4aa98e95e5b7ee7b22edd7d1",
+  "plays/trex.play": "96755f7c057fac1691503162a5ceceed83b94664748a739b1259ff396e43c1dd",
+  "plays/turntable.play": "4dc0e4c0fe5d85a31091f4c94545e2d3b7c7e0f1ace05107ae264b7e9471ae05"
 }

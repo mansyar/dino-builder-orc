@@ -1,0 +1,1854 @@
+{
+ "command": "play",
+ "verdict": "pass",
+ "exit": 0,
+ "problems": [],
+ "plays": [
+  {
+   "play": "plays/back.play",
+   "verdict": "pass",
+   "steps": 172,
+   "seconds": 2.8666666666666667,
+   "numbers": {
+    "state": "playing",
+    "dino": 0,
+    "who": 0,
+    "name": "Triceratops",
+    "begun": true,
+    "turn": 0.2325,
+    "orbit": 0,
+    "hop": 0,
+    "shouting": false,
+    "ticks": 172,
+    "mode": 1,
+    "built": 0,
+    "sticker": false,
+    "yaw": 0,
+    "spinning": false,
+    "active": -1,
+    "dragging": false,
+    "hover": -1,
+    "cel": 0,
+    "part0": 0,
+    "part1": 0,
+    "part2": 0,
+    "part3": 0,
+    "part4": 0,
+    "part5": 0,
+    "screw0": 1,
+    "sp0": 0,
+    "screw1": 0,
+    "sp1": 0,
+    "screw2": 0,
+    "sp2": 0,
+    "screw3": 0,
+    "sp3": 0,
+    "screw4": 0,
+    "sp4": 0,
+    "screw5": 0,
+    "sp5": 0,
+    "screw6": 0,
+    "sp6": 0,
+    "placed": 0,
+    "tray": 6,
+    "loose": 1,
+    "tight": 0
+   },
+   "expected": [
+    {
+     "line": 7,
+     "said": "expect mode = 1",
+     "ok": true,
+     "got": 1,
+     "step": 43
+    },
+    {
+     "line": 13,
+     "said": "expect placed = 1",
+     "ok": true,
+     "got": 1,
+     "step": 98
+    },
+    {
+     "line": 14,
+     "said": "expect part0 = 4",
+     "ok": true,
+     "got": 4,
+     "step": 98
+    },
+    {
+     "line": 19,
+     "said": "expect mode = 0",
+     "ok": true,
+     "got": 0,
+     "step": 130
+    },
+    {
+     "line": 20,
+     "said": "expect placed = 0",
+     "ok": true,
+     "got": 0,
+     "step": 130
+    },
+    {
+     "line": 21,
+     "said": "expect tray = 6",
+     "ok": true,
+     "got": 6,
+     "step": 130
+    },
+    {
+     "line": 22,
+     "said": "expect screw1 = 0",
+     "ok": true,
+     "got": 0,
+     "step": 130
+    },
+    {
+     "line": 27,
+     "said": "expect mode = 1",
+     "ok": true,
+     "got": 1,
+     "step": 172
+    },
+    {
+     "line": 28,
+     "said": "expect placed = 0",
+     "ok": true,
+     "got": 0,
+     "step": 172
+    },
+    {
+     "line": 29,
+     "said": "expect tray = 6",
+     "ok": true,
+     "got": 6,
+     "step": 172
+    },
+    {
+     "line": 30,
+     "said": "expect loose = 1",
+     "ok": true,
+     "got": 1,
+     "step": 172
+    },
+    {
+     "line": 31,
+     "said": "expect sound.sfx_pop >= 1",
+     "ok": true,
+     "got": 4,
+     "step": 172
+    }
+   ],
+   "memory": {
+    "began": 2293760,
+    "ended": 42008576
+   }
+  },
+  {
+   "play": "plays/brachio.play",
+   "verdict": "pass",
+   "steps": 64,
+   "seconds": 1.0666666666666667,
+   "numbers": {
+    "state": "playing",
+    "dino": 2,
+    "who": 2,
+    "name": "Brachiosaurus",
+    "begun": true,
+    "turn": 0.315,
+    "orbit": 0,
+    "hop": 0,
+    "shouting": false,
+    "ticks": 64,
+    "mode": 0,
+    "built": 0,
+    "sticker": false,
+    "yaw": 0,
+    "spinning": false,
+    "active": -1,
+    "dragging": false,
+    "hover": -1,
+    "cel": 0,
+    "part0": 0,
+    "part1": 0,
+    "part2": 0,
+    "part3": 0,
+    "part4": 0,
+    "part5": 0,
+    "screw0": 0,
+    "sp0": 0,
+    "screw1": 0,
+    "sp1": 0,
+    "screw2": 0,
+    "sp2": 0,
+    "screw3": 0,
+    "sp3": 0,
+    "screw4": 0,
+    "sp4": 0,
+    "screw5": 0,
+    "sp5": 0,
+    "screw6": 0,
+    "sp6": 0,
+    "placed": 0,
+    "tray": 6,
+    "loose": 0,
+    "tight": 0
+   },
+   "expected": [
+    {
+     "line": 5,
+     "said": "expect dino = 2",
+     "ok": true,
+     "got": 2,
+     "step": 64
+    }
+   ],
+   "memory": {
+    "began": 2293760,
+    "ended": 42008576
+   }
+  },
+  {
+   "play": "plays/build-basic.play",
+   "verdict": "pass",
+   "steps": 1905,
+   "seconds": 31.75,
+   "numbers": {
+    "state": "playing",
+    "dino": 0,
+    "who": 0,
+    "name": "Triceratops",
+    "begun": true,
+    "turn": 0.015,
+    "orbit": 0,
+    "hop": 0,
+    "shouting": false,
+    "ticks": 1905,
+    "mode": 3,
+    "built": 1,
+    "sticker": true,
+    "yaw": 0,
+    "spinning": false,
+    "active": -1,
+    "dragging": false,
+    "hover": -1,
+    "cel": 0,
+    "part0": 4,
+    "part1": 4,
+    "part2": 4,
+    "part3": 4,
+    "part4": 4,
+    "part5": 4,
+    "screw0": 2,
+    "sp0": 1,
+    "screw1": 2,
+    "sp1": 1,
+    "screw2": 2,
+    "sp2": 1,
+    "screw3": 2,
+    "sp3": 1,
+    "screw4": 2,
+    "sp4": 1,
+    "screw5": 2,
+    "sp5": 1,
+    "screw6": 2,
+    "sp6": 1,
+    "placed": 6,
+    "tray": 0,
+    "loose": 0,
+    "tight": 7
+   },
+   "expected": [
+    {
+     "line": 9,
+     "said": "expect mode = 1",
+     "ok": true,
+     "got": 1,
+     "step": 43
+    },
+    {
+     "line": 10,
+     "said": "expect tray = 6",
+     "ok": true,
+     "got": 6,
+     "step": 43
+    },
+    {
+     "line": 11,
+     "said": "expect loose = 1",
+     "ok": true,
+     "got": 1,
+     "step": 43
+    },
+    {
+     "line": 12,
+     "said": "expect placed = 0",
+     "ok": true,
+     "got": 0,
+     "step": 43
+    },
+    {
+     "line": 13,
+     "said": "expect sound.sfx_pop >= 1",
+     "ok": true,
+     "got": 1,
+     "step": 43
+    },
+    {
+     "line": 18,
+     "said": "expect dragging = true",
+     "ok": true,
+     "got": true,
+     "step": 58
+    },
+    {
+     "line": 20,
+     "said": "expect placed = 1",
+     "ok": true,
+     "got": 1,
+     "step": 98
+    },
+    {
+     "line": 21,
+     "said": "expect part0 = 4",
+     "ok": true,
+     "got": 4,
+     "step": 98
+    },
+    {
+     "line": 22,
+     "said": "expect screw1 = 1",
+     "ok": true,
+     "got": 1,
+     "step": 98
+    },
+    {
+     "line": 23,
+     "said": "expect sound.sfx_click >= 1",
+     "ok": true,
+     "got": 1,
+     "step": 98
+    },
+    {
+     "line": 29,
+     "said": "expect placed = 2",
+     "ok": true,
+     "got": 2,
+     "step": 153
+    },
+    {
+     "line": 30,
+     "said": "expect part1 = 4",
+     "ok": true,
+     "got": 4,
+     "step": 153
+    },
+    {
+     "line": 31,
+     "said": "expect screw2 = 1",
+     "ok": true,
+     "got": 1,
+     "step": 153
+    },
+    {
+     "line": 37,
+     "said": "expect placed = 3",
+     "ok": true,
+     "got": 3,
+     "step": 208
+    },
+    {
+     "line": 38,
+     "said": "expect part2 = 4",
+     "ok": true,
+     "got": 4,
+     "step": 208
+    },
+    {
+     "line": 39,
+     "said": "expect screw3 = 1",
+     "ok": true,
+     "got": 1,
+     "step": 208
+    },
+    {
+     "line": 45,
+     "said": "expect placed = 4",
+     "ok": true,
+     "got": 4,
+     "step": 263
+    },
+    {
+     "line": 46,
+     "said": "expect part3 = 4",
+     "ok": true,
+     "got": 4,
+     "step": 263
+    },
+    {
+     "line": 47,
+     "said": "expect screw4 = 1",
+     "ok": true,
+     "got": 1,
+     "step": 263
+    },
+    {
+     "line": 53,
+     "said": "expect placed = 5",
+     "ok": true,
+     "got": 5,
+     "step": 318
+    },
+    {
+     "line": 54,
+     "said": "expect part4 = 4",
+     "ok": true,
+     "got": 4,
+     "step": 318
+    },
+    {
+     "line": 55,
+     "said": "expect screw5 = 1",
+     "ok": true,
+     "got": 1,
+     "step": 318
+    },
+    {
+     "line": 61,
+     "said": "expect placed = 6",
+     "ok": true,
+     "got": 6,
+     "step": 393
+    },
+    {
+     "line": 62,
+     "said": "expect tray = 0",
+     "ok": true,
+     "got": 0,
+     "step": 393
+    },
+    {
+     "line": 63,
+     "said": "expect part5 = 4",
+     "ok": true,
+     "got": 4,
+     "step": 393
+    },
+    {
+     "line": 64,
+     "said": "expect screw6 = 1",
+     "ok": true,
+     "got": 1,
+     "step": 393
+    },
+    {
+     "line": 65,
+     "said": "expect loose = 7",
+     "ok": true,
+     "got": 7,
+     "step": 393
+    },
+    {
+     "line": 69,
+     "said": "expect active = 3",
+     "ok": true,
+     "got": 3,
+     "step": 414
+    },
+    {
+     "line": 70,
+     "said": "expect sp3 > 0.2",
+     "ok": true,
+     "got": 0.303,
+     "step": 414
+    },
+    {
+     "line": 72,
+     "said": "expect screw3 = 2",
+     "ok": true,
+     "got": 2,
+     "step": 469
+    },
+    {
+     "line": 73,
+     "said": "expect tight = 1",
+     "ok": true,
+     "got": 1,
+     "step": 469
+    },
+    {
+     "line": 75,
+     "said": "expect sound.sfx_clack >= 1",
+     "ok": true,
+     "got": 1,
+     "step": 539
+    },
+    {
+     "line": 76,
+     "said": "expect sound.sfx_tick >= 1",
+     "ok": true,
+     "got": 14,
+     "step": 539
+    },
+    {
+     "line": 80,
+     "said": "expect screw4 = 2",
+     "ok": true,
+     "got": 2,
+     "step": 620
+    },
+    {
+     "line": 85,
+     "said": "expect screw5 = 2",
+     "ok": true,
+     "got": 2,
+     "step": 771
+    },
+    {
+     "line": 90,
+     "said": "expect screw6 = 2",
+     "ok": true,
+     "got": 2,
+     "step": 922
+    },
+    {
+     "line": 91,
+     "said": "expect loose = 3",
+     "ok": true,
+     "got": 3,
+     "step": 922
+    },
+    {
+     "line": 92,
+     "said": "expect yaw = 0",
+     "ok": true,
+     "got": 0,
+     "step": 922
+    },
+    {
+     "line": 96,
+     "said": "expect yaw > 3.0",
+     "ok": true,
+     "got": 3.1416,
+     "step": 1192
+    },
+    {
+     "line": 97,
+     "said": "expect spinning = false",
+     "ok": true,
+     "got": false,
+     "step": 1192
+    },
+    {
+     "line": 101,
+     "said": "expect screw0 = 2",
+     "ok": true,
+     "got": 2,
+     "step": 1273
+    },
+    {
+     "line": 105,
+     "said": "expect screw1 = 2",
+     "ok": true,
+     "got": 2,
+     "step": 1424
+    },
+    {
+     "line": 109,
+     "said": "expect screw2 = 2",
+     "ok": true,
+     "got": 2,
+     "step": 1575
+    },
+    {
+     "line": 110,
+     "said": "expect tight = 7",
+     "ok": true,
+     "got": 7,
+     "step": 1575
+    },
+    {
+     "line": 111,
+     "said": "expect mode = 2",
+     "ok": true,
+     "got": 2,
+     "step": 1575
+    },
+    {
+     "line": 114,
+     "said": "expect cel > 0.3",
+     "ok": true,
+     "got": 0.7167,
+     "step": 1605
+    },
+    {
+     "line": 115,
+     "said": "expect sound.sfx_roar >= 1",
+     "ok": true,
+     "got": 1,
+     "step": 1605
+    },
+    {
+     "line": 116,
+     "said": "expect sound.sfx_whoosh >= 1",
+     "ok": true,
+     "got": 1,
+     "step": 1605
+    },
+    {
+     "line": 118,
+     "said": "expect sound.sfx_star >= 1",
+     "ok": true,
+     "got": 1,
+     "step": 1905
+    },
+    {
+     "line": 119,
+     "said": "expect mode = 3",
+     "ok": true,
+     "got": 3,
+     "step": 1905
+    },
+    {
+     "line": 120,
+     "said": "expect sticker = true",
+     "ok": true,
+     "got": true,
+     "step": 1905
+    },
+    {
+     "line": 121,
+     "said": "expect built = 1",
+     "ok": true,
+     "got": 1,
+     "step": 1905
+    }
+   ],
+   "memory": {
+    "began": 2293760,
+    "ended": 42008576
+   }
+  },
+  {
+   "play": "plays/build-ptero.play",
+   "verdict": "pass",
+   "steps": 2044,
+   "seconds": 34.06666666666667,
+   "numbers": {
+    "state": "playing",
+    "dino": 4,
+    "who": 4,
+    "name": "Pterodactyl",
+    "begun": true,
+    "turn": 0.24,
+    "orbit": 0,
+    "hop": 0,
+    "shouting": false,
+    "ticks": 2044,
+    "mode": 3,
+    "built": 1,
+    "sticker": true,
+    "yaw": 0,
+    "spinning": false,
+    "active": -1,
+    "dragging": false,
+    "hover": -1,
+    "cel": 0,
+    "part0": 4,
+    "part1": 4,
+    "part2": 4,
+    "part3": 4,
+    "part4": 4,
+    "part5": 4,
+    "screw0": 2,
+    "sp0": 1,
+    "screw1": 2,
+    "sp1": 1,
+    "screw2": 2,
+    "sp2": 1,
+    "screw3": 2,
+    "sp3": 1,
+    "screw4": 2,
+    "sp4": 1,
+    "screw5": 2,
+    "sp5": 1,
+    "screw6": 2,
+    "sp6": 1,
+    "placed": 6,
+    "tray": 0,
+    "loose": 0,
+    "tight": 7
+   },
+   "expected": [
+    {
+     "line": 15,
+     "said": "expect dino = 4",
+     "ok": true,
+     "got": 4,
+     "step": 95
+    },
+    {
+     "line": 16,
+     "said": "expect name = Pterodactyl",
+     "ok": true,
+     "got": "Pterodactyl",
+     "step": 95
+    },
+    {
+     "line": 21,
+     "said": "expect mode = 1",
+     "ok": true,
+     "got": 1,
+     "step": 137
+    },
+    {
+     "line": 27,
+     "said": "expect part0 = 4",
+     "ok": true,
+     "got": 4,
+     "step": 192
+    },
+    {
+     "line": 32,
+     "said": "expect part1 = 4",
+     "ok": true,
+     "got": 4,
+     "step": 247
+    },
+    {
+     "line": 37,
+     "said": "expect part2 = 4",
+     "ok": true,
+     "got": 4,
+     "step": 302
+    },
+    {
+     "line": 42,
+     "said": "expect part3 = 4",
+     "ok": true,
+     "got": 4,
+     "step": 357
+    },
+    {
+     "line": 47,
+     "said": "expect part4 = 4",
+     "ok": true,
+     "got": 4,
+     "step": 412
+    },
+    {
+     "line": 52,
+     "said": "expect placed = 6",
+     "ok": true,
+     "got": 6,
+     "step": 487
+    },
+    {
+     "line": 53,
+     "said": "expect loose = 7",
+     "ok": true,
+     "got": 7,
+     "step": 487
+    },
+    {
+     "line": 67,
+     "said": "expect loose = 3",
+     "ok": true,
+     "got": 3,
+     "step": 1091
+    },
+    {
+     "line": 70,
+     "said": "expect yaw > 3.0",
+     "ok": true,
+     "got": 3.1416,
+     "step": 1291
+    },
+    {
+     "line": 81,
+     "said": "expect mode = 2",
+     "ok": true,
+     "got": 2,
+     "step": 1744
+    },
+    {
+     "line": 82,
+     "said": "expect tight = 7",
+     "ok": true,
+     "got": 7,
+     "step": 1744
+    },
+    {
+     "line": 84,
+     "said": "expect mode = 3",
+     "ok": true,
+     "got": 3,
+     "step": 2044
+    },
+    {
+     "line": 85,
+     "said": "expect sticker = true",
+     "ok": true,
+     "got": true,
+     "step": 2044
+    },
+    {
+     "line": 86,
+     "said": "expect built = 1",
+     "ok": true,
+     "got": 1,
+     "step": 2044
+    }
+   ],
+   "memory": {
+    "began": 2293760,
+    "ended": 42008576
+   }
+  },
+  {
+   "play": "plays/build-trex.play",
+   "verdict": "pass",
+   "steps": 2025,
+   "seconds": 33.75,
+   "numbers": {
+    "state": "playing",
+    "dino": 1,
+    "who": 1,
+    "name": "T-Rex",
+    "begun": true,
+    "turn": 0.3,
+    "orbit": 0,
+    "hop": 0,
+    "shouting": false,
+    "ticks": 2025,
+    "mode": 0,
+    "built": 1,
+    "sticker": true,
+    "yaw": 0,
+    "spinning": false,
+    "active": -1,
+    "dragging": false,
+    "hover": -1,
+    "cel": 0,
+    "part0": 0,
+    "part1": 0,
+    "part2": 0,
+    "part3": 0,
+    "part4": 0,
+    "part5": 0,
+    "screw0": 1,
+    "sp0": 0,
+    "screw1": 0,
+    "sp1": 1,
+    "screw2": 0,
+    "sp2": 1,
+    "screw3": 0,
+    "sp3": 1,
+    "screw4": 0,
+    "sp4": 1,
+    "screw5": 0,
+    "sp5": 1,
+    "screw6": 0,
+    "sp6": 1,
+    "placed": 0,
+    "tray": 6,
+    "loose": 1,
+    "tight": 0
+   },
+   "expected": [
+    {
+     "line": 9,
+     "said": "expect dino = 1",
+     "ok": true,
+     "got": 1,
+     "step": 33
+    },
+    {
+     "line": 10,
+     "said": "expect name = T-Rex",
+     "ok": true,
+     "got": "T-Rex",
+     "step": 33
+    },
+    {
+     "line": 15,
+     "said": "expect mode = 1",
+     "ok": true,
+     "got": 1,
+     "step": 75
+    },
+    {
+     "line": 41,
+     "said": "expect placed = 6",
+     "ok": true,
+     "got": 6,
+     "step": 425
+    },
+    {
+     "line": 42,
+     "said": "expect loose = 7",
+     "ok": true,
+     "got": 7,
+     "step": 425
+    },
+    {
+     "line": 56,
+     "said": "expect loose = 3",
+     "ok": true,
+     "got": 3,
+     "step": 1029
+    },
+    {
+     "line": 59,
+     "said": "expect yaw > 3.0",
+     "ok": true,
+     "got": 3.1416,
+     "step": 1229
+    },
+    {
+     "line": 70,
+     "said": "expect mode = 2",
+     "ok": true,
+     "got": 2,
+     "step": 1682
+    },
+    {
+     "line": 71,
+     "said": "expect tight = 7",
+     "ok": true,
+     "got": 7,
+     "step": 1682
+    },
+    {
+     "line": 73,
+     "said": "expect mode = 3",
+     "ok": true,
+     "got": 3,
+     "step": 1982
+    },
+    {
+     "line": 74,
+     "said": "expect sticker = true",
+     "ok": true,
+     "got": true,
+     "step": 1982
+    },
+    {
+     "line": 75,
+     "said": "expect built = 1",
+     "ok": true,
+     "got": 1,
+     "step": 1982
+    },
+    {
+     "line": 80,
+     "said": "expect mode = 0",
+     "ok": true,
+     "got": 0,
+     "step": 2025
+    },
+    {
+     "line": 81,
+     "said": "expect dino = 1",
+     "ok": true,
+     "got": 1,
+     "step": 2025
+    },
+    {
+     "line": 82,
+     "said": "expect name = T-Rex",
+     "ok": true,
+     "got": "T-Rex",
+     "step": 2025
+    },
+    {
+     "line": 83,
+     "said": "expect sticker = true",
+     "ok": true,
+     "got": true,
+     "step": 2025
+    },
+    {
+     "line": 84,
+     "said": "expect built = 1",
+     "ok": true,
+     "got": 1,
+     "step": 2025
+    }
+   ],
+   "memory": {
+    "began": 2293760,
+    "ended": 42008576
+   }
+  },
+  {
+   "play": "plays/demo.play",
+   "verdict": "pass",
+   "steps": 625,
+   "seconds": 10.416666666666666,
+   "numbers": {
+    "state": "playing",
+    "dino": 1,
+    "who": 1,
+    "name": "T-Rex",
+    "begun": true,
+    "turn": 0.18,
+    "orbit": 0,
+    "hop": 0,
+    "shouting": false,
+    "ticks": 625,
+    "mode": 0,
+    "built": 0,
+    "sticker": false,
+    "yaw": 0,
+    "spinning": false,
+    "active": -1,
+    "dragging": false,
+    "hover": -1,
+    "cel": 0,
+    "part0": 0,
+    "part1": 0,
+    "part2": 0,
+    "part3": 0,
+    "part4": 0,
+    "part5": 0,
+    "screw0": 0,
+    "sp0": 0,
+    "screw1": 0,
+    "sp1": 0,
+    "screw2": 0,
+    "sp2": 0,
+    "screw3": 0,
+    "sp3": 0,
+    "screw4": 0,
+    "sp4": 0,
+    "screw5": 0,
+    "sp5": 0,
+    "screw6": 0,
+    "sp6": 0,
+    "placed": 0,
+    "tray": 6,
+    "loose": 0,
+    "tight": 0
+   },
+   "expected": [
+    {
+     "line": 21,
+     "said": "expect dino = 8",
+     "ok": true,
+     "got": 8,
+     "step": 296
+    },
+    {
+     "line": 38,
+     "said": "expect dino = 1",
+     "ok": true,
+     "got": 1,
+     "step": 625
+    },
+    {
+     "line": 39,
+     "said": "expect shouting = false",
+     "ok": true,
+     "got": false,
+     "step": 625
+    }
+   ],
+   "memory": {
+    "began": 2293760,
+    "ended": 42008576
+   }
+  },
+  {
+   "play": "plays/mega.play",
+   "verdict": "pass",
+   "steps": 127,
+   "seconds": 2.1166666666666667,
+   "numbers": {
+    "state": "playing",
+    "dino": 6,
+    "who": 6,
+    "name": "Megalodon",
+    "begun": true,
+    "turn": 0.315,
+    "orbit": 0,
+    "hop": 0,
+    "shouting": false,
+    "ticks": 127,
+    "mode": 0,
+    "built": 0,
+    "sticker": false,
+    "yaw": 0,
+    "spinning": false,
+    "active": -1,
+    "dragging": false,
+    "hover": -1,
+    "cel": 0,
+    "part0": 0,
+    "part1": 0,
+    "part2": 0,
+    "part3": 0,
+    "part4": 0,
+    "part5": 0,
+    "screw0": 0,
+    "sp0": 0,
+    "screw1": 0,
+    "sp1": 0,
+    "screw2": 0,
+    "sp2": 0,
+    "screw3": 0,
+    "sp3": 0,
+    "screw4": 0,
+    "sp4": 0,
+    "screw5": 0,
+    "sp5": 0,
+    "screw6": 0,
+    "sp6": 0,
+    "placed": 0,
+    "tray": 6,
+    "loose": 0,
+    "tight": 0
+   },
+   "expected": [
+    {
+     "line": 13,
+     "said": "expect dino = 6",
+     "ok": true,
+     "got": 6,
+     "step": 127
+    }
+   ],
+   "memory": {
+    "began": 2293760,
+    "ended": 42008576
+   }
+  },
+  {
+   "play": "plays/para.play",
+   "verdict": "pass",
+   "steps": 47,
+   "seconds": 0.7833333333333333,
+   "numbers": {
+    "state": "playing",
+    "dino": 8,
+    "who": 8,
+    "name": "Parasaurolophus",
+    "begun": true,
+    "turn": 0.3525,
+    "orbit": 0,
+    "hop": 0,
+    "shouting": false,
+    "ticks": 47,
+    "mode": 0,
+    "built": 0,
+    "sticker": false,
+    "yaw": 0,
+    "spinning": false,
+    "active": -1,
+    "dragging": false,
+    "hover": -1,
+    "cel": 0,
+    "part0": 0,
+    "part1": 0,
+    "part2": 0,
+    "part3": 0,
+    "part4": 0,
+    "part5": 0,
+    "screw0": 0,
+    "sp0": 0,
+    "screw1": 0,
+    "sp1": 0,
+    "screw2": 0,
+    "sp2": 0,
+    "screw3": 0,
+    "sp3": 0,
+    "screw4": 0,
+    "sp4": 0,
+    "screw5": 0,
+    "sp5": 0,
+    "screw6": 0,
+    "sp6": 0,
+    "placed": 0,
+    "tray": 6,
+    "loose": 0,
+    "tight": 0
+   },
+   "expected": [
+    {
+     "line": 3,
+     "said": "expect dino = 8",
+     "ok": true,
+     "got": 8,
+     "step": 47
+    }
+   ],
+   "memory": {
+    "began": 2293760,
+    "ended": 42008576
+   }
+  },
+  {
+   "play": "plays/pick.play",
+   "verdict": "pass",
+   "steps": 220,
+   "seconds": 3.6666666666666665,
+   "numbers": {
+    "state": "playing",
+    "dino": 8,
+    "who": 8,
+    "name": "Parasaurolophus",
+    "begun": true,
+    "turn": 0.24,
+    "orbit": 0,
+    "hop": 0,
+    "shouting": false,
+    "ticks": 32,
+    "mode": 0,
+    "built": 0,
+    "sticker": false,
+    "yaw": 0,
+    "spinning": false,
+    "active": -1,
+    "dragging": false,
+    "hover": -1,
+    "cel": 0,
+    "part0": 0,
+    "part1": 0,
+    "part2": 0,
+    "part3": 0,
+    "part4": 0,
+    "part5": 0,
+    "screw0": 0,
+    "sp0": 0,
+    "screw1": 0,
+    "sp1": 0,
+    "screw2": 0,
+    "sp2": 0,
+    "screw3": 0,
+    "sp3": 0,
+    "screw4": 0,
+    "sp4": 0,
+    "screw5": 0,
+    "sp5": 0,
+    "screw6": 0,
+    "sp6": 0,
+    "placed": 0,
+    "tray": 6,
+    "loose": 0,
+    "tight": 0
+   },
+   "expected": [
+    {
+     "line": 4,
+     "said": "expect state = playing",
+     "ok": true,
+     "got": "playing",
+     "step": 0
+    },
+    {
+     "line": 5,
+     "said": "expect dino = 0",
+     "ok": true,
+     "got": 0,
+     "step": 0
+    },
+    {
+     "line": 6,
+     "said": "expect begun = false",
+     "ok": true,
+     "got": false,
+     "step": 0
+    },
+    {
+     "line": 9,
+     "said": "expect begun = true",
+     "ok": true,
+     "got": true,
+     "step": 32
+    },
+    {
+     "line": 10,
+     "said": "expect dino = 1",
+     "ok": true,
+     "got": 1,
+     "step": 32
+    },
+    {
+     "line": 11,
+     "said": "expect name = T-Rex",
+     "ok": true,
+     "got": "T-Rex",
+     "step": 32
+    },
+    {
+     "line": 14,
+     "said": "expect dino = 2",
+     "ok": true,
+     "got": 2,
+     "step": 64
+    },
+    {
+     "line": 17,
+     "said": "expect dino = 1",
+     "ok": true,
+     "got": 1,
+     "step": 96
+    },
+    {
+     "line": 18,
+     "said": "expect turn < 0.5",
+     "ok": true,
+     "got": 0.24,
+     "step": 96
+    },
+    {
+     "line": 21,
+     "said": "expect shouting = true",
+     "ok": true,
+     "got": true,
+     "step": 107
+    },
+    {
+     "line": 23,
+     "said": "expect shouting = false",
+     "ok": true,
+     "got": false,
+     "step": 187
+    },
+    {
+     "line": 24,
+     "said": "expect hop = 0",
+     "ok": true,
+     "got": 0,
+     "step": 187
+    },
+    {
+     "line": 26,
+     "said": "expect dino = 0",
+     "ok": true,
+     "got": 0,
+     "step": 188
+    },
+    {
+     "line": 27,
+     "said": "expect shouting = false",
+     "ok": true,
+     "got": false,
+     "step": 188
+    },
+    {
+     "line": 30,
+     "said": "expect dino = 8",
+     "ok": true,
+     "got": 8,
+     "step": 220
+    },
+    {
+     "line": 31,
+     "said": "expect name = Parasaurolophus",
+     "ok": true,
+     "got": "Parasaurolophus",
+     "step": 220
+    }
+   ],
+   "memory": {
+    "began": 2293760,
+    "ended": 42008576
+   }
+  },
+  {
+   "play": "plays/takeapart.play",
+   "verdict": "pass",
+   "steps": 3122,
+   "seconds": 52.03333333333333,
+   "numbers": {
+    "state": "playing",
+    "dino": 0,
+    "who": 0,
+    "name": "Triceratops",
+    "begun": true,
+    "turn": 0.3,
+    "orbit": 0,
+    "hop": 0,
+    "shouting": false,
+    "ticks": 3122,
+    "mode": 0,
+    "built": 1,
+    "sticker": true,
+    "yaw": 0,
+    "spinning": false,
+    "active": -1,
+    "dragging": false,
+    "hover": -1,
+    "cel": 0,
+    "part0": 0,
+    "part1": 0,
+    "part2": 0,
+    "part3": 0,
+    "part4": 0,
+    "part5": 0,
+    "screw0": 1,
+    "sp0": 0,
+    "screw1": 0,
+    "sp1": 1,
+    "screw2": 0,
+    "sp2": 1,
+    "screw3": 0,
+    "sp3": 1,
+    "screw4": 0,
+    "sp4": 1,
+    "screw5": 0,
+    "sp5": 1,
+    "screw6": 0,
+    "sp6": 1,
+    "placed": 0,
+    "tray": 6,
+    "loose": 1,
+    "tight": 0
+   },
+   "expected": [
+    {
+     "line": 33,
+     "said": "expect placed = 6",
+     "ok": true,
+     "got": 6,
+     "step": 393
+    },
+    {
+     "line": 49,
+     "said": "expect yaw > 3.0",
+     "ok": true,
+     "got": 3.1416,
+     "step": 1197
+    },
+    {
+     "line": 60,
+     "said": "expect mode = 2",
+     "ok": true,
+     "got": 2,
+     "step": 1650
+    },
+    {
+     "line": 62,
+     "said": "expect mode = 3",
+     "ok": true,
+     "got": 3,
+     "step": 1950
+    },
+    {
+     "line": 63,
+     "said": "expect sticker = true",
+     "ok": true,
+     "got": true,
+     "step": 1950
+    },
+    {
+     "line": 68,
+     "said": "expect mode = 4",
+     "ok": true,
+     "got": 4,
+     "step": 1983
+    },
+    {
+     "line": 69,
+     "said": "expect tight = 7",
+     "ok": true,
+     "got": 7,
+     "step": 1983
+    },
+    {
+     "line": 70,
+     "said": "expect tray = 0",
+     "ok": true,
+     "got": 0,
+     "step": 1983
+    },
+    {
+     "line": 74,
+     "said": "expect screw3 = 0",
+     "ok": true,
+     "got": 0,
+     "step": 2059
+    },
+    {
+     "line": 76,
+     "said": "expect part2 = 0",
+     "ok": true,
+     "got": 0,
+     "step": 2129
+    },
+    {
+     "line": 77,
+     "said": "expect tray = 1",
+     "ok": true,
+     "got": 1,
+     "step": 2129
+    },
+    {
+     "line": 80,
+     "said": "expect screw4 = 0",
+     "ok": true,
+     "got": 0,
+     "step": 2205
+    },
+    {
+     "line": 82,
+     "said": "expect part3 = 0",
+     "ok": true,
+     "got": 0,
+     "step": 2275
+    },
+    {
+     "line": 83,
+     "said": "expect tray = 2",
+     "ok": true,
+     "got": 2,
+     "step": 2275
+    },
+    {
+     "line": 86,
+     "said": "expect screw5 = 0",
+     "ok": true,
+     "got": 0,
+     "step": 2351
+    },
+    {
+     "line": 88,
+     "said": "expect part4 = 0",
+     "ok": true,
+     "got": 0,
+     "step": 2421
+    },
+    {
+     "line": 89,
+     "said": "expect tray = 3",
+     "ok": true,
+     "got": 3,
+     "step": 2421
+    },
+    {
+     "line": 92,
+     "said": "expect screw6 = 0",
+     "ok": true,
+     "got": 0,
+     "step": 2497
+    },
+    {
+     "line": 94,
+     "said": "expect part5 = 0",
+     "ok": true,
+     "got": 0,
+     "step": 2567
+    },
+    {
+     "line": 95,
+     "said": "expect tray = 4",
+     "ok": true,
+     "got": 4,
+     "step": 2567
+    },
+    {
+     "line": 98,
+     "said": "expect yaw > 3.0",
+     "ok": true,
+     "got": 3.1416,
+     "step": 2787
+    },
+    {
+     "line": 99,
+     "said": "expect spinning = false",
+     "ok": true,
+     "got": false,
+     "step": 2787
+    },
+    {
+     "line": 103,
+     "said": "expect screw1 = 0",
+     "ok": true,
+     "got": 0,
+     "step": 2863
+    },
+    {
+     "line": 105,
+     "said": "expect part0 = 0",
+     "ok": true,
+     "got": 0,
+     "step": 2933
+    },
+    {
+     "line": 106,
+     "said": "expect tray = 5",
+     "ok": true,
+     "got": 5,
+     "step": 2933
+    },
+    {
+     "line": 109,
+     "said": "expect screw2 = 0",
+     "ok": true,
+     "got": 0,
+     "step": 3009
+    },
+    {
+     "line": 111,
+     "said": "expect part1 = 0",
+     "ok": true,
+     "got": 0,
+     "step": 3079
+    },
+    {
+     "line": 112,
+     "said": "expect mode = 1",
+     "ok": true,
+     "got": 1,
+     "step": 3079
+    },
+    {
+     "line": 113,
+     "said": "expect tray = 6",
+     "ok": true,
+     "got": 6,
+     "step": 3079
+    },
+    {
+     "line": 114,
+     "said": "expect placed = 0",
+     "ok": true,
+     "got": 0,
+     "step": 3079
+    },
+    {
+     "line": 115,
+     "said": "expect loose = 0",
+     "ok": true,
+     "got": 0,
+     "step": 3079
+    },
+    {
+     "line": 116,
+     "said": "expect tight = 1",
+     "ok": true,
+     "got": 1,
+     "step": 3079
+    },
+    {
+     "line": 117,
+     "said": "expect yaw = 0",
+     "ok": true,
+     "got": 0,
+     "step": 3079
+    },
+    {
+     "line": 122,
+     "said": "expect mode = 0",
+     "ok": true,
+     "got": 0,
+     "step": 3122
+    },
+    {
+     "line": 123,
+     "said": "expect sticker = true",
+     "ok": true,
+     "got": true,
+     "step": 3122
+    },
+    {
+     "line": 124,
+     "said": "expect built = 1",
+     "ok": true,
+     "got": 1,
+     "step": 3122
+    }
+   ],
+   "memory": {
+    "began": 2293760,
+    "ended": 42008576
+   }
+  },
+  {
+   "play": "plays/trex.play",
+   "verdict": "pass",
+   "steps": 47,
+   "seconds": 0.7833333333333333,
+   "numbers": {
+    "state": "playing",
+    "dino": 1,
+    "who": 1,
+    "name": "T-Rex",
+    "begun": true,
+    "turn": 0.3525,
+    "orbit": 0,
+    "hop": 0,
+    "shouting": false,
+    "ticks": 47,
+    "mode": 0,
+    "built": 0,
+    "sticker": false,
+    "yaw": 0,
+    "spinning": false,
+    "active": -1,
+    "dragging": false,
+    "hover": -1,
+    "cel": 0,
+    "part0": 0,
+    "part1": 0,
+    "part2": 0,
+    "part3": 0,
+    "part4": 0,
+    "part5": 0,
+    "screw0": 0,
+    "sp0": 0,
+    "screw1": 0,
+    "sp1": 0,
+    "screw2": 0,
+    "sp2": 0,
+    "screw3": 0,
+    "sp3": 0,
+    "screw4": 0,
+    "sp4": 0,
+    "screw5": 0,
+    "sp5": 0,
+    "screw6": 0,
+    "sp6": 0,
+    "placed": 0,
+    "tray": 6,
+    "loose": 0,
+    "tight": 0
+   },
+   "expected": [
+    {
+     "line": 3,
+     "said": "expect dino = 1",
+     "ok": true,
+     "got": 1,
+     "step": 47
+    }
+   ],
+   "memory": {
+    "began": 2293760,
+    "ended": 42008576
+   }
+  },
+  {
+   "play": "plays/turntable.play",
+   "verdict": "pass",
+   "steps": 246,
+   "seconds": 4.1,
+   "numbers": {
+    "state": "playing",
+    "dino": 0,
+    "who": 0,
+    "name": "Triceratops",
+    "begun": true,
+    "turn": 0.015,
+    "orbit": 0,
+    "hop": 0,
+    "shouting": false,
+    "ticks": 246,
+    "mode": 1,
+    "built": 0,
+    "sticker": false,
+    "yaw": 0,
+    "spinning": false,
+    "active": -1,
+    "dragging": false,
+    "hover": -1,
+    "cel": 0,
+    "part0": 0,
+    "part1": 0,
+    "part2": 0,
+    "part3": 0,
+    "part4": 0,
+    "part5": 0,
+    "screw0": 1,
+    "sp0": 0,
+    "screw1": 0,
+    "sp1": 0,
+    "screw2": 0,
+    "sp2": 0,
+    "screw3": 0,
+    "sp3": 0,
+    "screw4": 0,
+    "sp4": 0,
+    "screw5": 0,
+    "sp5": 0,
+    "screw6": 0,
+    "sp6": 0,
+    "placed": 0,
+    "tray": 6,
+    "loose": 1,
+    "tight": 0
+   },
+   "expected": [
+    {
+     "line": 7,
+     "said": "expect mode = 1",
+     "ok": true,
+     "got": 1,
+     "step": 43
+    },
+    {
+     "line": 8,
+     "said": "expect yaw = 0",
+     "ok": true,
+     "got": 0,
+     "step": 43
+    },
+    {
+     "line": 13,
+     "said": "expect spinning = true",
+     "ok": true,
+     "got": true,
+     "step": 55
+    },
+    {
+     "line": 14,
+     "said": "expect sound.sfx_whoosh >= 1",
+     "ok": true,
+     "got": 1,
+     "step": 55
+    },
+    {
+     "line": 16,
+     "said": "expect spinning = false",
+     "ok": true,
+     "got": false,
+     "step": 145
+    },
+    {
+     "line": 17,
+     "said": "expect yaw > 3.0",
+     "ok": true,
+     "got": 3.1416,
+     "step": 145
+    },
+    {
+     "line": 21,
+     "said": "expect spinning = false",
+     "ok": true,
+     "got": false,
+     "step": 246
+    },
+    {
+     "line": 22,
+     "said": "expect yaw < 0.2",
+     "ok": true,
+     "got": 0,
+     "step": 246
+    },
+    {
+     "line": 23,
+     "said": "expect sound.sfx_thud >= 2",
+     "ok": true,
+     "got": 2,
+     "step": 246
+    }
+   ],
+   "memory": {
+    "began": 2293760,
+    "ended": 42008576
+   }
+  }
+ ]
+}
