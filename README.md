@@ -4,6 +4,8 @@ Working project for evaluating and (if the spike passes) rewriting [mansyar/dino
 
 Status: **phase 0 spike complete (desktop + PWA verified); phone test pending — see [docs/spike-report.md](docs/spike-report.md)**
 
+**Live test build (phone test this): https://mansyar.github.io/dino-builder-orc/** — repo [mansyar/dino-builder-orc](https://github.com/mansyar/dino-builder-orc), deployed from `main` by [.github/workflows/pages.yml](.github/workflows/pages.yml).
+
 ## Layout
 
 - `docs/feasibility-analysis.md` — full feasibility analysis: source inventory, GLB compatibility, subsystem mapping, visual/performance gaps, effort estimate, recommendation, PWA addendum.

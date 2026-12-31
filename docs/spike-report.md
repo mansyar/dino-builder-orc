@@ -195,15 +195,15 @@ game draws on canvas (11.3 s from `goto` to first frame in software WebGPU) · i
 
 ## 7. Phone testing
 
-Nothing has been pushed or created on GitHub (per instructions). Two ways to get the PWA onto a phone:
+The user approved GitHub Pages on 2026-12-31, so the test build is already live: **https://mansyar.github.io/dino-builder-orc/** (repo `mansyar/dino-builder-orc`, public, branch `main`, Pages source = GitHub Actions). First run `52887920014` succeeded: build 3m06s on `ubuntu-latest` (toolchain install → `orc publish` → PWA wrapper → smoke test → artifact upload), deploy 9s. A live check in ORC's headless Chrome against the HTTPS URL showed title "Dino Builder", a 1280×720 canvas, `manifest.webmanifest` linked, service worker **activated** with scope `https://mansyar.github.io/dino-builder-orc/`, one cache `dino-builder-09ff449bfe01` (27 entries), no page errors. Manifest is served `application/manifest+json`, `sw.js` as JavaScript, `game.wasm` as `application/wasm`, all icons 200. (The CI build hash differs from the local Windows build `7738c8822ba7` because the wasm/icons are produced on Linux — expected; the local `publish/` is not the deployed artifact.)
 
-### Option A — GitHub Actions → GitHub Pages (recommended; HTTPS, real install prompt)
+Two ways to get the PWA onto a phone:
 
-Workflow committed to the workspace at `.github/workflows/pages.yml` (do not commit unless you ask):
-1. `git init`, commit, push this workspace to a GitHub repo (e.g. `dino-builder-orc`), branch `main`.
-2. Repo → **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Every push to `main` (or **Actions → Run workflow**) does on `ubuntu-latest`: checkout workspace + checkout `TheOrcDev/orc-blood` at pinned `c400a946…` into `engine/orc-blood` → `setup-node@v4` Node 24 → `node engine/orc-blood/cli/orc.mjs doctor --install --json` → `orc publish --out ../publish --json` (full check + play) → `node tools/pwa/pwa.mjs --engine engine/orc-blood …` → `node tools/pwa/smoke.mjs …` → `configure-pages@v5` → `upload-pages-artifact@v3` (path `publish`) → `deploy-pages@v4`.
-4. Open `https://<user>.github.io/<repo>/` on the Android phone's Chrome.
+### Option A — GitHub Pages (now live; recommended; HTTPS, real install prompt)
+
+Workflow at `.github/workflows/pages.yml`; every push to `main` (or **Actions → Run workflow**) does on `ubuntu-latest`: checkout workspace + checkout `TheOrcDev/orc-blood` at pinned `c400a946…` into `engine/orc-blood` → `setup-node@v4` Node 24 → `node engine/orc-blood/cli/orc.mjs doctor --install --json` → `orc publish --out ../publish --json` (full check + play) → `node tools/pwa/pwa.mjs --engine engine/orc-blood …` → `node tools/pwa/smoke.mjs …` → `configure-pages@v5` → `upload-pages-artifact@v3` (path `publish`) → `deploy-pages@v4`.
+
+Open **https://mansyar.github.io/dino-builder-orc/** on the Android phone's Chrome and run the checklist below.
 
 ### Option B — local over USB, no remote (HTTPS-free but secure context via localhost)
 
