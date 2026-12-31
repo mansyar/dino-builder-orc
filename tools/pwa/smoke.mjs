@@ -128,7 +128,8 @@ try {
   const need = ['index.html', 'game.wasm', 'main.js', 'game.js', 'worker.js', 'sound-worker.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png'];
   const missing = need.filter((f) => !sw.entries.some((e) => e.endsWith('/' + f)));
   check('app shell is precached', missing.length === 0, missing.length ? `missing: ${missing.join(', ')}` : `${sw.entries.length} entries, ${sw.assetEntries.length} asset entries cached so far`);
-  if (shot) { fs.mkdirSync(path.dirname(shot), { recursive: true }); await page.screenshot({ path: shot }); }
+  // Screenshots are evidence only; on slow software-rendered CI runners they can time out, so they never fail the smoke test.
+  if (shot && !process.env.CI) { fs.mkdirSync(path.dirname(shot), { recursive: true }); await page.screenshot({ path: shot, timeout: 15000 }).catch(() => {}); }
 
   // Offline: kill the network and reload; the navigation must be answered from the cache.
   await context.setOffline(true);
@@ -137,7 +138,7 @@ try {
     const resp = await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
     offlineOk = await ready();
     offlineDetail = `status ${resp?.status() ?? 'from sw'}, drew=${offlineOk}`;
-    if (offlineOk && shot) { const off = shot.replace(/\.png$/, '-offline.png'); await page.screenshot({ path: off }); offlineDetail += `, shot ${path.basename(off)}`; }
+    if (offlineOk && shot && !process.env.CI) { const off = shot.replace(/\.png$/, '-offline.png'); const saved = await page.screenshot({ path: off, timeout: 15000 }).then(() => true).catch(() => false); if (saved) offlineDetail += `, shot ${path.basename(off)}`; }
   } catch (e) { offlineDetail = e.message.split('\n')[0]; }
   check('offline reload is served from the cache', offlineOk, offlineDetail);
   await context.setOffline(false);
