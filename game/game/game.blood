@@ -34,11 +34,11 @@ const STAGE_Z: f32 = 0.15
 /// How fast the pick-screen dino turns on the mat, radians a second.
 const SPIN_SPEED: f32 = 0.45
 /// Camera poses: PICK on the mat, lens 38 degrees.
-const PICK_EYE: kit.Vec3 = kit.Vec3 { x: 1.05, y: 1.56, z: 3.30 }
-const PICK_LOOK: kit.Vec3 = kit.Vec3 { x: 0.0, y: 0.62, z: 0.10 }
+const PICK_EYE: kit.Vec3 = kit.Vec3 { x: 0.30, y: 1.90, z: 3.42 }
+const PICK_LOOK: kit.Vec3 = kit.Vec3 { x: 0.0, y: 0.56, z: 0.08 }
 const LENS: f32 = 36.0
-// Taller dinos need a wider frame so the whole toy stays in view.
-const PICK_ZOOM: [f32; 9] = [1.0, 1.0, 1.30, 1.0, 1.06, 1.04, 1.0, 1.0, 1.08]
+// Each toy rests turned a little so its face shows in three-quarter view.
+const DINO_REST: f32 = 0.45
 
 const SUN: u32 = 0xFFEFD0
 const SKY: u32 = 0xD9E8F5
@@ -179,10 +179,9 @@ impl kit.Game for Play {
 
     fn draw(g: Self, mut p: kit.Picture) {
         let o = g.orbit
-        let f = PICK_ZOOM[g.who]
-        let ex = (PICK_EYE.x * o.cos() + PICK_EYE.z * o.sin()) * f
-        let ez = (-PICK_EYE.x * o.sin() + PICK_EYE.z * o.cos()) * f
-        p.camera = kit.camera(kit.vec3(ex, PICK_EYE.y * f, ez), kit.vec3(PICK_LOOK.x, PICK_LOOK.y * f, PICK_LOOK.z), LENS)
+        let ex = PICK_EYE.x * o.cos() + PICK_EYE.z * o.sin()
+        let ez = -PICK_EYE.x * o.sin() + PICK_EYE.z * o.cos()
+        p.camera = kit.camera(kit.vec3(ex, PICK_EYE.y, ez), PICK_LOOK, LENS)
         p.time = g.ticks.to_f32() * kit.STEP
         // Soft playroom light: bright sky fill, a warm key from the front left, airy look.
         p.sun = kit.vec3(-0.50, 0.72, 0.48)
@@ -259,7 +258,7 @@ fn room(mut p: kit.Picture, g: Play) {
 
 /// The chosen dino: its seven parts on the mat and the shared screw seated at each part's seat.
 fn dino(mut p: kit.Picture, g: Play) {
-    let yaw = TURN_AROUND + g.turn
+    let yaw = TURN_AROUND + DINO_REST + g.turn
     let turn = along_y(yaw)
     let base = kit.vec3(STAGE_X, MAT_Y + g.hop, STAGE_Z)
     let base_part = g.who * PART_COUNT

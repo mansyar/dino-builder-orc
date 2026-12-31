@@ -1,0 +1,442 @@
+#!/usr/bin/env node
+// Hybrid dino art pipeline: the nine Clay-authored toy dinos, converted to ORC BLOOD standard.
+//
+//   node tools/assets/clay-dinos.mjs [--src DIR] [--out DIR] [--data FILE] [--json]
+//
+// Reads D:\Projects\dino-builder\assets\models (read-only) and writes into game/assets/dinos:
+//   dinos/<id>/<part>.glb   body, head, tail, leg_fl, leg_fr, leg_bl, leg_br - one moving part per file,
+//                           origin at its joint, front to -Z (+90 degree yaw baked as the root rotation),
+//                           the part's own Clay screw subtree removed (the ORC-made shared screw is used).
+// It also regenerates game/game/rig_data.blood (model order, part slots, screw seats) and game/CREDITS.md.
+//
+// Small props (screw, screwdriver, wrench) stay ORC-native `orc make` models in game/assets/*.glb;
+// they are listed here at fixed indices (MODEL_SCREW, TOOL_DRIVER, TOOL_WRENCH).
+//
+// What changes against the Clay files: one file per moving thing, KHR_materials_emissive_strength baked into
+// emissiveFactor, +90 degrees about +Y so the toy faces -Z, unused accessors/materials dropped, binary repacked.
+// Zero dependencies (Node 18+).
+
+import fs from 'node:fs'
+import path from 'node:path'
+import crypto from 'node:crypto'
+import { fileURLToPath } from 'node:url'
+
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const WORKSPACE = path.resolve(HERE, '..', '..')
+const args = process.argv.slice(2)
+const opt = (name, fallback) => { const i = args.indexOf(name); return i >= 0 && i + 1 < args.length ? args[i + 1] : fallback; };
+const has = (name) => args.includes(name);
+if (has('-h') || has('--help')) {
+  console.log('usage: node tools/assets/clay-dinos.mjs [--src DIR] [--out DIR] [--data FILE] [--json]');
+  process.exit(0);
+}
+const SRC = path.resolve(opt('--src', 'D:/Projects/dino-builder/assets/models'));
+const OUT = path.resolve(opt('--out', path.join(WORKSPACE, 'game', 'assets')));
+const DATA = path.resolve(opt('--data', path.join(WORKSPACE, 'game', 'game', 'rig_data.blood')));
+const asJson = has('--json');
+const log = (...a) => { if (!asJson) console.log(...a); };
+
+const YAW_DEG = 90; // Clay front +X -> ORC front -Z
+
+// ---------- GLB ---------------------------------------------------------------------------------------------------
+function readGlb(file) {
+  const b = fs.readFileSync(file);
+  if (b.length < 20 || b.readUInt32LE(0) !== 0x46546c67) throw new Error(`not a GLB: ${file}`);
+  const total = Math.min(b.readUInt32LE(8), b.length);
+  let off = 12;
+  let json = null;
+  let bin = Buffer.alloc(0);
+  while (off + 8 <= total) {
+    const len = b.readUInt32LE(off);
+    const type = b.readUInt32LE(off + 4);
+    const data = b.subarray(off + 8, off + 8 + len);
+    if (type === 0x4e4f534a) json = JSON.parse(data.toString('utf8'));
+    else if (type === 0x004e4942) bin = Buffer.from(data);
+    off += 8 + len;
+  }
+  if (!json) throw new Error(`no JSON chunk: ${file}`);
+  return { json, bin };
+}
+
+function writeGlb(json, bin) {
+  const jb = Buffer.from(JSON.stringify(json), 'utf8');
+  const jchunk = Buffer.concat([jb, Buffer.alloc((4 - (jb.length % 4)) % 4, 0x20)]);
+  const bchunk = Buffer.concat([bin, Buffer.alloc((4 - (bin.length % 4)) % 4, 0)]);
+  const total = 12 + 8 + jchunk.length + (bin.length ? 8 + bchunk.length : 0);
+  const out = Buffer.alloc(total);
+  out.writeUInt32LE(0x46546c67, 0);
+  out.writeUInt32LE(2, 4);
+  out.writeUInt32LE(total, 8);
+  out.writeUInt32LE(jchunk.length, 12);
+  out.writeUInt32LE(0x4e4f534a, 16);
+  jchunk.copy(out, 20);
+  if (bin.length) {
+    const o = 20 + jchunk.length;
+    out.writeUInt32LE(bchunk.length, o);
+    out.writeUInt32LE(0x004e4942, o + 4);
+    bchunk.copy(out, o + 8);
+  }
+  return out;
+}
+
+// ---------- quaternions (glTF order x, y, z, w) -------------------------------------------------------------------
+const qId = [0, 0, 0, 1];
+const qYaw = (deg) => { const a = (deg * Math.PI) / 360; return [0, Math.sin(a), 0, Math.cos(a)]; };
+const qMul = (a, b) => [
+  a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
+  a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+  a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
+  a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2],
+];
+const qRot = (q, v) => {
+  const [x, y, z, w] = q;
+  const tx = 2 * (y * v[2] - z * v[1]);
+  const ty = 2 * (z * v[0] - x * v[2]);
+  const tz = 2 * (x * v[1] - y * v[0]);
+  return [v[0] + w * tx + (y * tz - z * ty), v[1] + w * ty + (z * tx - x * tz), v[2] + w * tz + (x * ty - y * tx)];
+};
+const vlen = (v) => Math.hypot(v[0], v[1], v[2]);
+const vnorm = (v) => { const l = vlen(v) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+const vadd = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+
+// ---------- model extraction --------------------------------------------------------------------------------------
+function extractModel(src, { name, roots, yawDeg = 0 }) {
+  const out = { nodes: [], meshes: [], accessors: [], bufferViews: [], materials: [] };
+  const chunks = [];
+  let binLen = 0;
+  const viewMap = new Map();
+  const accMap = new Map();
+  const matMap = new Map();
+  const meshMap = new Map();
+  const stats = { triangles: 0, primitives: 0, vertices: 0 };
+
+  const copyView = (vi) => {
+    if (viewMap.has(vi)) return viewMap.get(vi);
+    const v = src.json.bufferViews[vi];
+    if ((v.buffer ?? 0) !== 0) throw new Error('only one buffer is supported');
+    const start = v.byteOffset || 0;
+    const pad = (4 - (binLen % 4)) % 4;
+    if (pad) { chunks.push(Buffer.alloc(pad)); binLen += pad; }
+    chunks.push(Buffer.from(src.bin.subarray(start, start + v.byteLength)));
+    const nv = { buffer: 0, byteOffset: binLen, byteLength: v.byteLength };
+    if (v.byteStride) nv.byteStride = v.byteStride;
+    if (v.target) nv.target = v.target;
+    binLen += v.byteLength;
+    out.bufferViews.push(nv);
+    viewMap.set(vi, out.bufferViews.length - 1);
+    return viewMap.get(vi);
+  };
+  const copyAccessor = (ai) => {
+    if (accMap.has(ai)) return accMap.get(ai);
+    const a = src.json.accessors[ai];
+    if (a.sparse) throw new Error('sparse accessors are not supported');
+    const c = { ...a };
+    delete c.bufferView;
+    if (a.bufferView !== undefined) c.bufferView = copyView(a.bufferView);
+    out.accessors.push(c);
+    accMap.set(ai, out.accessors.length - 1);
+    return accMap.get(ai);
+  };
+  const copyMaterial = (mi) => {
+    if (mi === undefined) return undefined;
+    if (matMap.has(mi)) return matMap.get(mi);
+    const m = JSON.parse(JSON.stringify(src.json.materials[mi]));
+    if (m.extensions) {
+      const es = m.extensions.KHR_materials_emissive_strength;
+      if (es) {
+        const s = es.emissiveStrength ?? 1;
+        if (m.emissiveFactor) m.emissiveFactor = m.emissiveFactor.map((v) => Math.min(1, v * s));
+        delete m.extensions.KHR_materials_emissive_strength;
+      }
+      const left = Object.keys(m.extensions).filter((k) => k !== 'KHR_materials_specular');
+      if (left.length) throw new Error(`unsupported material extension: ${left.join(', ')}`);
+      if (m.extensions.KHR_materials_specular) m.extensions = { KHR_materials_specular: m.extensions.KHR_materials_specular };
+      else delete m.extensions;
+    }
+    out.materials.push(m);
+    matMap.set(mi, out.materials.length - 1);
+    return matMap.get(mi);
+  };
+  const copyMesh = (mi) => {
+    if (meshMap.has(mi)) return meshMap.get(mi);
+    const m = src.json.meshes[mi];
+    const nm = { name: m.name ?? `mesh${mi}`, primitives: [] };
+    for (const p of m.primitives) {
+      if (p.extensions) throw new Error('mesh primitive extensions are not supported');
+      if ((p.mode ?? 4) !== 4) throw new Error('only triangle lists are supported');
+      const attrs = {};
+      for (const [k, ai] of Object.entries(p.attributes)) attrs[k] = copyAccessor(ai);
+      const np = { attributes: attrs, mode: 4 };
+      if (p.indices !== undefined) np.indices = copyAccessor(p.indices);
+      const mat = copyMaterial(p.material);
+      if (mat !== undefined) np.material = mat;
+      nm.primitives.push(np);
+      const pos = src.json.accessors[p.attributes.POSITION];
+      const indexCount = p.indices !== undefined ? src.json.accessors[p.indices].count : pos.count;
+      stats.triangles += indexCount / 3;
+      stats.primitives += 1;
+      stats.vertices += pos.count;
+    }
+    out.meshes.push(nm);
+    meshMap.set(mi, out.meshes.length - 1);
+    return meshMap.get(mi);
+  };
+
+  const addNode = (si) => {
+    const n = src.json.nodes[si];
+    if (n.matrix) throw new Error(`node ${n.name} uses a matrix`);
+    if (n.skin !== undefined || n.camera !== undefined || n.extensions) throw new Error(`node ${n.name} has unsupported data`);
+    const ni = out.nodes.length;
+    out.nodes.push({});
+    const nn = { name: n.name ?? `node${si}` };
+    if (n.translation) nn.translation = n.translation.slice();
+    if (n.rotation) nn.rotation = n.rotation.slice();
+    if (n.scale) nn.scale = n.scale.slice();
+    if (n.mesh !== undefined) nn.mesh = copyMesh(n.mesh);
+    out.nodes[ni] = nn;
+    if (n.children && n.children.length) {
+      const kids = n.children.filter((c) => roots.keepChild ? roots.keepChild(c) : true).map(addNode);
+      if (kids.length) nn.children = kids;
+    }
+    return ni;
+  };
+
+  const root = { name };
+  if (yawDeg) { root.rotation = qYaw(yawDeg); root.name = name; }
+  out.nodes.push(root);
+  const rootIndex = out.nodes.length - 1;
+  const kids = roots.seeds.map(addNode);
+  if (kids.length) root.children = kids;
+
+  const json = {
+    asset: { version: '2.0', generator: 'dino-builder-orc tools/assets/clay-dinos.mjs' },
+    scene: 0,
+    scenes: [{ nodes: [rootIndex] }],
+    nodes: out.nodes,
+    meshes: out.meshes,
+    accessors: out.accessors,
+    bufferViews: out.bufferViews,
+    buffers: [{ byteLength: binLen }],
+  };
+  if (out.materials.length) json.materials = out.materials;
+  if (stats.triangles !== Math.round(stats.triangles)) throw new Error('non-integer triangle count');
+  return { glb: writeGlb(json, Buffer.concat(chunks)), stats };
+}
+
+// ---------- scene graph helpers -----------------------------------------------------------------------------------
+function findDinoRig(json, file) {
+  const roots = json.scenes[json.scene ?? 0].nodes;
+  if (roots.length !== 1) throw new Error(`${file}: expected one scene root, got ${roots.length}`);
+  return roots[0];
+}
+function childByName(json, parent, name) {
+  for (const c of json.nodes[parent].children ?? []) if (json.nodes[c].name === name) return c;
+  return -1;
+}
+function pathTo(json, from, name) {
+  for (const c of json.nodes[from].children ?? []) {
+    if (json.nodes[c].name === name) return [c];
+    const sub = pathTo(json, c, name);
+    if (sub) return [c, ...sub];
+  }
+  return null;
+}
+function localTrs(n) {
+  if (n.matrix) throw new Error('matrix nodes are not supported');
+  return { t: n.translation ?? [0, 0, 0], q: n.rotation ?? qId, s: n.scale ?? [1, 1, 1] };
+}
+function compose(a, b) {
+  return {
+    t: vadd(qRot(a.q, [b.t[0] * a.s[0], b.t[1] * a.s[1], b.t[2] * a.s[2]]), a.t),
+    q: qMul(a.q, b.q),
+    s: [a.s[0] * b.s[0], a.s[1] * b.s[1], a.s[2] * b.s[2]],
+  };
+}
+
+// ---------- build plan --------------------------------------------------------------------------------------------
+const DINOS = [
+  { id: 'trike', file: 'dino.glb' },
+  { id: 'trex', file: 'trex.glb' },
+  { id: 'brachio', file: 'brachio.glb' },
+  { id: 'steg', file: 'steg.glb' },
+  { id: 'ptero', file: 'pterodactyl.glb' },
+  { id: 'sarc', file: 'sarcosuchus.glb' },
+  { id: 'mega', file: 'megalodon.glb' },
+  { id: 'anky', file: 'anky.glb' },
+  { id: 'para', file: 'para.glb' },
+];
+const PARTS = ['Body', 'Head', 'Tail', 'LegFL', 'LegFR', 'LegBL', 'LegBR'];
+const PART_FILES = ['body', 'head', 'tail', 'leg_fl', 'leg_fr', 'leg_bl', 'leg_br'];
+// cross screws use the yellow screwdriver (0), hex bolts the red wrench (1)
+const SCREW_TOOL = { Body: 1, Head: 0, Tail: 0, LegFL: 0, LegFR: 0, LegBL: 1, LegBR: 1 };
+
+// Model order: Trike's seven parts, then the three ORC-made props, then the other eight dinos' parts.
+const models = []; // { file, role, dino?, part?, sha256, bytes, triangles }
+// Windows briefly locks freshly made files; retry a few times before giving up.
+function writeFile(abs, data) {
+  for (let i = 0; ; i++) {
+    try { fs.writeFileSync(abs, data); return; } catch (e) {
+      if (i >= 20 || !['UNKNOWN', 'EBUSY', 'EPERM', 'EACCES'].includes(e.code)) throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+    }
+  }
+}
+function emit(relFile, glb, stats, extra) {
+  const abs = path.join(OUT, relFile);
+  fs.mkdirSync(path.dirname(abs), { recursive: true });
+  writeFile(abs, glb);
+  const sha256 = crypto.createHash('sha256').update(glb).digest('hex');
+  models.push({ file: relFile, ...extra, sha256, bytes: glb.length, triangles: stats.triangles });
+  return models.length - 1;
+}
+
+const Q0 = qYaw(YAW_DEG);
+const PROPS = ['screw.glb', 'screwdriver.glb', 'wrench.glb'];
+const partModelOf = []; // [dino * 7 + part]
+const partAt = [];
+const screws = [];
+
+for (let d = 0; d < DINOS.length; d++) {
+  const dino = DINOS[d];
+  const src = readGlb(path.join(SRC, dino.file));
+  const rig = findDinoRig(src.json, dino.file);
+  if (src.json.nodes[rig].name !== 'DinoRig') throw new Error(`${dino.file}: root is ${src.json.nodes[rig].name}`);
+  for (let p = 0; p < PARTS.length; p++) {
+    const key = PARTS[p];
+    const partNode = childByName(src.json, rig, 'Part' + key);
+    if (partNode < 0) throw new Error(`${dino.file}: no Part${key}`);
+    const partTrs = localTrs(src.json.nodes[partNode]);
+    if (Math.abs(partTrs.q[0]) + Math.abs(partTrs.q[1]) + Math.abs(partTrs.q[2]) > 1e-9 || Math.abs(Math.abs(partTrs.q[3]) - 1) > 1e-9) throw new Error(`${dino.file}: Part${key} is rotated`);
+    if (Math.abs(partTrs.s[0] - 1) + Math.abs(partTrs.s[1] - 1) + Math.abs(partTrs.s[2] - 1) > 1e-9) throw new Error(`${dino.file}: Part${key} is scaled`);
+
+    // The Clay screw subtree (Screw<Key>, nested under ScrewBoss on Megalodon) is dropped: the
+    // ORC-made shared screw is placed at this seat instead, so the seat transform is all we keep.
+    const spath = pathTo(src.json, partNode, 'Screw' + key);
+    if (!spath) throw new Error(`${dino.file}: no Screw${key} under Part${key}`);
+    for (const sp of spath) { const node = src.json.nodes[sp]; if (node.mesh !== undefined) throw new Error(`${dino.file}: screw path node ${node.name} carries a mesh`); }
+    for (let i = 0; i < spath.length - 1; i++) {
+      const sp = spath[i];
+      const others = (src.json.nodes[sp].children ?? []).filter((c) => c !== spath[i + 1]);
+      if (others.length) throw new Error(`${dino.file}: screw parent ${src.json.nodes[sp].name} has other children`);
+    }
+    let seatRel = { t: [0, 0, 0], q: qId, s: [1, 1, 1] };
+    for (const sp of spath) seatRel = compose(seatRel, localTrs(src.json.nodes[sp]));
+    if (Math.abs(seatRel.s[0] - 1) + Math.abs(seatRel.s[1] - 1) + Math.abs(seatRel.s[2] - 1) > 1e-9) throw new Error(`${dino.file}: screw ${key} is scaled`);
+
+    const dropChild = spath[0];
+    const info = extractModel(src, {
+      name: PART_FILES[p],
+      roots: { seeds: (src.json.nodes[partNode].children ?? []).filter((c) => c !== dropChild), keepChild: (c) => c !== dropChild },
+      yawDeg: YAW_DEG,
+    });
+    partModelOf.push(emit(`dinos/${dino.id}/${PART_FILES[p]}.glb`, info.glb, info.stats, { role: 'part', dino: dino.id, part: key }));
+
+    const slot = qRot(Q0, partTrs.t);
+    const seat = qRot(Q0, seatRel.t);
+    const axis = vnorm(qRot(Q0, qRot(seatRel.q, [0, 1, 0])));
+    // tilt axis: horizontal, perpendicular to the screw axis (same rule as Clay's game.ts)
+    let tilt = [1 - axis[0] * axis[0], -axis[1] * axis[0], -axis[2] * axis[0]];
+    if (vlen(tilt) < 0.1) tilt = [-axis[0] * axis[2], -axis[1] * axis[2], 1 - axis[2] * axis[2]];
+    tilt = vnorm(tilt);
+    partAt.push(slot);
+    screws.push({ key: p, tool: SCREW_TOOL[key], seat, axis, tilt, quat: qMul(Q0, seatRel.q) });
+  }
+  log(`dino ${dino.id.padEnd(8)} ok`);
+  // The ORC-made props come after Trike's parts and before the other dinos: indices 7, 8, 9.
+  if (d === 0) {
+    if (models.length !== 7) throw new Error(`expected 7 parts before the props, got ${models.length}`);
+    for (const f of PROPS) {
+      const abs = path.join(OUT, f);
+      if (!fs.existsSync(abs)) throw new Error(`missing ORC-made prop ${f}: run "node tools/assets/make-all.mjs" first`);
+      models.push({ file: f, role: 'prop', bytes: fs.statSync(abs).size });
+    }
+  }
+}
+
+// ---------- generated Blood data ----------------------------------------------------------------------------------
+const f = (x) => { let s = Number(x).toFixed(6); if (s === '-0.000000') s = '0.000000'; return s; };
+const vec = (v) => `kit.vec3(${f(v[0])}, ${f(v[1])}, ${f(v[2])})`;
+const turn = (q) => `kit.Turn { x: ${f(q[0])}, y: ${f(q[1])}, z: ${f(q[2])}, w: ${f(q[3])} }`;
+const allModels = models.map((m) => m.file);
+let src = '';
+src += '// GENERATED by tools/assets/clay-dinos.mjs. Do not edit by hand; re-run the script instead.\n';
+src += '// Model order = the order of kit.About.model(..) calls in add_models below = .Model(n) indices.\n';
+src += '// Dino parts are Clay-authored GLBs converted to ORC standard; the three props are orc make models.\n';
+src += 'namespace game\n\n';
+src += `pub const DINO_COUNT: u32 = ${DINOS.length}\n`;
+src += `pub const PART_COUNT: u32 = ${PARTS.length}\n`;
+src += `pub const SCREW_COUNT: u32 = ${PARTS.length}\n`;
+src += `pub const MODEL_SCREW: u32 = ${models.findIndex((m) => m.file === 'screw.glb')}\n`;
+src += `pub const TOOL_DRIVER: u32 = ${models.findIndex((m) => m.file === 'screwdriver.glb')}\n`;
+src += `pub const TOOL_WRENCH: u32 = ${models.findIndex((m) => m.file === 'wrench.glb')}\n\n`;
+src += '@derive(Copy)\npub struct ScrewDef {\n    pub key: u32,\n    pub tool: u32,\n    pub seat: kit.Vec3,\n    pub axis: kit.Vec3,\n    pub tilt: kit.Vec3,\n    pub quat: kit.Turn,\n}\n\n';
+src += '// [dino * 7 + part], part 0..6 = Body, Head, Tail, LegFL, LegFR, LegBL, LegBR\n';
+src += `pub const DINO_PART_MODEL: [u32; ${partModelOf.length}] = [${partModelOf.join(', ')}]\n`;
+src += `pub const DINO_PART_AT: [kit.Vec3; ${partAt.length}] = [\n${partAt.map((v) => '    ' + vec(v) + ',').join('\n')}\n]\n`;
+src += `pub const DINO_SCREW: [ScrewDef; ${screws.length}] = [\n${screws.map((s, i) => `    ScrewDef { key: ${i % 7}, tool: ${s.tool}, seat: ${vec(s.seat)}, axis: ${vec(s.axis)}, tilt: ${vec(s.tilt)}, quat: ${turn(s.quat)} },`).join('\n')}\n]\n\n`;
+src += '// Every model of this game, in index order: eager ones first (the picker needs them for the first picture), later ones after.\n';
+src += 'pub fn add_models(move a: kit.About) -> kit.About {\n';
+src += '    let a = a\n';
+for (let i = 0; i < allModels.length; i++) {
+  src += `        .model("${allModels[i]}")`;
+  if (i % 2 === 1 && i + 1 < allModels.length) src += '\n    a = a\n';
+  else if (i + 1 < allModels.length) src += '\n';
+  else src += '\n';
+}
+src += '    a = a.later(MAY_COME_LATER)\n';
+src += '    a\n}\n\n';
+const eager = models.slice(0, 10).map((m) => m.file);
+const laterFiles = models.slice(10).map((m) => m.file);
+src += '// The models that may arrive while one plays: every dino after Triceratops (Trike parts, screw and tools are eager).\n';
+src += `pub const MAY_COME_LATER: [str; ${laterFiles.length}] = [${laterFiles.map((x) => JSON.stringify(x)).join(', ')}]\n`;
+fs.mkdirSync(path.dirname(DATA), { recursive: true });
+writeFile(DATA, src);
+
+// ---------- credits -----------------------------------------------------------------------------------------------
+const credits = `# Credits of game
+
+## Who made this game
+The Dino Builder project. This is the ORC BLOOD rewrite of Dino Builder, a toy-dino build-and-explore game for a
+four-year-old. The nine toy dinos are the Clay-authored Dino Builder models (Clay Engine 0.5.10), split into
+moving parts and converted to ORC BLOOD standard (front to -Z, one file per part) by \`tools/assets/clay-dinos.mjs\`.
+The screw and the two tools are made with ORC BLOOD's own \`orc make\` from \`game/models/screw.blood\`,
+\`screwdriver.blood\` and \`wrench.blood\`. The playroom is built from kit shapes in \`game/game/game.blood\`,
+the sounds are kit recipes in the same file.
+
+## What is by others
+- assets/dinos/: the nine toy dinos, converted from the Clay-authored Dino Builder models by tools/assets/clay-dinos.mjs, Dino Builder project, MIT OR Apache-2.0
+- assets/screw.glb: made for Dino Builder with orc make from game/models/screw.blood, this project, MIT OR Apache-2.0
+- assets/screwdriver.glb: made for Dino Builder with orc make from game/models/screwdriver.blood, this project, MIT OR Apache-2.0
+- assets/wrench.glb: made for Dino Builder with orc make from game/models/wrench.blood, this project, MIT OR Apache-2.0
+What the game runs on is ORC BLOOD and Blood, under the engine's own licences in its notices.
+
+## What it began from
+The starter \`arena\` of the ORC BLOOD engine, \`orc new game --from arena\`. Its starter assets, plays and game files
+were removed; only the engine's own \`package.blood\` and \`web.blood\` remain. What the engine has from others is listed
+in the engine's own notices. The game is under the MIT License or the Apache License 2.0, as you like.
+`;
+if (models.length && eager.length === 10) writeFile(path.join(WORKSPACE, 'game', 'CREDITS.md'), credits);
+
+// ---------- report ------------------------------------------------------------------------------------------------
+const parts = models.filter((m) => m.role === 'part');
+const dinosTris = parts.reduce((s, m) => s + m.triangles, 0);
+const dinosBytes = parts.reduce((s, m) => s + m.bytes, 0);
+const propsBytes = models.filter((m) => m.role === 'prop').reduce((s, m) => s + m.bytes, 0);
+const summary = {
+  ok: true,
+  modelCount: models.length,
+  dinoPartFiles: parts.length,
+  dinoTriangles: dinosTris,
+  dinoBytes: dinosBytes,
+  propFiles: PROPS.length,
+  propBytes: propsBytes,
+  eager: eager.length,
+  later: laterFiles.length,
+  dataFile: path.relative(WORKSPACE, DATA).replace(/\\/g, '/'),
+  models: models.map((m) => ({ file: m.file, role: m.role, bytes: m.bytes, triangles: m.triangles ?? null, sha256: m.sha256 ?? null })),
+};
+if (asJson) console.log(JSON.stringify(summary, null, 1));
+else {
+  log(`${parts.length} dino part files (${dinosTris.toLocaleString('en-US')} triangles, ${(dinosBytes / 1024 / 1024).toFixed(2)} MB) + ${PROPS.length} orc make props (${(propsBytes / 1024).toFixed(0)} kB) -> ${path.join(OUT, 'dinos')}`);
+  log(`data -> ${DATA}`);
+}

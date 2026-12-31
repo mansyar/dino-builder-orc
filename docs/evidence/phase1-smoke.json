@@ -1,12 +1,12 @@
 {
  "command": "pwa-smoke",
- "url": "http://127.0.0.1:60293/",
+ "url": "http://127.0.0.1:55705/",
  "pass": true,
  "checks": [
   {
    "name": "game draws on the canvas",
    "ok": true,
-   "detail": "7242 ms from goto to first frame"
+   "detail": "7426 ms from goto to first frame"
   },
   {
    "name": "index.html has manifest link",
@@ -71,17 +71,17 @@
   {
    "name": "service worker registers and activates",
    "ok": true,
-   "detail": "activated http://127.0.0.1:60293/ http://127.0.0.1:60293/sw.js"
+   "detail": "activated http://127.0.0.1:55705/ http://127.0.0.1:55705/sw.js"
   },
   {
    "name": "reload is controlled by the service worker",
    "ok": true,
-   "detail": "http://127.0.0.1:60293/sw.js"
+   "detail": "http://127.0.0.1:55705/sw.js"
   },
   {
    "name": "one build cache exists",
    "ok": true,
-   "detail": "dino-builder-0cf6955d4e00"
+   "detail": "dino-builder-9cbefb4b0524"
   },
   {
    "name": "app shell is precached",
@@ -101,24 +101,30 @@
  ],
  "asked": [
   "again.js",
-  "assets/brachio_body.glb",
-  "assets/brachio_head.glb",
+  "assets/dinos/brachio/body.glb",
+  "assets/dinos/brachio/head.glb",
+  "assets/dinos/brachio/leg_bl.glb",
+  "assets/dinos/brachio/leg_br.glb",
+  "assets/dinos/brachio/leg_fl.glb",
+  "assets/dinos/brachio/leg_fr.glb",
+  "assets/dinos/brachio/tail.glb",
+  "assets/dinos/steg/body.glb",
+  "assets/dinos/trex/body.glb",
+  "assets/dinos/trex/head.glb",
+  "assets/dinos/trex/leg_bl.glb",
+  "assets/dinos/trex/leg_br.glb",
+  "assets/dinos/trex/leg_fl.glb",
+  "assets/dinos/trex/leg_fr.glb",
+  "assets/dinos/trex/tail.glb",
+  "assets/dinos/trike/body.glb",
+  "assets/dinos/trike/head.glb",
+  "assets/dinos/trike/leg_bl.glb",
+  "assets/dinos/trike/leg_br.glb",
+  "assets/dinos/trike/leg_fl.glb",
+  "assets/dinos/trike/leg_fr.glb",
+  "assets/dinos/trike/tail.glb",
   "assets/screw.glb",
   "assets/screwdriver.glb",
-  "assets/trex_body.glb",
-  "assets/trex_head.glb",
-  "assets/trex_leg_bl.glb",
-  "assets/trex_leg_br.glb",
-  "assets/trex_leg_fl.glb",
-  "assets/trex_leg_fr.glb",
-  "assets/trex_tail.glb",
-  "assets/trike_body.glb",
-  "assets/trike_head.glb",
-  "assets/trike_leg_bl.glb",
-  "assets/trike_leg_br.glb",
-  "assets/trike_leg_fl.glb",
-  "assets/trike_leg_fr.glb",
-  "assets/trike_tail.glb",
   "assets/wrench.glb",
   "controls.js",
   "game.js",

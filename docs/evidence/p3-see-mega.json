@@ -1,0 +1,127 @@
+{
+ "command": "see",
+ "verdict": "pass",
+ "exit": 0,
+ "problems": [],
+ "file": "../docs/p3-mega.png",
+ "step": 127,
+ "seconds": 2.117,
+ "camera": {
+  "eye": [
+   0.30000001192092896,
+   1.899999976158142,
+   3.4200000762939453
+  ],
+  "ahead": [
+   -0.08307349681854248,
+   -0.3710615932941437,
+   -0.9248849153518677
+  ],
+  "up": [
+   -0.03319524973630905,
+   0.928608238697052,
+   -0.36957377195358276
+  ],
+  "lens": 36.00000100179127,
+  "near": 0.10000000149011612
+ },
+ "drawn": {
+  "passes": 24,
+  "draws": 65,
+  "instances": 207,
+  "triangles": 275317,
+  "lights": {
+   "selected": 0,
+   "total": 0,
+   "rejected": 0,
+   "prioritySelected": 0,
+   "priorityRejected": 0,
+   "cap": 12
+  },
+  "things": {
+   "total": 57,
+   "seen": 36
+  },
+  "memory": {
+   "textureBytes": 9437200,
+   "screenBytes": 53391208,
+   "bufferBytes": 29987696,
+   "wasmBytes": 63569920,
+   "peakWaitingBytes": 24324600,
+   "heaviestModels": [
+    {
+     "path": "assets/wrench.glb",
+     "bytes": 4494972,
+     "textureBytes": 4194300,
+     "geometryBytes": 300672,
+     "pictures": 3,
+     "maxSide": 512
+    },
+    {
+     "path": "assets/screwdriver.glb",
+     "bytes": 4479356,
+     "textureBytes": 4194300,
+     "geometryBytes": 285056,
+     "pictures": 3,
+     "maxSide": 512
+    },
+    {
+     "path": "assets/dinos/anky/body.glb",
+     "bytes": 1933120,
+     "textureBytes": 0,
+     "geometryBytes": 1933120,
+     "pictures": 0,
+     "maxSide": 0
+    },
+    {
+     "path": "assets/dinos/anky/tail.glb",
+     "bytes": 1281056,
+     "textureBytes": 0,
+     "geometryBytes": 1281056,
+     "pictures": 0,
+     "maxSide": 0
+    },
+    {
+     "path": "assets/screw.glb",
+     "bytes": 1206300,
+     "textureBytes": 1048572,
+     "geometryBytes": 157728,
+     "pictures": 3,
+     "maxSide": 256
+    }
+   ]
+  },
+  "words": 6,
+  "width": 1280,
+  "height": 720
+ },
+ "look": {
+  "colours": 40326,
+  "most": "#e3d6b7",
+  "share": 0.013
+ },
+ "numbers": {
+  "state": "playing",
+  "dino": 6,
+  "name": "Megalodon",
+  "begun": true,
+  "turn": 0.315,
+  "orbit": 0,
+  "hop": 0,
+  "shouting": false,
+  "ticks": 127
+ },
+ "width": 1280,
+ "height": 720,
+ "pictures": 1,
+ "drawnIn": "software",
+ "expected": [
+  {
+   "line": 13,
+   "said": "expect dino = 6",
+   "ok": true,
+   "got": 6,
+   "step": 127
+  }
+ ]
+}
