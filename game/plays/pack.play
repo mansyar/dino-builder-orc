@@ -1,0 +1,27 @@
+# Play pack: pick up a star, pick up a snack, feed a dino.
+seed 1
+scene hab_mobs
+expect stars = 0
+expect snack = 0
+# drag to face the first star (yaw from 0.35 to about -1.1)
+hold begin 10 point 0.0 0.0
+hold begin 10 point 0.97 0.0
+wait 2
+expect h_yaw < -1.0
+# walk to the star
+hold ahead 80
+wait 2
+expect stars >= 1
+# keep walking to the berry nearby
+hold ahead 50
+wait 2
+expect snack >= 1
+# keep walking a moment and feed whoever comes close (FEED button: Bottom x 39 y 36)
+wait 90
+expect snack = 1
+expect pet_near = true
+hold begin 1 point 0.78 -0.28
+wait 3
+expect snacks >= 1
+expect toast = 10
+expect snack = 0

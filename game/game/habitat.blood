@@ -28,6 +28,23 @@ const TOAST_LOOK: u32 = 1
 const TOAST_FOUND: u32 = 2
 const TOAST_PHOTO: u32 = 3
 const TOAST_DIVE: u32 = 4
+const TOAST_BALL: u32 = 5
+const TOAST_GOT: u32 = 6
+const TOAST_STAR: u32 = 7
+const TOAST_ALLSTARS: u32 = 8
+const TOAST_SNACK: u32 = 9
+const TOAST_YUM: u32 = 10
+
+// Play-pack buttons (Bottom coordinates)
+const PET_X: f32 = 61.0
+const PET_Y: f32 = 62.0
+const PET_S: f32 = 15.0
+const THROW_X: f32 = 39.0
+const THROW_Y: f32 = 56.0
+const THROW_S: f32 = 16.0
+const FEED_X: f32 = 39.0
+const FEED_Y: f32 = 36.0
+const FEED_S: f32 = 15.0
 
 // HUD buttons (Middle coordinates: right and down from the picture's middle, units of 1/100 of its height)
 const HAB_HOME_X: f32 = -76.0
@@ -58,10 +75,6 @@ const HAB_CAM_SHADE: u32 = 0xD9547F
 /// A ring on the lake's surface from a splash or a foot.
 @derive(Copy)
 pub struct Ripple { pub x: f32, pub z: f32, pub age: f32, pub size: f32 }
-
-/// A dino in the valley. Phase 4 only places them for photos; Phase 5 gives them their minds.
-@derive(Copy)
-pub struct Creature { pub id: u32, pub at: kit.Vec3 }
 
 /// The valley's player state. Plain numbers so a game can be saved or reset as one value.
 @derive(Copy)
@@ -101,6 +114,37 @@ pub struct Hab {
     pub rip: [Ripple; 12] = [Ripple { x: 0.0, z: 0.0, age: 99.0, size: 1.0 }; 12],
     pub rip_next: u32 = 0,
     pub ticks: u32 = 0,
+    // ----- Phase 5: creatures and the Play pack -----
+    pub home_sarc_x: f32 = 0.0,
+    pub home_sarc_z: f32 = 0.0,
+    pub home_br_x: f32 = 0.0,
+    pub home_br_z: f32 = 0.0,
+    pub star_x: [f32; 12] = [0.0; 12],
+    pub star_z: [f32; 12] = [0.0; 12],
+    pub food_x: [f32; 14] = [0.0; 14],
+    pub food_z: [f32; 14] = [0.0; 14],
+    pub food_taken: [bool; 14] = [false; 14],
+    pub food_timer: [f32; 14] = [0.0; 14],
+    pub ball_state: u32 = 0,
+    pub fetching: i64 = -1,
+    pub fetch_who: u32 = 0,
+    pub ball_x: f32 = 0.0,
+    pub ball_y: f32 = 0.0,
+    pub ball_z: f32 = 0.0,
+    pub ball_vx: f32 = 0.0,
+    pub ball_vy: f32 = 0.0,
+    pub ball_vz: f32 = 0.0,
+    pub ball_g_t: f32 = 0.0,
+    pub ball_spin: f32 = 0.0,
+    pub fball_x: f32 = 0.0,
+    pub fball_z: f32 = 0.0,
+    pub snack_kind: u32 = 0,
+    pub clock_p: f32 = 0.0,
+    pub hearts: [Heart; 24] = [Heart {}; 24],
+    pub heart_next: u32 = 0,
+    pub press_t: f32 = 0.0,
+    pub tap_ok: bool = false,
+    pub travel: f32 = 0.0,
 }
 
 pub fn hab_new() -> Hab { Hab {} }
@@ -160,6 +204,12 @@ pub fn enter_habitat(mut g: Play, mut s: kit.Sound) {
     g.cols = l.colliders
     g.mobs = []
     g.hab = hab_new()
+    g.hab.home_sarc_x = l.sarc_x
+    g.hab.home_sarc_z = l.sarc_z
+    g.hab.home_br_x = l.brachio_x
+    g.hab.home_br_z = l.brachio_z
+    spawn_mobs(mut g)
+    play_enter(mut g)
     g.hab.cam_y = ground_h(SPAWN_X, SPAWN_Z) + HAB_EYE
     g.mode = MODE_HABITAT
     g.idle = 0.0
@@ -178,6 +228,10 @@ fn leave_habitat(mut g: Play, mut s: kit.Sound) {
     g.hab.pad_on = false
     g.hab.toast = TOAST_NONE
     g.hab.toast_t = 0.0
+    g.hab.ball_state = 0u32
+    g.hab.fetching = -1
+    g.hab.snack_kind = SNACK_NONE
+    g.mobs = []
 }
 
 // ---------- little effects ----------
@@ -261,52 +315,77 @@ pub fn hab_step(mut g: Play, i: kit.Input, mut s: kit.Sound) {
     let down = i.holds(BEGIN)
     let want_home = false
     let want_photo = false
+    let want_pet = false
+    let want_throw = false
+    let want_feed = false
     if down {
         if !g.hab.press {
             g.hab.press = true
             g.hab.prev_x = i.now.point_x
             g.hab.prev_y = i.now.point_y
             g.hab.pad_id = 0u32
-            // Middle coordinates of the Bottom-anchored pad buttons at the picture's middle height
-            if hab_hit(mx, my, HAB_HOME_X, HAB_HOME_Y, HAB_BTN_S * 0.62) { want_home = true }
-            else if hab_hit(mx, my, HAB_CAM_X, HAB_CAM_Y, HAB_BTN_S * 0.62) { want_photo = true }
+            g.hab.press_t = 0.0
+            g.hab.travel = 0.0
+            g.hab.tap_ok = true
+            // Where the pad and buttons are, in the pointer's Middle coordinates
+            if hab_hit(mx, my, HAB_HOME_X, HAB_HOME_Y, HAB_BTN_S * 0.62) { want_home = true; g.hab.tap_ok = false }
+            else if hab_hit(mx, my, HAB_CAM_X, HAB_CAM_Y, HAB_BTN_S * 0.62) { want_photo = true; g.hab.tap_ok = false }
             else {
-                let pad_y = -50.0 + PAD_Y
-                let jump_y = -50.0 + JUMP_Y
-                let dive_y = -50.0 + DIVE_Y
-                if hab_hit(mx, my, PAD_X, pad_y, HAB_PAD_R + 3.0) { g.hab.pad_id = 1u32; g.hab.pad_on = true }
-                else if hab_hit(mx, my, JUMP_X, jump_y, JUMP_S * 0.5 + 1.5) { g.hab.pad_id = 2u32; g.hab.btn_jump = true }
-                else if hab_hit(mx, my, DIVE_X, dive_y, DIVE_S * 0.5 + 1.5) { g.hab.pad_id = 3u32; g.hab.btn_dive = true }
+                let pad_y = 50.0 - PAD_Y
+                let jump_y = 50.0 - JUMP_Y
+                let dive_y = 50.0 - DIVE_Y
+                let pet_y = 50.0 - PET_Y
+                let throw_y = 50.0 - THROW_Y
+                let feed_y = 50.0 - FEED_Y
+                if hab_hit(mx, my, PAD_X, pad_y, HAB_PAD_R + 3.0) { g.hab.pad_id = 1u32; g.hab.pad_on = true; g.hab.tap_ok = false }
+                else if hab_hit(mx, my, JUMP_X, jump_y, JUMP_S * 0.5 + 1.5) { g.hab.pad_id = 2u32; g.hab.btn_jump = true; g.hab.tap_ok = false }
+                else if hab_hit(mx, my, DIVE_X, dive_y, DIVE_S * 0.5 + 1.5) { g.hab.pad_id = 3u32; g.hab.btn_dive = true; g.hab.tap_ok = false }
+                else if any_pet(g) && hab_hit(mx, my, PET_X, pet_y, PET_S * 0.5 + 1.5) { g.hab.pad_id = 4u32; want_pet = true; g.hab.tap_ok = false }
+                else if hab_hit(mx, my, THROW_X, throw_y, THROW_S * 0.5 + 1.5) { g.hab.pad_id = 5u32; want_throw = true; g.hab.tap_ok = false }
+                else if hab_hit(mx, my, FEED_X, feed_y, FEED_S * 0.5 + 1.5) { g.hab.pad_id = 6u32; want_feed = true; g.hab.tap_ok = false }
             }
             g.hab.pad_dx = 0.0
             g.hab.pad_dy = 0.0
         } else if g.hab.pad_id == 1u32 {
-            let y0 = -50.0 + PAD_Y
+            let y0 = 50.0 - PAD_Y
             g.hab.pad_dx = ((mx - PAD_X) / HAB_PAD_KNOB).clamp(-1.0, 1.0)
-            g.hab.pad_dy = ((my - y0) / HAB_PAD_KNOB).clamp(-1.0, 1.0)
+            g.hab.pad_dy = (-(my - y0) / HAB_PAD_KNOB).clamp(-1.0, 1.0)
         } else if g.hab.pad_id == 0u32 {
             let dx = i.now.point_x - g.hab.prev_x
             let dy = i.now.point_y - g.hab.prev_y
+            g.hab.travel += dx.abs() + dy.abs()
+            g.hab.press_t += dt
+            if g.hab.travel > 0.05 { g.hab.tap_ok = false }
             g.hab.yaw -= dx * HAB_LOOK_X
             g.hab.pitch = (g.hab.pitch - dy * HAB_LOOK_Y).clamp(-HAB_PITCH_MAX, HAB_PITCH_MAX)
         }
         g.hab.prev_x = i.now.point_x
         g.hab.prev_y = i.now.point_y
     } else {
+        if g.hab.press && g.hab.tap_ok && g.hab.press_t < 0.35 {
+            pet_creature(mut g, mut s)
+        }
         g.hab.press = false
         g.hab.pad_id = 0u32
         g.hab.pad_on = false
         g.hab.btn_jump = false
         g.hab.btn_dive = false
+        g.hab.tap_ok = false
         g.hab.pad_dx = 0.0
         g.hab.pad_dy = 0.0
     }
     if i.pressed(PHOTO) { want_photo = true }
+    if i.pressed(PET) { want_pet = true }
+    if i.pressed(THROW) { want_throw = true }
+    if i.pressed(FEED) { want_feed = true }
     if want_home { leave_habitat(mut g, mut s); return }
     if want_photo {
         capture_photo(mut g, mut s)
         return
     }
+    if want_pet { pet_creature(mut g, mut s) }
+    if want_feed { hab_feed(mut g, mut s) }
+    if want_throw { hab_throw(mut g, mut s) }
 
     // ----- walking, turning, swimming -----
     let turn = i.axis(RIGHT, LEFT)
@@ -432,14 +511,28 @@ pub fn hab_step(mut g: Play, i: kit.Input, mut s: kit.Sound) {
     if g.hab.toast_t > 0.0 {
         // keep the card up while it lasts
     }
+    life_step(mut g, mut s)
+}
+
+fn snack_label(kind: u32) -> str {
+    if kind == SNACK_BERRY { "Berry in hand" }
+    else if kind == SNACK_LEAF { "Leaf in hand" }
+    else { "Fish in hand" }
 }
 
 fn toast_text(g: Play) -> str {
     let t = g.hab.toast
+    let a = g.hab.toast_arg
     if t == TOAST_LOOK { "Look at a dino!" }
-    else if t == TOAST_FOUND { "${NAMES[g.hab.toast_arg]} found!" }
-    else if t == TOAST_PHOTO { "${NAMES[g.hab.toast_arg]} photo!" }
+    else if t == TOAST_FOUND { "${NAMES[a]} found!" }
+    else if t == TOAST_PHOTO { "${NAMES[a]} photo!" }
     else if t == TOAST_DIVE { "Deep dive!" }
+    else if t == TOAST_BALL { "Ball back!" }
+    else if t == TOAST_GOT { "${NAMES[a]} got it!" }
+    else if t == TOAST_STAR { "Star ${a} / 12!" }
+    else if t == TOAST_ALLSTARS { "All 12 stars found!" }
+    else if t == TOAST_SNACK { snack_label(a) }
+    else if t == TOAST_YUM { "${NAMES[a]} says yum!" }
     else { "" }
 }
 
@@ -485,6 +578,7 @@ pub fn draw_habitat(mut p: kit.Picture, g: Play) {
             p.ring(kit.vec3(rp.x, WATER_Y + 0.03, rp.z), kit.turn_about(kit.RIGHT, -1.5708), rad, 0.07, kit.rgb(0xE8FBFF).faded(a * 0.7), 0.5)
         }
     }
+    draw_life(mut p, g)
     hab_hud(mut p, g)
 }
 
@@ -514,7 +608,12 @@ fn hab_hud(mut p: kit.Picture, g: Play) {
     p.words.text(.Top, -36.0, 7.7, 3.6, kit.rgb(HAB_INK), "${count_bits(g.found)} / 9")
     p.words.box(.Top, 39.0, 6.0, 24.0, 7.0, 3.5, kit.rgb(0xFFFFFF).faded(0.88))
     p.words.image(.Top, 29.5, 7.6, 3.8, 3.8, "art/ico_star.png", 1.0)
-    p.words.text(.Top, 43.0, 7.7, 3.6, kit.rgb(HAB_INK), "${count_bits(g.stars)} / 12")
+    p.words.text(.Top, 39.0 + 4.0, 7.7, 3.6, kit.rgb(HAB_INK), "${count_bits(g.stars)} / 12")
+    if g.hab.snack_kind != 0u32 {
+        p.words.box(.Top, -10.0, 6.0, 30.0, 7.0, 3.5, kit.rgb(0xFFFFFF).faded(0.88))
+        p.words.image(.Top, -22.6, 7.6, 3.8, 3.8, "art/ico_snack_small.png", 1.0)
+        p.words.text(.Top, -6.0, 7.7, 3.4, kit.rgb(HAB_INK), snack_label(g.hab.snack_kind))
+    }
 
     // the pad: a soft ring with arrows and a knob that follows the finger
     round_bot(mut p.words, PAD_X, PAD_Y, 29.0, 0xFFFFFF, 0.38)
@@ -529,6 +628,20 @@ fn hab_hud(mut p: kit.Picture, g: Play) {
     p.words.text(.Bottom, JUMP_X, JUMP_Y + 1.4, 3.9, kit.rgb(0xFFFFFF), "JUMP")
     round_bot(mut p.words, DIVE_X, DIVE_Y, DIVE_S, 0x5BB6E0, 0.85)
     p.words.text(.Bottom, DIVE_X, DIVE_Y + 0.9, 3.9, kit.rgb(0xFFFFFF), "DIVE")
+    // play pack: pet, throw and feed appear when they can do something
+    let pet_ok = any_pet(g)
+    if pet_ok {
+        round_bot(mut p.words, PET_X, PET_Y, PET_S, 0xF28CA8, 0.88)
+        p.words.text(.Bottom, PET_X, PET_Y + 1.5, 4.2, kit.rgb(0xFFFFFF), "PET")
+    }
+    if (g.hab.ball_state == 0u32 || g.hab.ball_state == 1u32) && any_fetch_ready(g, g.hab.swimming) {
+        round_bot(mut p.words, THROW_X, THROW_Y, THROW_S, 0xFFB23A, 0.9)
+        p.words.text(.Bottom, THROW_X, THROW_Y + 1.6, 3.8, kit.rgb(0xFFFFFF), "THROW!")
+    }
+    if pet_ok && g.hab.snack_kind != 0u32 {
+        round_bot(mut p.words, FEED_X, FEED_Y, FEED_S, 0x7CC98A, 0.9)
+        p.words.text(.Bottom, FEED_X, FEED_Y + 1.5, 4.2, kit.rgb(0xFFFFFF), "FEED")
+    }
 
     // toast
     if g.hab.toast != TOAST_NONE {
@@ -555,6 +668,10 @@ fn hab_put(mut g: Play, x: f32, z: f32, yaw: f32, pitch: f32, dive: f32, under: 
     g.cols = l.colliders
     g.mobs = []
     g.hab = hab_new()
+    g.hab.home_sarc_x = l.sarc_x
+    g.hab.home_sarc_z = l.sarc_z
+    g.hab.home_br_x = l.brachio_x
+    g.hab.home_br_z = l.brachio_z
     g.hab.px = x
     g.hab.pz = z
     g.hab.yaw = yaw
@@ -575,6 +692,18 @@ fn hab_put(mut g: Play, x: f32, z: f32, yaw: f32, pitch: f32, dive: f32, under: 
     g.pick_pop = 1.0
     g.shout = -1.0
     g.hab.hint_t = 0.0
+    g.found = 3
+    spawn_mobs(mut g)
+    play_enter(mut g)
+}
+
+/// A meadow scene with every dino awake, for looking at the valley's life.
+fn hab_mobs(mut g: Play) {
+    hab_put(mut g, 2.0, 16.0, 0.35, -0.04, 0.0, false)
+    g.built = 511
+    g.found = 511
+    spawn_mobs(mut g)
+    play_enter(mut g)
 }
 
 pub fn hab_scene(mut g: Play, name: str) {
@@ -590,6 +719,14 @@ pub fn hab_scene(mut g: Play, name: str) {
         hab_put(mut g, -8.0, -8.0, 0.55, -0.04, 0.0, false)
     } else if name == "hab_built" {
         built_demo(mut g)
+    } else if name == "hab_mobs" {
+        hab_mobs(mut g)
+    } else if name == "hab_fresh" {
+        hab_put(mut g, SPAWN_X, SPAWN_Z, SPAWN_YAW, -0.05, 0.0, false)
+        g.found = 0u32
+        g.mobs = []
+        spawn_mobs(mut g)
+        play_enter(mut g)
     } else {
         hab_put(mut g, SPAWN_X, SPAWN_Z, SPAWN_YAW, -0.05, 0.0, false)
     }

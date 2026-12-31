@@ -1,0 +1,22 @@
+# Dino Valley life: meet a dino, pet it, throw the ball, fetch it back.
+seed 1
+scene hab_mobs
+expect mobs = 9
+expect pet_near = false
+expect ball = 0
+# walk toward Parasaurolophus in the meadow
+hold ahead 100
+wait 20
+expect pet_near = true
+# tap PET (on-screen button at Bottom x 61 y 62)
+hold begin 1 point 1.22 0.24
+wait 3
+expect pets >= 1
+# throw the ball with the on-screen THROW! button (Bottom x 39 y 56)
+wait 2
+hold begin 1 point 0.78 0.12
+wait 2
+expect ball = 2
+# the dino chases it and brings it back
+wait 420
+expect fetch >= 1

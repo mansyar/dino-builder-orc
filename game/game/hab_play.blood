@@ -1,0 +1,1394 @@
+/// Dino Valley life (Phase 5): the nine living toy dinos (moods, movement, animation, petting,
+/// feeding, fetch) and the Play pack (fetch ball, twelve hidden stars, berries / leaves / fish,
+/// rising hearts). Port of Clay's src/habitat/creatures.ts and src/habitat/play.ts.
+namespace game
+
+// ---------- creature kind and state codes ----------
+const KIND_LAND: u32 = 0
+const KIND_AIR: u32 = 1
+const KIND_WATER: u32 = 2
+const KIND_AMPHIB: u32 = 3
+const CS_IDLE: u32 = 0
+const CS_NOTICE: u32 = 1
+const CS_FOLLOW: u32 = 2
+const CS_HAPPY: u32 = 3
+const CS_RETURN: u32 = 4
+const CS_FETCH: u32 = 5
+
+const NOTICE_T: f32 = 1.25
+const HAPPY_T: f32 = 1.7
+
+// ---------- species tuning (same table as the Clay game; order = NAMES) ----------
+const C_KIND: [u32; 9] = [0, 0, 0, 0, 1, 3, 2, 0, 0]
+const C_SCALE: [f32; 9] = [1.3, 1.42, 1.4, 1.28, 1.3, 1.3, 1.5, 1.22, 1.3]
+const C_NOTICE: [f32; 9] = [9.5, 11.5, 10.5, 8.5, 10.0, 10.0, 26.0, 9.5, 10.0]
+const C_LEAVE: [f32; 9] = [28.0, 32.0, 34.0, 26.0, 44.0, 30.0, 42.0, 28.0, 30.0]
+const C_FOLLOW: [f32; 9] = [3.8, 4.9, 5.0, 4.2, 4.8, 3.8, 5.0, 4.1, 4.2]
+const C_MIN: [f32; 9] = [3.1, 4.0, 3.8, 3.3, 4.0, 3.0, 3.6, 3.3, 3.4]
+const C_PET: [f32; 9] = [5.2, 6.3, 6.3, 5.5, 7.8, 5.2, 6.5, 5.4, 5.6]
+const C_WALK: [f32; 9] = [1.1, 1.25, 1.0, 0.9, 5.2, 1.0, 2.5, 0.85, 1.0]
+const C_FSPEED: [f32; 9] = [2.95, 3.35, 2.45, 2.55, 8.4, 2.7, 3.5, 2.3, 2.75]
+const C_STRIDE: [f32; 9] = [2.3, 2.6, 1.6, 1.95, 6.4, 2.1, 2.4, 1.7, 2.3]
+const C_LEG: [f32; 9] = [0.3, 0.34, 0.27, 0.25, 0.52, 0.28, 0.16, 0.22, 0.3]
+const C_BOB: [f32; 9] = [0.05, 0.07, 0.05, 0.045, 0.2, 0.04, 0.05, 0.04, 0.06]
+const C_TAIL: [f32; 9] = [0.17, 0.26, 0.18, 0.22, 0.3, 0.3, 0.44, 0.2, 0.3]
+const C_ORBIT: [f32; 9] = [0.0, 0.72, 0.0, 0.0, 1.25, 0.4, 1.0, 0.0, 0.35]
+const C_BODY: [f32; 9] = [0.95, 1.05, 1.05, 1.0, 0.0, 0.85, 0.0, 1.05, 0.95]
+const C_GRAZE: [f32; 9] = [0.2, 0.05, 0.3, 0.12, 0.0, 0.06, 0.0, 0.14, 0.24]
+
+// poke constants
+const POKE_NONE: f32 = 0.0
+const POKE_ANIMAL: f32 = 0.03
+
+const HEART_N: u32 = 24
+
+/// A rising glossy heart (or gold star, every third one).
+@derive(Copy)
+pub struct Heart {
+    pub x: f32 = 0.0,
+    pub y: f32 = 0.0,
+    pub z: f32 = 0.0,
+    pub vx: f32 = 0.0,
+    pub vy: f32 = 0.0,
+    pub vz: f32 = 0.0,
+    pub life: f32 = 0.0,
+    pub high: f32 = 1.0,
+    pub wob: f32 = 0.0,
+    pub base: f32 = 1.0,
+    pub spin: f32 = 0.0,
+    pub gold: bool = false,
+    pub turn: f32 = 0.0,
+}
+
+/// A living toy dino in the valley.
+@derive(Copy)
+pub struct Creature {
+    pub id: u32 = 0,
+    pub kind: u32 = 0,
+    pub found: bool = false,
+    pub state: u32 = CS_IDLE,
+    pub state_t: f32 = 0.0,
+    pub t: f32 = 0.0,
+    pub speed: f32 = 0.0,
+    pub phase: f32 = 0.0,
+    pub hop: f32 = 0.0,
+    pub pet_near: bool = false,
+    pub in_water: bool = false,
+    pub orbit_a: f32 = 0.0,
+    pub call_t: f32 = 4.0,
+    pub bank: f32 = 0.0,
+    pub head_yaw: f32 = 0.0,
+    pub peeking: bool = false,
+    pub move_t: f32 = 0.0,
+    pub pet_burst: bool = false,
+    pub graze_t: f32 = 0.0,
+    pub fetch_phase: u32 = 0,
+    pub x: f32 = 0.0,
+    pub y: f32 = 0.0,
+    pub z: f32 = 0.0,
+    pub yaw: f32 = 0.0,
+    pub at: kit.Vec3 = kit.Vec3 {},
+}
+
+// ---------- deterministic little random (no chance outside the game's own numbers) ----------
+fn hrand(g: Play, salt: u32) -> f32 {
+    hash01((g.hab.ticks % 100003u32) * 31u32 + salt * 7u32, salt * 13u32 + 17u32)
+}
+
+fn plan_dist(ax: f32, az: f32, bx: f32, bz: f32) -> f32 {
+    let dx = ax - bx
+    let dz = az - bz
+    (dx * dx + dz * dz).sqrt()
+}
+
+fn dist2(ax: f32, az: f32, bx: f32, bz: f32) -> f32 {
+    let dx = ax - bx
+    let dz = az - bz
+    (dx * dx + dz * dz).sqrt()
+}
+
+fn wrap_pi(a: f32) -> f32 {
+    let x = a
+    while x > 3.1415927 { x -= 6.2831855 }
+    while x < -3.1415927 { x += 6.2831855 }
+    x
+}
+
+fn turn_toward(cur: f32, target: f32, max_step: f32) -> f32 {
+    let d = wrap_pi(target - cur)
+    if d > max_step { cur + max_step }
+    else if d < -max_step { cur - max_step }
+    else { target }
+}
+
+// ---------- homes ----------
+fn home_x(g: Play, id: u32) -> f32 {
+    if id == 0u32 { TRIKE_HOME_X }
+    else if id == 1u32 { TREX_HOME_X }
+    else if id == 2u32 { g.hab.home_br_x }
+    else if id == 3u32 { STEG_HOME_X }
+    else if id == 4u32 { 5.0 }
+    else if id == 5u32 { g.hab.home_sarc_x }
+    else if id == 6u32 { LAKE_X }
+    else if id == 7u32 { 16.5 }
+    else { 2.0 }
+}
+
+fn home_z(g: Play, id: u32) -> f32 {
+    if id == 0u32 { TRIKE_HOME_Z }
+    else if id == 1u32 { TREX_HOME_Z }
+    else if id == 2u32 { g.hab.home_br_z }
+    else if id == 3u32 { STEG_HOME_Z }
+    else if id == 4u32 { -12.0 }
+    else if id == 5u32 { g.hab.home_sarc_z }
+    else if id == 6u32 { LAKE_Z }
+    else if id == 7u32 { 13.5 }
+    else { 6.0 }
+}
+
+fn start_yaw(g: Play, id: u32) -> f32 {
+    let hx = home_x(g, id)
+    let hz = home_z(g, id)
+    if id == 1u32 {
+        yaw_to(HERO_TREE_X - hx, HERO_TREE_Z - hz)
+    } else if id == 6u32 {
+        yaw_to(-(hz - LAKE_Z), hx - LAKE_X)
+    } else if id == 4u32 {
+        yaw_to(0.0, 1.0)
+    } else {
+        yaw_to(SPAWN_X - hx, SPAWN_Z - hz)
+    }
+}
+
+fn top_y(c: Creature) -> f32 { c.y + 1.1 * C_SCALE[c.id.to_u64()] }
+
+// ---------- spawning ----------
+pub fn spawn_mobs(mut g: Play) {
+    g.mobs = []
+    for i in 0..9u32 {
+        if ((g.built >> i) & 1u32) != 0u32 {
+            let id = i
+            let hx = home_x(g, id)
+            let hz = home_z(g, id)
+            let kind = C_KIND[id.to_u64()]
+            let sc = C_SCALE[id.to_u64()]
+            let c = Creature { id, kind, found: bit_on(g.found, id), t: 0.0, state_t: 0.0 }
+            c.x = hx
+            c.z = hz
+            c.y = ground_h(hx, hz)
+            c.yaw = start_yaw(g, id)
+            c.orbit_a = c.yaw + 3.1415927
+            if kind == KIND_AIR {
+                c.y = ground_h(hx, hz).max(WATER_Y) + 10.5
+            }
+            if kind == KIND_WATER {
+                c.y = WATER_Y - 0.98 * sc
+            }
+            if kind == KIND_AMPHIB {
+                c.in_water = water_depth_at(hx, hz) > 0.15
+                if c.in_water { c.y = WATER_Y - 0.34 * sc }
+            }
+            if id == 1u32 { c.peeking = true }
+            c.call_t = 4.0
+            c.move_t = 0.0
+            c.at = kit.vec3(c.x, c.y, c.z)
+            g.mobs.push(c)
+        }
+    }
+}
+
+// ---------- hearts ----------
+fn heart_burst(mut g: Play, x: f32, y: f32, z: f32, count: u32, power: f32) {
+    for k in 0..count {
+        let i = g.hab.heart_next % HEART_N
+        g.hab.heart_next = (i + 1u32) % HEART_N
+        let a = hrand(g, i * 3u32 + k) * 6.2831855
+        let r = hrand(g, i * 5u32 + k + 7u32) * 0.35
+        let h = Heart {}
+        h.x = x + a.cos() * r
+        h.y = y + hrand(g, i + k + 11u32) * 0.3
+        h.z = z + a.sin() * r
+        h.vx = a.cos() * (0.35 + hrand(g, i + k + 13u32) * 0.5) * power
+        h.vy = (0.95 + hrand(g, i + k + 17u32) * 0.7) * power
+        h.vz = a.sin() * (0.35 + hrand(g, i + k + 19u32) * 0.5) * power
+        h.high = 1.05 + hrand(g, i + k + 23u32) * 0.6
+        h.life = h.high
+        h.wob = hrand(g, i + k + 29u32) * 6.0
+        h.base = 0.68 + hrand(g, i + k + 31u32) * 0.55
+        h.spin = (if hrand(g, i + k + 37u32) > 0.5 { 1.0 } else { -1.0 }) * (2.2 + hrand(g, i + k + 41u32) * 2.4)
+        h.gold = i % 3u32 == 0u32
+        h.turn = hrand(g, i + k + 43u32) * 6.2831855
+        g.hab.hearts[i] = h
+    }
+}
+
+fn update_hearts(mut g: Play, dt: f32) {
+    for i in 0..HEART_N {
+        let b = g.hab.hearts[i]
+        if b.life <= 0.0 { continue }
+        let n = b
+        n.life -= dt
+        if n.life > 0.0 {
+            n.vy -= 0.52 * dt
+            n.vx *= 1.0 - 0.9 * dt
+            n.vz *= 1.0 - 0.9 * dt
+            n.x += (n.vx + (n.wob + n.life * 6.0).sin() * 0.25) * dt
+            n.y += n.vy * dt
+            n.z += n.vz * dt
+            n.turn += n.spin * dt
+        }
+        g.hab.hearts[i] = n
+    }
+}
+
+fn heart_scale(h: Heart) -> f32 {
+    let k = if h.high > 0.0 { (h.life / h.high).clamp(0.0, 1.0) } else { 0.0 }
+    let pop = if k > 0.86 { (1.0 - k) / 0.14 } else { 1.0 }
+    let fade = if k < 0.3 { k / 0.3 } else { 1.0 }
+    h.base * (0.45 + 0.55 * pop) * fade
+}
+
+// ---------- movement ----------
+fn move_land(mut c: Creature, g: Play, tx: f32, tz: f32, speed: f32, turn_rate: f32, dt: f32, allow_water: bool) -> f32 {
+    let ox = c.x
+    let oz = c.z
+    let dx = tx - c.x
+    let dz = tz - c.z
+    let d = (dx * dx + dz * dz).sqrt()
+    if d < 0.05 {
+        c.speed = 0.0
+        return 0.0
+    }
+    let want = yaw_to(dx, dz)
+    c.yaw = turn_toward(c.yaw, want, turn_rate * dt)
+    let diff = wrap_pi(want - c.yaw).abs()
+    let align = if diff > 1.15 { 0.12 } else { 0.3 + 0.7 * diff.cos() }
+    let step = speed * align * dt
+    let f = kit.AHEAD.turned(c.yaw)
+    let (rx, rz) = resolve_cols(g.cols, c.x + f.x * step, c.z + f.z * step, C_BODY[c.id.to_u64()])
+    let depth = water_depth_at(rx, rz)
+    if !allow_water && depth > 0.06 {
+        c.speed = 0.0
+        return 0.0
+    }
+    c.x = rx
+    c.z = rz
+    c.y = ground_h(c.x, c.z)
+    let moved = dist2(ox, oz, c.x, c.z)
+    c.speed = if dt > 0.0 { moved / dt } else { 0.0 }
+    moved
+}
+
+fn lake_point_toward(px: f32, pz: f32, max_d: f32) -> (f32, f32) {
+    let dx = px - LAKE_X
+    let dz = pz - LAKE_Z
+    if lake_d(px, pz) <= max_d {
+        return (px, pz)
+    }
+    let lo = 0.05
+    let hi = 1.0
+    for _ in 0..20u32 {
+        let mid = (lo + hi) * 0.5
+        if lake_d(LAKE_X + dx * mid, LAKE_Z + dz * mid) > max_d { hi = mid } else { lo = mid }
+    }
+    let k = lo
+    (LAKE_X + dx * k, LAKE_Z + dz * k)
+}
+
+fn move_mega(mut c: Creature, tx: f32, tz: f32, speed: f32, turn_rate: f32, dt: f32) -> f32 {
+    let ox = c.x
+    let oz = c.z
+    let (tpx, tpz) = lake_point_toward(tx, tz, 0.84)
+    let dx = tpx - c.x
+    let dz = tpz - c.z
+    if dist2(ox, oz, tpx, tpz) < 0.15 {
+        c.speed = 0.0
+        return 0.0
+    }
+    let want = yaw_to(dx, dz)
+    c.yaw = turn_toward(c.yaw, want, turn_rate * dt)
+    let diff = wrap_pi(want - c.yaw).abs()
+    let align = if diff > 1.2 { 0.2 } else { 0.35 + 0.65 * diff.cos() }
+    let step = speed * align * dt
+    let f = kit.AHEAD.turned(c.yaw)
+    let nx = c.x + f.x * step
+    let nz = c.z + f.z * step
+    if lake_d(nx, nz) > 0.9 || water_depth_at(nx, nz) < 1.5 {
+        let (sx, sz) = lake_point_toward(nx, nz, 0.86)
+        nx = sx
+        nz = sz
+    }
+    c.x = nx
+    c.z = nz
+    let bob = (c.t * 1.7).sin() * 0.05
+    c.y = WATER_Y - 0.98 * C_SCALE[c.id.to_u64()] + bob
+    c.in_water = true
+    let moved = dist2(ox, oz, c.x, c.z)
+    c.speed = if dt > 0.0 { moved / dt } else { 0.0 }
+    moved
+}
+
+// ---------- per-species behaviour ----------
+fn update_air(mut c: Creature, mut g: Play, dt: f32, px: f32, pz: f32, dist: f32) {
+    let id = c.id.to_u64()
+    let hx = home_x(g, c.id)
+    let hz = home_z(g, c.id)
+    if c.state == CS_IDLE || c.state == CS_RETURN {
+        c.orbit_a += dt * (C_WALK[id] / 12.0)
+        let tx = hx + c.orbit_a.cos() * 12.0
+        let tz = hz - c.orbit_a.sin() * 12.0
+        let ty = ground_h(tx, tz).max(WATER_Y) + 10.5 + (c.t * 0.6).sin() * 0.5
+        if c.state == CS_RETURN && dist2(c.x, c.z, tx, tz) < 3.0 {
+            c.state = CS_IDLE
+            c.state_t = 0.0
+        }
+        fly_air(mut c, tx, ty, tz, C_WALK[id], dt)
+    } else if c.state == CS_FETCH {
+        if c.fetch_phase == 0u32 {
+            let tx = g.hab.fball_x
+            let tz = g.hab.fball_z
+            let ty = ground_h(tx, tz).max(WATER_Y) + 1.15
+            if plan_dist(c.x, c.z, tx, tz) < 1.9 && c.y - ty < 3.0 {
+                c.fetch_phase = 1u32
+                c.state_t = 0.0
+                c.hop = 1.0
+            }
+            fly_air(mut c, tx, ty, tz, C_FSPEED[id] * 1.3, dt)
+        } else {
+            let ty = ground_h(px, pz).max(WATER_Y) + 3.4
+            if plan_dist(c.x, c.z, px, pz) < 3.4 {
+                drop_fetch(mut g, false)
+                return
+            }
+            fly_air(mut c, px, ty, pz, C_FSPEED[id], dt)
+        }
+    } else if c.state == CS_FOLLOW || c.state == CS_HAPPY {
+        let hover = if c.state == CS_HAPPY { 3.6 } else { 4.2 }
+        if dist > 12.0 {
+            let ty = ground_h(px, pz).max(WATER_Y) + hover + (c.t * 1.3).sin() * 0.35
+            fly_air(mut c, px, ty, pz, C_FSPEED[id], dt)
+        } else {
+            c.orbit_a += dt * C_ORBIT[id]
+            let tx = px + c.orbit_a.cos() * C_FOLLOW[id]
+            let tz = pz - c.orbit_a.sin() * C_FOLLOW[id]
+            let ty = ground_h(tx, tz).max(WATER_Y) + hover + (c.t * 1.3).sin() * 0.35
+            fly_air(mut c, tx, ty, tz, C_WALK[id] * 0.95, dt)
+        }
+    }
+    let boost = if c.state == CS_FOLLOW || c.state == CS_HAPPY { 1.25 } else { 1.0 }
+    c.phase += dt * C_STRIDE[id] * boost
+}
+
+fn fly_air(mut c: Creature, tx: f32, ty: f32, tz: f32, speed: f32, dt: f32) {
+    let dx = tx - c.x
+    let dz = tz - c.z
+    let want = if dist2(tx, tz, c.x, c.z) > 0.01 { yaw_to(dx, dz) } else { c.yaw }
+    let prev = c.yaw
+    c.yaw = turn_toward(c.yaw, want, 2.3 * dt)
+    let turn_d = wrap_pi(c.yaw - prev) / dt.max(0.0001)
+    c.bank += ((turn_d * 0.22).clamp(-0.55, 0.55) - c.bank) * (dt * 4.0).min(1.0)
+    let step = speed * dt
+    let f = kit.AHEAD.turned(c.yaw)
+    c.x += f.x * step
+    c.z += f.z * step
+    c.y += (ty - c.y) * (dt * 1.6).min(1.0)
+    c.speed = speed
+}
+
+fn apply_personal_space(mut c: Creature, g: Play, px: f32, pz: f32) {
+    let id = c.id.to_u64()
+    let ddx = c.x - px
+    let ddz = c.z - pz
+    let dd = (ddx * ddx + ddz * ddz).sqrt()
+    if dd < C_MIN[id] && dd > 0.001 {
+        let k = C_MIN[id] / dd
+        let (sx, sz) = resolve_cols(g.cols, px + ddx * k, pz + ddz * k, C_BODY[id])
+        if water_depth_at(sx, sz) < 0.05 {
+            c.x = sx
+            c.z = sz
+            c.y = ground_h(c.x, c.z)
+        }
+    }
+}
+
+fn update_land(mut c: Creature, mut g: Play, dt: f32, px: f32, pz: f32, dist: f32) {
+    let id = c.id.to_u64()
+    let hx = home_x(g, c.id)
+    let hz = home_z(g, c.id)
+    if c.state == CS_IDLE {
+        c.speed = 0.0
+        c.phase += dt * 0.6
+        return
+    }
+    if c.state == CS_RETURN {
+        if dist2(c.x, c.z, hx, hz) < 1.6 {
+            c.state = CS_IDLE
+            c.state_t = 0.0
+            c.speed = 0.0
+            c.yaw = start_yaw(g, c.id)
+            if c.id == 1u32 { c.peeking = true }
+            return
+        }
+        move_land(mut c, g, hx, hz, C_WALK[id] * 1.35, 2.4, dt, false)
+        c.phase += dt * C_STRIDE[id] * (0.7 + c.speed)
+        return
+    }
+    if c.state == CS_FETCH {
+        c.peeking = false
+        if c.fetch_phase == 0u32 {
+            move_land(mut c, g, g.hab.fball_x, g.hab.fball_z, C_FSPEED[id] * 1.5, 3.8, dt, false)
+            if plan_dist(c.x, c.z, g.hab.fball_x, g.hab.fball_z) < 0.9 + C_BODY[id] * 0.35 {
+                c.fetch_phase = 1u32
+                c.state_t = 0.0
+                c.hop = 1.0
+            }
+        } else {
+            move_land(mut c, g, px, pz, C_FSPEED[id] * 1.15, 3.4, dt, false)
+            if plan_dist(c.x, c.z, px, pz) < (C_FOLLOW[id] - 0.5).max(2.9) {
+                drop_fetch(mut g, false)
+                return
+            }
+        }
+        c.phase += dt * C_STRIDE[id] * (0.45 + c.speed * 0.75)
+        return
+    }
+    c.yaw = turn_toward(c.yaw, yaw_to(px - c.x, pz - c.z), 3.1 * dt)
+    if c.state == CS_NOTICE || c.state == CS_HAPPY {
+        c.speed = 0.0
+        c.phase += dt * 1.5
+        return
+    }
+    c.peeking = false
+    if C_ORBIT[id] > 0.0 {
+        let pause = 0.42 + 0.58 * (0.5 + 0.5 * (c.t * 0.9 + 0.5).cos())
+        c.orbit_a += dt * C_ORBIT[id] * pause
+        let tx = px + c.orbit_a.cos() * C_FOLLOW[id]
+        let tz = pz + c.orbit_a.sin() * C_FOLLOW[id]
+        move_land(mut c, g, tx, tz, C_FSPEED[id], 3.4, dt, false)
+    } else {
+        let dx = c.x - px
+        let dz = c.z - pz
+        let d = (dx * dx + dz * dz).sqrt().max(0.0001)
+        let tx = px + (dx / d) * C_FOLLOW[id]
+        let tz = pz + (dz / d) * C_FOLLOW[id]
+        if dist > C_FOLLOW[id] + 0.45 {
+            move_land(mut c, g, tx, tz, C_FSPEED[id], 3.0, dt, false)
+        } else {
+            c.speed = 0.0
+        }
+    }
+    apply_personal_space(mut c, g, px, pz)
+    c.phase += dt * C_STRIDE[id] * (0.35 + c.speed * 0.75)
+}
+
+fn settle_sarc(mut c: Creature) {
+    let depth = water_depth_at(c.x, c.z)
+    if depth > 0.2 {
+        c.in_water = true
+        c.y = WATER_Y - 0.36 * C_SCALE[c.id.to_u64()] + (c.t * 2.2).sin() * 0.03
+    } else {
+        c.in_water = false
+        c.y = ground_h(c.x, c.z)
+    }
+}
+
+fn update_sarc(mut c: Creature, mut g: Play, dt: f32, px: f32, pz: f32, dist: f32) {
+    let id = c.id.to_u64()
+    let hx = home_x(g, c.id)
+    let hz = home_z(g, c.id)
+    if c.state == CS_IDLE {
+        c.speed = 0.0
+        return
+    }
+    if c.state == CS_RETURN {
+        if dist2(c.x, c.z, hx, hz) < 1.5 {
+            c.state = CS_IDLE
+            c.state_t = 0.0
+            c.in_water = false
+            c.y = ground_h(c.x, c.z)
+            c.speed = 0.0
+            return
+        }
+        move_land(mut c, g, hx, hz, C_WALK[id] * 1.3, 2.3, dt, true)
+        settle_sarc(mut c)
+        c.phase += dt * (if c.in_water { 5.0 } else { C_STRIDE[id] * (0.6 + c.speed) })
+        return
+    }
+    if c.state == CS_FETCH {
+        if c.fetch_phase == 0u32 {
+            move_land(mut c, g, g.hab.fball_x, g.hab.fball_z, C_FSPEED[id] * 1.35, 3.2, dt, true)
+            if plan_dist(c.x, c.z, g.hab.fball_x, g.hab.fball_z) < 1.0 + C_BODY[id] * 0.3 {
+                c.fetch_phase = 1u32
+                c.state_t = 0.0
+                c.hop = 1.0
+            }
+        } else {
+            move_land(mut c, g, px, pz, C_FSPEED[id] * 1.1, 2.8, dt, true)
+            if plan_dist(c.x, c.z, px, pz) < (C_FOLLOW[id] - 0.5).max(2.9) {
+                settle_sarc(mut c)
+                drop_fetch(mut g, false)
+                return
+            }
+        }
+        settle_sarc(mut c)
+        c.phase += dt * (if c.in_water { 5.0 } else { C_STRIDE[id] * (0.55 + c.speed * 0.8) })
+        return
+    }
+    c.yaw = turn_toward(c.yaw, yaw_to(px - c.x, pz - c.z), 2.8 * dt)
+    if c.state == CS_NOTICE || c.state == CS_HAPPY {
+        c.speed = 0.0
+        c.phase += dt * (if c.in_water { 4.0 } else { 1.5 })
+        settle_sarc(mut c)
+        return
+    }
+    let (lx, lz) = lake_point_toward(px, pz, 0.76)
+    let tx = lx
+    let tz = lz
+    if c.in_water && dist < C_MIN[id] {
+        tx = c.x + (c.x - px)
+        tz = c.z + (c.z - pz)
+    }
+    c.speed = 0.0
+    move_land(mut c, g, tx, tz, if c.in_water { C_FSPEED[id] } else { C_WALK[id] * 1.25 }, 2.6, dt, true)
+    settle_sarc(mut c)
+    c.phase += dt * (if c.in_water { 4.6 } else { C_STRIDE[id] * (0.5 + c.speed * 0.8) })
+}
+
+// ---------- moods ----------
+fn can_notice(c: Creature, px: f32, pz: f32, dist: f32, player_in_water: bool) -> bool {
+    let id = c.id.to_u64()
+    if c.kind == KIND_WATER {
+        return player_in_water && lake_d(px, pz) < 1.02
+    }
+    dist < C_NOTICE[id]
+}
+
+fn start_notice(mut c: Creature, mut g: Play, mut s: kit.Sound, px: f32, pz: f32) {
+    let id = c.id.to_u64()
+    c.state = CS_NOTICE
+    c.state_t = 0.0
+    c.hop = 0.0
+    c.call_t = 4.5 + hrand(g, c.id * 7u32 + 1u32) * 2.0
+    c.yaw = turn_toward(c.yaw, yaw_to(px - c.x, pz - c.z), if c.kind == KIND_AIR { 1.2 } else { 1.0 })
+    c.peeking = false
+    s.play(.Own(S_CALL0 + c.id), kit.How { loud: 0.8, pitch: 1.0, at: .Some(kit.vec3(c.x, top_y(c), c.z)), reach: 40.0 })
+    heart_burst(mut g, c.x, top_y(c) + 0.25, c.z, 6u32, 0.9)
+    if c.id == 6u32 || c.id == 5u32 {
+        s.play(.Own(S_SPLASH), kit.How { loud: 0.55, pitch: 1.0, at: .Some(kit.vec3(c.x, WATER_Y, c.z)), reach: 40.0 })
+        add_ripple(mut g, c.x, c.z, 3.8)
+    } else {
+        s.play(.Own(S_HOP), kit.How { loud: 0.4, pitch: 1.15, at: .Some(kit.vec3(c.x, c.y, c.z)), reach: 30.0 })
+    }
+    if !c.found {
+        c.found = true
+        g.found = g.found | (1u32 << c.id)
+        say(mut g, TOAST_FOUND, c.id, 2.8)
+        s.play(.Own(S_DISCOVER), kit.How { loud: 0.62, pitch: 1.0 })
+    }
+}
+
+fn think(mut c: Creature, mut g: Play, mut s: kit.Sound, dt: f32, px: f32, pz: f32, player_in_water: bool) {
+    let id = c.id.to_u64()
+    let dist = dist2(c.x, c.z, px, pz)
+    c.state_t += dt
+    if c.state == CS_IDLE {
+        if can_notice(c, px, pz, dist, player_in_water) {
+            start_notice(mut c, mut g, mut s, px, pz)
+        }
+    } else if c.state == CS_NOTICE {
+        if c.state_t >= NOTICE_T {
+            c.state = CS_FOLLOW
+            c.state_t = 0.0
+            c.call_t = 3.2
+            c.orbit_a = yaw_to(c.x - px, c.z - pz)
+            if c.id == 1u32 { c.orbit_a = yaw_to(px - c.x, pz - c.z) + 0.9 }
+        }
+    } else if c.state == CS_FOLLOW {
+        if dist > C_LEAVE[id] {
+            c.state = CS_RETURN
+            c.state_t = 0.0
+        }
+    } else if c.state == CS_HAPPY {
+        if c.state_t >= HAPPY_T {
+            c.state = CS_FOLLOW
+            c.state_t = 0.0
+            c.orbit_a = yaw_to(c.x - px, c.z - pz)
+        }
+    } else if c.state == CS_FETCH {
+        if c.state_t > 10.0 || (c.fetch_phase == 0u32 && c.kind == KIND_LAND && water_depth_at(g.hab.fball_x, g.hab.fball_z) > 0.22) {
+            drop_fetch(mut g, true)
+        }
+    } else if c.state == CS_RETURN {
+        if dist < C_NOTICE[id] * 0.85 && c.kind != KIND_WATER {
+            start_notice(mut c, mut g, mut s, px, pz)
+        }
+    }
+    c.call_t -= dt
+    if c.call_t <= 0.0 {
+        let nostalgic = c.state == CS_IDLE && c.peeking && dist < 26.0
+        let vol = if c.state == CS_FOLLOW || c.state == CS_IDLE { 0.55 } else { 0.7 }
+        let var = 0.94 + hrand(g, c.id * 5u32 + 3u32) * 0.12
+        s.play(.Own(S_CALL0 + c.id), kit.How { loud: vol, pitch: var, at: .Some(kit.vec3(c.x, top_y(c), c.z)), reach: 40.0 })
+        if c.state == CS_FOLLOW {
+            c.call_t = 5.2 + hrand(g, c.id * 11u32 + 5u32) * 3.5
+        } else if nostalgic {
+            c.call_t = 5.5 + hrand(g, c.id * 13u32 + 7u32) * 3.0
+        } else {
+            c.call_t = 9.0 + hrand(g, c.id * 17u32 + 9u32) * 7.0
+        }
+    }
+}
+
+// ---------- petting, feeding, fetch ----------
+pub fn any_pet(g: Play) -> bool {
+    for i in 0..g.mobs.len() {
+        if g.mobs[i].pet_near { return true }
+    }
+    false
+}
+
+fn fetch_ready(g: Play, in_water: bool) -> bool {
+    for i in 0..g.mobs.len() {
+        let c = g.mobs[i]
+        if c.state == CS_FOLLOW || c.state == CS_HAPPY {
+            if c.kind == KIND_WATER && !in_water { continue }
+            return true
+        }
+    }
+    false
+}
+
+pub fn any_fetch_ready(g: Play, in_water: bool) -> bool { fetch_ready(g, in_water) }
+
+fn start_fetch(mut g: Play, px: f32, pz: f32, in_water: bool) -> i64 {
+    if g.hab.fetching >= 0 { return g.hab.fetching }
+    let best: i64 = -1
+    let best_d = 1000000.0
+    for i in 0..g.mobs.len() {
+        let c = g.mobs[i]
+        if c.state != CS_FOLLOW && c.state != CS_HAPPY { continue }
+        if c.kind == KIND_WATER && !in_water { continue }
+        let d = plan_dist(c.x, c.z, px, pz)
+        if d < best_d {
+            best_d = d
+            best = i.to_i64()
+        }
+    }
+    if best < 0 { return -1 }
+    let c = g.mobs[best.to_u64()]
+    c.state = CS_FETCH
+    c.state_t = 0.0
+    c.fetch_phase = 0u32
+    g.mobs[best.to_u64()] = c
+    g.hab.fetching = best
+    best
+}
+
+/// Where the ball is while a creature chases or carries it: (has_ball, x, y, z).
+fn fetch_carry(g: Play) -> (bool, f32, f32, f32) {
+    if g.hab.fetching < 0 { return (false, 0.0, 0.0, 0.0) }
+    let c = g.mobs[g.hab.fetching.to_u64()]
+    let f = kit.AHEAD.turned(c.yaw)
+    let front = C_BODY[c.id.to_u64()] * 0.85 + 0.55
+    let hy = c.y + 0.8 * C_SCALE[c.id.to_u64()]
+    if c.kind == KIND_AIR { hy = c.y + 0.05 }
+    if c.kind == KIND_WATER { hy = WATER_Y + 0.08 }
+    (c.fetch_phase == 1u32, c.x - f.x * front, hy, c.z - f.z * front)
+}
+
+fn drop_fetch(mut g: Play, forced: bool) {
+    if g.hab.fetching >= 0 {
+        let i = g.hab.fetching.to_u64()
+        let c = g.mobs[i]
+        c.state = if forced { CS_FOLLOW } else { CS_HAPPY }
+        c.state_t = 0.0
+        c.fetch_phase = 0u32
+        c.hop = if forced { 0.0 } else { 1.0 }
+        g.mobs[i] = c
+    }
+    g.hab.fetching = -1
+}
+
+pub fn pet_creature(mut g: Play, mut s: kit.Sound) -> i64 {
+    let best: i64 = -1
+    let best_d = 1000000.0
+    for i in 0..g.mobs.len() {
+        let c = g.mobs[i]
+        if !c.pet_near { continue }
+        let d = dist2(c.x, c.z, g.hab.px, g.hab.pz)
+        if d < best_d {
+            best_d = d
+            best = i.to_i64()
+        }
+    }
+    if best < 0 { return -1 }
+    let i = best.to_u64()
+    let c = g.mobs[i]
+    c.state = CS_HAPPY
+    c.state_t = 0.0
+    g.mobs[i] = c
+    let top = top_y(c)
+    heart_burst(mut g, c.x, top + 0.35, c.z, 14u32, 1.25)
+    s.play(.Own(S_HOP), kit.How { loud: 0.5, pitch: 1.25, at: .Some(kit.vec3(c.x, c.y, c.z)), reach: 30.0 })
+    s.play(.Own(S_CALL0 + c.id), kit.How { loud: 0.7, pitch: 1.12, at: .Some(kit.vec3(c.x, top, c.z)), reach: 40.0 })
+    if !bit_on(g.pets, c.id) {
+        g.pets = g.pets | (1u32 << c.id)
+    }
+    s.play(.Own(S_CHIME), kit.How { loud: 0.6, pitch: 1.0 })
+    best
+}
+
+pub fn feed_creature(mut g: Play, mut s: kit.Sound) -> i64 {
+    for i in 0..g.mobs.len() {
+        let c = g.mobs[i]
+        if !c.pet_near { continue }
+        let n = c
+        n.state = CS_HAPPY
+        n.state_t = 0.0
+        n.pet_burst = true
+        n.hop = 1.0
+        g.mobs[i] = n
+        heart_burst(mut g, c.x, top_y(c) + 0.2, c.z, 18u32, 1.2)
+        s.play(.Own(S_HOP), kit.How { loud: 0.5, pitch: 0.82, at: .Some(kit.vec3(g.hab.px, g.hab.cam_y, g.hab.pz)), reach: 20.0 })
+        return c.id.to_i64()
+    }
+    -1
+}
+
+// ---------- master update ----------
+fn update_creatures(mut g: Play, mut s: kit.Sound, dt: f32) {
+    let px = g.hab.px
+    let pz = g.hab.pz
+    let in_water = g.hab.swimming
+    for i in 0..g.mobs.len() {
+        let c = g.mobs[i]
+        let id = c.id.to_u64()
+        c.t += dt
+        think(mut c, mut g, mut s, dt, px, pz, in_water)
+        let dist = dist2(c.x, c.z, px, pz)
+        if c.kind == KIND_AIR {
+            update_air(mut c, mut g, dt, px, pz, dist)
+        } else if c.kind == KIND_WATER {
+            if c.state == CS_IDLE || c.state == CS_RETURN {
+                c.orbit_a += dt * (if c.state == CS_IDLE { C_WALK[id] * 0.36 } else { 0.4 })
+                let tx = LAKE_X + c.orbit_a.cos() * 11.5
+                let tz = LAKE_Z + c.orbit_a.sin() * 9.5
+                if c.state == CS_IDLE {
+                    move_mega(mut c, tx, tz, C_WALK[id], 2.0, dt)
+                    c.phase += dt * C_STRIDE[id] * 1.6
+                } else {
+                    move_mega(mut c, tx, tz, C_FSPEED[id] * 0.8, 2.2, dt)
+                    if dist2(c.x, c.z, tx, tz) < 2.5 {
+                        c.state = CS_IDLE
+                        c.state_t = 0.0
+                    }
+                }
+            } else if c.state == CS_FETCH {
+                if c.fetch_phase == 0u32 {
+                    move_mega(mut c, g.hab.fball_x, g.hab.fball_z, C_FSPEED[id] * 1.35, 2.8, dt)
+                    if plan_dist(c.x, c.z, g.hab.fball_x, g.hab.fball_z) < 1.35 + C_BODY[id] * 0.3 {
+                        c.fetch_phase = 1u32
+                        c.state_t = 0.0
+                        c.hop = 1.0
+                    }
+                } else {
+                    move_mega(mut c, px, pz, C_FSPEED[id] * 1.15, 2.8, dt)
+                    if plan_dist(c.x, c.z, px, pz) < 3.0 {
+                        drop_fetch(mut g, false)
+                    }
+                }
+                c.phase += dt * C_STRIDE[id] * (1.5 + c.speed * 0.5)
+            } else if c.state == CS_FOLLOW || c.state == CS_HAPPY {
+                let pause = if c.state == CS_HAPPY { 0.2 } else { 0.5 + 0.5 * (0.5 + 0.5 * (c.t * 0.8).cos()) }
+                c.orbit_a += dt * C_ORBIT[id] * (if c.state == CS_HAPPY { 2.2 } else { pause })
+                let tx = px + c.orbit_a.cos() * C_FOLLOW[id]
+                let tz = pz - c.orbit_a.sin() * C_FOLLOW[id]
+                move_mega(mut c, tx, tz, if c.state == CS_HAPPY { C_FSPEED[id] * 1.2 } else { C_FSPEED[id] }, 2.8, dt)
+                let dd = dist2(c.x, c.z, px, pz)
+                if dd < C_MIN[id] && dd > 0.001 {
+                    let k = C_MIN[id] / dd
+                    let (sx, sz) = lake_point_toward(px + (c.x - px) * k, pz + (c.z - pz) * k, 0.9)
+                    c.x = sx
+                    c.z = sz
+                }
+                c.phase += dt * C_STRIDE[id] * (1.5 + c.speed * 0.5)
+            } else {
+                c.y = WATER_Y - 0.98 * C_SCALE[id] + ((c.state_t / 0.7).min(1.0) * 3.1415927).sin().max(0.0) * 0.45
+                c.phase += dt * C_STRIDE[id]
+            }
+            if c.state != CS_NOTICE {
+                c.y = WATER_Y - 0.98 * C_SCALE[id] + (c.t * 1.7).sin() * 0.05
+            }
+        } else if c.kind == KIND_AMPHIB {
+            update_sarc(mut c, mut g, dt, px, pz, dist)
+        } else {
+            update_land(mut c, mut g, dt, px, pz, dist)
+        }
+
+        // petting availability
+        let d2 = dist2(c.x, c.z, px, pz)
+        let can_pet = false
+        if c.state == CS_FOLLOW || c.state == CS_IDLE {
+            if c.kind == KIND_WATER { can_pet = d2 < C_PET[id] && in_water }
+            else { can_pet = d2 < C_PET[id] }
+        }
+        c.pet_near = can_pet
+
+        // happy petting burst midway
+        if c.state == CS_HAPPY && !c.pet_burst && c.state_t > 0.45 {
+            c.pet_burst = true
+            heart_burst(mut g, c.x, top_y(c) + 0.2, c.z, 8u32, 1.0)
+        }
+        if c.state != CS_HAPPY { c.pet_burst = false }
+
+        // gentle surface ripples behind swimming creatures
+        if c.in_water && c.speed > 0.35 {
+            c.move_t -= dt
+            if c.move_t <= 0.0 {
+                add_ripple(mut g, c.x, c.z, if c.id == 6u32 { 3.2 } else { 2.3 })
+                c.move_t = 0.55
+            }
+        }
+
+        // smooth the head look and grazing dip (kept in the state so drawing stays pure)
+        let close = dist < 13.0
+        let want = 0.0
+        if close {
+            want = wrap_pi(yaw_to(px - c.x, pz - c.z) - c.yaw).clamp(-0.62, 0.62)
+        }
+        c.head_yaw += (want - c.head_yaw) * (dt * 3.2).min(1.0)
+        let moving = c.speed > 0.15
+        let want_graze = if !moving && (c.state == CS_IDLE || c.state == CS_FOLLOW) { 1.0 } else { 0.0 }
+        c.graze_t += (want_graze - c.graze_t) * (dt * 2.2).min(1.0)
+
+        c.at = kit.vec3(c.x, c.y, c.z)
+        g.mobs[i] = c
+    }
+    update_hearts(mut g, dt)
+}
+
+// ---------- the Play pack: stars, snacks, fetch ball ----------
+const STAR_X: [f32; 12] = [6.0, 2.0, 17.0, 27.0, 34.0, 22.0, -6.0, -28.0, 36.0, -30.0, -16.0, -24.0]
+const STAR_Z: [f32; 12] = [14.0, 4.0, -6.0, -14.0, -24.0, -30.0, 22.0, 4.0, 8.0, -34.0, -16.0, -10.0]
+const STAR_UNDER: [bool; 12] = [false, false, false, false, false, false, false, false, false, false, true, true]
+const FOOD_TOTAL: u32 = 14
+const FOOD_KIND: [u32; 14] = [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3]
+const FOOD_X: [f32; 14] = [8.0, -3.0, -12.0, 24.0, 33.0, 4.0, 14.0, -6.0, 20.0, 30.0, -22.0, -7.5, -4.3, -37.0]
+const FOOD_Z: [f32; 14] = [12.0, 9.0, 4.0, -20.0, -27.0, 22.0, 4.0, -2.0, -12.0, -10.0, 14.0, 0.1, -30.6, -16.0]
+const SNACK_NONE: u32 = 0
+const SNACK_BERRY: u32 = 1
+const SNACK_LEAF: u32 = 2
+const SNACK_FISH: u32 = 3
+
+fn clear_cols(cols: Vec<Collider>, x: f32, z: f32, margin: f32) -> (f32, f32) {
+    let ox = x
+    let oz = z
+    for _ in 0..3u32 {
+        for c in cols {
+            let dx = ox - c.x
+            let dz = oz - c.z
+            let rr = c.r + margin
+            let d = (dx * dx + dz * dz).sqrt()
+            if d < rr {
+                if d < 0.001 {
+                    ox = c.x + rr
+                } else {
+                    ox = c.x + (dx / d) * rr
+                    oz = c.z + (dz / d) * rr
+                }
+            }
+        }
+    }
+    (ox, oz)
+}
+
+pub fn star_y(g: Play, i: u32) -> f32 {
+    if STAR_UNDER[i.to_u64()] { WATER_Y - 1.15 } else { ground_h(g.hab.star_x[i], g.hab.star_z[i]) + 0.85 }
+}
+
+fn food_y(g: Play, i: u32) -> f32 {
+    if FOOD_KIND[i.to_u64()] == SNACK_FISH {
+        ground_h(g.hab.food_x[i], g.hab.food_z[i]).max(WATER_Y - 0.12)
+    } else {
+        ground_h(g.hab.food_x[i], g.hab.food_z[i]) - 0.02
+    }
+}
+
+/// Sets up the Play pack for a fresh walk in the valley. `stars` picks which are already found.
+pub fn play_enter(mut g: Play) {
+    for i in 0..12u32 {
+        let z = STAR_Z[i.to_u64()]
+        if STAR_UNDER[i.to_u64()] {
+            g.hab.star_x[i] = STAR_X[i.to_u64()]
+            g.hab.star_z[i] = z
+        } else {
+            let (sx, sz) = clear_cols(g.cols, STAR_X[i.to_u64()], z, 1.0)
+            g.hab.star_x[i] = sx
+            g.hab.star_z[i] = sz
+        }
+    }
+    for i in 0..FOOD_TOTAL {
+        let (sx, sz) = clear_cols(g.cols, FOOD_X[i.to_u64()], FOOD_Z[i.to_u64()], 0.9)
+        g.hab.food_x[i] = sx
+        g.hab.food_z[i] = sz
+        g.hab.food_taken[i] = false
+        g.hab.food_timer[i] = 0.0
+    }
+    g.hab.ball_state = 0u32
+    g.hab.fetching = -1
+    g.hab.snack_kind = SNACK_NONE
+    g.hab.clock_p = 0.0
+    g.hab.ball_g_t = 0.0
+    g.hab.ball_spin = 0.0
+    g.hab.fball_x = 0.0
+    g.hab.fball_z = 0.0
+}
+
+fn return_ball(mut g: Play, text: u32, arg: u32) {
+    g.hab.ball_state = 1u32
+    g.hab.fetching = -1
+    if text != TOAST_NONE { say(mut g, text, arg, 1.9) }
+}
+
+fn settle_ball(mut g: Play, mut s: kit.Sound) {
+    let id = start_fetch(mut g, g.hab.px, g.hab.pz, g.hab.swimming)
+    if id < 0 {
+        return_ball(mut g, TOAST_BALL, 0u32)
+        return
+    }
+    g.hab.fball_x = g.hab.ball_x
+    g.hab.fball_z = g.hab.ball_z
+    g.hab.ball_state = 3u32
+    s.play(.Own(S_HOP), kit.How { loud: 0.4, pitch: 1.25, at: .Some(kit.vec3(g.hab.ball_x, g.hab.ball_y, g.hab.ball_z)), reach: 30.0 })
+    // the friend that runs for it remembers its name for the "got it!" toast
+    let c = g.mobs[id.to_u64()]
+    g.hab.fetch_who = c.id
+}
+
+fn update_flying(mut g: Play, mut s: kit.Sound, dt: f32) {
+    let ball_r = 0.125 * 1.25
+    g.hab.ball_g_t += dt
+    g.hab.ball_vy -= 13.5 * dt
+    g.hab.ball_x += g.hab.ball_vx * dt
+    g.hab.ball_y += g.hab.ball_vy * dt
+    g.hab.ball_z += g.hab.ball_vz * dt
+    let rr = (g.hab.ball_x * g.hab.ball_x + g.hab.ball_z * g.hab.ball_z).sqrt()
+    if rr > 58.0 {
+        g.hab.ball_x = g.hab.ball_x / rr * 58.0
+        g.hab.ball_z = g.hab.ball_z / rr * 58.0
+        g.hab.ball_vx *= -0.3
+        g.hab.ball_vz *= -0.3
+    }
+    let depth = water_depth_at(g.hab.ball_x, g.hab.ball_z)
+    let floor = if depth > 0.06 { WATER_Y + 0.02 } else { ground_h(g.hab.ball_x, g.hab.ball_z) }
+    let rest = floor + ball_r
+    if g.hab.ball_y < rest {
+        g.hab.ball_y = rest
+        if depth > 0.22 {
+            g.hab.ball_vx *= 0.3
+            g.hab.ball_vy = 0.0
+            g.hab.ball_vz *= 0.3
+            g.hab.ball_g_t = 3.0
+        } else {
+            if g.hab.ball_vy.abs() > 1.1 {
+                s.play(.Own(S_THUD), kit.How { loud: 0.35, pitch: 1.5, at: .Some(kit.vec3(g.hab.ball_x, g.hab.ball_y, g.hab.ball_z)), reach: 25.0 })
+            }
+            g.hab.ball_vy = -g.hab.ball_vy * 0.42
+            g.hab.ball_vx *= 0.68
+            g.hab.ball_vz *= 0.68
+        }
+    }
+    g.hab.ball_spin += dt * 9.0
+    let hs = (g.hab.ball_vx * g.hab.ball_vx + g.hab.ball_vz * g.hab.ball_vz).sqrt()
+    let on_floor = g.hab.ball_y <= rest + 0.025
+    if (on_floor && hs < 0.9 && g.hab.ball_vy.abs() < 1.0) || g.hab.ball_g_t > 2.6 {
+        settle_ball(mut g, mut s)
+    }
+}
+
+fn update_chase(mut g: Play, mut s: kit.Sound, dt: f32) {
+    if g.hab.fetching < 0 {
+        let nm = g.hab.fetch_who
+        g.fetch += 1u32
+        heart_burst(mut g, g.hab.ball_x, g.hab.ball_y + 0.35, g.hab.ball_z, 6u32, 1.0)
+        s.play(.Own(S_CHIME), kit.How { loud: 0.6, pitch: 1.25 })
+        return_ball(mut g, TOAST_GOT, nm)
+        return
+    }
+    let (has, fx, fy, fz) = fetch_carry(g)
+    if has {
+        g.hab.ball_x = fx
+        g.hab.ball_y = fy
+        g.hab.ball_z = fz
+        g.hab.ball_spin += dt * 6.0
+    }
+}
+
+pub fn hab_throw(mut g: Play, mut s: kit.Sound) {
+    if g.hab.ball_state == 2u32 || g.hab.ball_state == 3u32 { return }
+    if !fetch_ready(g, g.hab.swimming) { return }
+    let f = kit.AHEAD.turned(g.hab.yaw)
+    let cp = (g.hab.pitch * 0.5).cos()
+    let len = 7.4
+    g.hab.ball_x = g.hab.px - f.x * 0.66 + f.z * 0.34
+    g.hab.ball_y = g.hab.cam_y - 0.22 + if g.hab.pitch > 0.0 { g.hab.pitch.sin() * 0.4 } else { 0.0 }
+    g.hab.ball_z = g.hab.pz - f.z * 0.66 - f.x * 0.34
+    g.hab.ball_vx = -f.x * len * cp
+    g.hab.ball_vy = 3.15
+    g.hab.ball_vz = -f.z * len * cp
+    g.hab.ball_state = 2u32
+    g.hab.fetching = -1
+    g.hab.ball_g_t = 0.0
+    g.hab.ball_spin = 0.0
+    s.play(.Own(S_CLICK), kit.How { loud: 0.55, pitch: 1.3 })
+}
+
+pub fn hab_feed(mut g: Play, mut s: kit.Sound) {
+    if g.hab.snack_kind == SNACK_NONE { return }
+    let id = feed_creature(mut g, mut s)
+    if id < 0 { return }
+    g.hab.snack_kind = SNACK_NONE
+    g.snacks += 1u32
+    say(mut g, TOAST_YUM, id.to_u32(), 2.1)
+}
+
+fn pick_food(mut g: Play, mut s: kit.Sound, i: u32) {
+    g.hab.food_taken[i] = true
+    g.hab.food_timer[i] = 16.0
+    g.hab.snack_kind = FOOD_KIND[i.to_u64()]
+    let kind = g.hab.snack_kind
+    s.play(.Own(S_CHIME), kit.How { loud: 0.45, pitch: if kind == SNACK_FISH { 0.8 } else { 1.05 } })
+    say(mut g, TOAST_SNACK, kind, 1.5)
+}
+
+fn collect_star(mut g: Play, mut s: kit.Sound, i: u32) {
+    g.stars = g.stars | (1u32 << i)
+    let total = count_bits(g.stars)
+    let sx = g.hab.star_x[i]
+    let sy = star_y(g, i)
+    let sz = g.hab.star_z[i]
+    heart_burst(mut g, sx, sy, sz, 10u32, 1.0)
+    s.play(.Own(S_CHIME), kit.How { loud: 0.7, pitch: 0.95 + total.to_f32() * 0.035, at: .Some(kit.vec3(sx, sy, sz)), reach: 35.0 })
+    if total >= 12 {
+        say(mut g, TOAST_ALLSTARS, 0u32, 2.8)
+    } else {
+        say(mut g, TOAST_STAR, total, 1.7)
+    }
+}
+
+fn update_play(mut g: Play, mut s: kit.Sound, dt: f32) {
+    let clock = g.hab.clock_p
+    let px = g.hab.px
+    let pz = g.hab.pz
+    let cam_y = g.hab.cam_y
+    for i in 0..12u32 {
+        if bit_on(g.stars, i) { continue }
+        let sx = g.hab.star_x[i]
+        let sz = g.hab.star_z[i]
+        let hd = plan_dist(px, pz, sx, sz)
+        let sy = star_y(g, i)
+        let vok = if STAR_UNDER[i.to_u64()] { (cam_y - sy).abs() < 1.1 } else { (cam_y - sy).abs() < 2.2 }
+        if hd < 1.35 && vok {
+            collect_star(mut g, mut s, i)
+        }
+    }
+    for i in 0..FOOD_TOTAL {
+        if g.hab.food_taken[i] {
+            g.hab.food_timer[i] -= dt
+            if g.hab.food_timer[i] <= 0.0 { g.hab.food_taken[i] = false }
+            continue
+        }
+        if g.hab.snack_kind == SNACK_NONE {
+            let hd = plan_dist(px, pz, g.hab.food_x[i], g.hab.food_z[i])
+            let fy = food_y(g, i)
+            if hd < 1.35 && (cam_y - (fy + 0.2)).abs() < 2.3 {
+                pick_food(mut g, mut s, i)
+            }
+        }
+    }
+    // The ball waits in hand while a friend is ready to play.
+    if g.hab.ball_state == 0u32 && fetch_ready(g, g.hab.swimming) {
+        g.hab.ball_state = 1u32
+    }
+    if g.hab.ball_state == 1u32 {
+        let f = kit.AHEAD.turned(g.hab.yaw)
+        g.hab.ball_x = g.hab.px - f.x * 0.62 + f.z * 0.36
+        g.hab.ball_y = g.hab.cam_y - 0.34 + (clock * 2.4).sin() * 0.012
+        g.hab.ball_z = g.hab.pz - f.z * 0.62 - f.x * 0.36
+    } else if g.hab.ball_state == 2u32 {
+        update_flying(mut g, mut s, dt)
+    } else if g.hab.ball_state == 3u32 {
+        update_chase(mut g, mut s, dt)
+    }
+}
+
+/// One step of the Play pack and the creatures' lives.
+pub fn life_step(mut g: Play, mut s: kit.Sound) {
+    let dt = kit.STEP
+    g.hab.clock_p += dt
+    update_creatures(mut g, mut s, dt)
+    update_play(mut g, mut s, dt)
+}
+
+// ---------- drawing ----------
+fn band_ball(mut p: kit.Picture, at: kit.Vec3, size: kit.Vec3, colour: u32, glow: f32, rough: f32, turn: kit.Turn) {
+    p.add(kit.Thing { shape: .Ball, at, size, turn, color: kit.rgb(colour), glow, rough })
+}
+
+fn draw_hearts(mut p: kit.Picture, g: Play) {
+    for i in 0..HEART_N {
+        let h = g.hab.hearts[i]
+        if h.life <= 0.0 { continue }
+        let s = heart_scale(h)
+        if s <= 0.01 { continue }
+        let col = if h.gold { 0xFFD23F } else { 0xFF7AA8 }
+        p.add(kit.Thing { shape: .Ball, at: kit.vec3(h.x, h.y, h.z), size: kit.vec3(0.24 * s, 0.24 * s, 0.18 * s), turn: along_y(h.turn), color: kit.rgb(col), glow: 0.7, rough: 0.15 })
+    }
+}
+
+fn draw_stars(mut p: kit.Picture, g: Play) {
+    let clock = g.hab.clock_p
+    for i in 0..12u32 {
+        if bit_on(g.stars, i) { continue }
+        let x = g.hab.star_x[i]
+        let z = g.hab.star_z[i]
+        let y = star_y(g, i) + (clock * 2.2 + i.to_f32() * 1.3).sin() * 0.1
+        let size = if STAR_UNDER[i.to_u64()] { 0.30 } else { 0.36 }
+        p.add(kit.Thing { shape: .Ball, at: kit.vec3(x, y, z), size: kit.vec3(size, size, size), turn: along_y(clock * 1.6 + i.to_f32() * 0.7), color: kit.rgb(0xFFD23F), glow: 1.0, rough: 0.25 })
+        p.add(kit.Thing { shape: .Ball, at: kit.vec3(x, y, z), size: kit.vec3(size * 0.55, size * 1.5, size * 0.55), turn: along_y(clock * 1.6 + i.to_f32() * 0.7), color: kit.rgb(0xFFE680), glow: 0.9, rough: 0.25 })
+    }
+}
+
+fn draw_foods(mut p: kit.Picture, g: Play) {
+    let clock = g.hab.clock_p
+    for i in 0..FOOD_TOTAL {
+        if g.hab.food_taken[i] { continue }
+        let x = g.hab.food_x[i]
+        let z = g.hab.food_z[i]
+        let fy = food_y(g, i)
+        let y = fy + 0.04 + (clock * 2.5 + i.to_f32() * 0.9).sin() * 0.03
+        let kind = FOOD_KIND[i.to_u64()]
+        let wob = (clock * 1.1 + i.to_f32()).sin() * 0.25
+        if kind == SNACK_BERRY {
+            p.add(kit.Thing { shape: .Ball, at: kit.vec3(x, y + 0.12, z), size: kit.vec3(0.17, 0.17, 0.17), color: kit.rgb(0xE8506A), rough: 0.25 })
+            p.add(kit.Thing { shape: .Ball, at: kit.vec3(x + 0.10 * wob.cos(), y + 0.13, z + 0.10 * wob.sin()), size: kit.vec3(0.15, 0.15, 0.15), color: kit.rgb(0xD13C5C), rough: 0.25 })
+            p.add(kit.Thing { shape: .Ball, at: kit.vec3(x - 0.09 * wob.cos(), y + 0.12, z - 0.09 * wob.sin()), size: kit.vec3(0.15, 0.15, 0.15), color: kit.rgb(0xF26C7C), rough: 0.25 })
+        } else if kind == SNACK_LEAF {
+            p.add(kit.Thing { shape: .Ball, at: kit.vec3(x, y + 0.08, z), size: kit.vec3(0.40, 0.09, 0.24), turn: along_y(wob), color: kit.rgb(0x6FBF5A), rough: 0.4 })
+            p.add(kit.Thing { shape: .Ball, at: kit.vec3(x, y + 0.10, z), size: kit.vec3(0.05, 0.06, 0.34), turn: along_y(wob), color: kit.rgb(0x3F8F45), rough: 0.4 })
+        } else {
+            p.add(kit.Thing { shape: .Ball, at: kit.vec3(x, y + 0.10, z), size: kit.vec3(0.42, 0.15, 0.13), turn: along_y(wob), color: kit.rgb(0x8FC0E8), rough: 0.2 })
+            p.add(kit.Thing { shape: .Ball, at: kit.vec3(x, y + 0.10, z), size: kit.vec3(0.14, 0.20, 0.06), turn: along_y(wob), color: kit.rgb(0x5C8FC4), rough: 0.2 })
+        }
+    }
+}
+
+fn draw_ball(mut p: kit.Picture, g: Play) {
+    let st = g.hab.ball_state
+    if st == 0u32 { return }
+    let held = st == 1u32
+    let size = if held { 0.34 * 0.5 } else { 0.34 }
+    let spin = g.hab.ball_spin
+    let turn = along_y(spin).then(kit.turn_about(kit.RIGHT, spin * 0.4))
+    p.add(kit.Thing { shape: .Ball, at: kit.vec3(g.hab.ball_x, g.hab.ball_y, g.hab.ball_z), size: kit.vec3(size, size, size), turn, color: kit.rgb(0xFF6B4A), rough: 0.35 })
+    // a cream stripe so the ball reads as a toy ball
+    p.add(kit.Thing { shape: .Ball, at: kit.vec3(g.hab.ball_x, g.hab.ball_y, g.hab.ball_z), size: kit.vec3(size * 1.02, size * 0.34, size * 1.02), turn, color: kit.rgb(0xFFF0D8), rough: 0.35 })
+}
+
+fn tw_ahead(a: f32) -> kit.Turn { kit.turn_about(kit.AHEAD, a) }
+fn tw_right(a: f32) -> kit.Turn { kit.turn_about(kit.RIGHT, a) }
+fn tw3(rx: f32, ry: f32, rz: f32) -> kit.Turn { tw_ahead(rx).then(tw_up(ry)).then(tw_right(rz)) }
+fn tw_up(a: f32) -> kit.Turn { kit.turn_about(kit.UP, a) }
+
+fn draw_creature(mut p: kit.Picture, g: Play, c: Creature) {
+    let id = c.id.to_u64()
+    let s = C_SCALE[id]
+    let kind = c.kind
+    let H = along_y(c.yaw)
+    let t = c.t
+    let ph = c.phase
+    let moving = c.speed > 0.15
+    let sn = ph.sin()
+    let px = g.hab.px
+    let pz = g.hab.pz
+    let dist = dist2(c.x, c.z, px, pz)
+
+    let hop = if c.state == CS_NOTICE {
+        ((c.state_t / 0.62).min(1.0) * 3.1415927).sin() * (if kind == KIND_AIR { 0.5 } else { 0.3 }) * s.sqrt()
+    } else if c.state == CS_HAPPY {
+        (c.state_t * 9.0).sin().abs() * 0.22 * s.sqrt()
+    } else { 0.0 }
+
+    let rrx: f32 = 0.0
+    let rry: f32 = 0.0
+    let rrz: f32 = 0.0
+    let ry: f32 = 0.0
+    let hx: f32 = 0.0
+    let hy: f32 = 0.0
+    let hz: f32 = 0.0
+    let tx: f32 = 0.0
+    let ty: f32 = 0.0
+    let tz: f32 = 0.0
+    let flx: f32 = 0.0
+    let fly: f32 = 0.0
+    let flz: f32 = 0.0
+    let frx: f32 = 0.0
+    let fry: f32 = 0.0
+    let frz: f32 = 0.0
+    let blx: f32 = 0.0
+    let bly: f32 = 0.0
+    let blz: f32 = 0.0
+    let brx: f32 = 0.0
+    let bry: f32 = 0.0
+    let brz: f32 = 0.0
+
+    if kind == KIND_AIR {
+        let hb = if c.state == CS_HAPPY { 1.28 } else { 1.0 }
+        let flap = (ph * hb).sin()
+        let glide = if c.state == CS_FOLLOW && dist > 10.0 { 0.28 } else { 1.0 }
+        let amp = (C_LEG[id] + 0.08) * glide
+        flx = -(0.14 + flap * amp)
+        frx = 0.14 + flap * amp
+        flz = -0.05 + (ph * hb).cos() * 0.09 * glide
+        frz = flz
+        blz = -0.46 + (t * 2.3).sin() * 0.1
+        brz = -0.46 + (t * 2.3 + 0.7).sin() * 0.1
+        rrz = -0.04 + (ph * 2.0).sin() * 0.03 + (if moving { 0.05 } else { 0.0 })
+        rrx = -c.bank
+        ry = (ph * 2.0 + 0.6).sin() * C_BOB[id] * 0.45 + hop * 0.5
+        rry = (ph + 0.5).sin() * 0.04
+        ty = (t * 2.4 + ph * 0.5).sin() * C_TAIL[id]
+        tz = (t * 1.9).sin() * 0.1
+    } else if kind == KIND_WATER {
+        let sw = (ph * 1.35).sin()
+        ty = sw * C_TAIL[id]
+        rry = (ph * 1.35 - 0.85).sin() * 0.08
+        hy = -(ph * 1.35 - 1.55).sin() * 0.09
+        rrz = (ph * 1.35 + 0.4).sin() * 0.035 + hop * 0.3
+        rrx = (t * 1.3).sin() * 0.05 + (if c.state == CS_HAPPY { (c.state_t * 6.5).sin() * 0.24 } else { 0.0 })
+        let finwave = (t * 2.3).sin() * C_LEG[id]
+        flx = -(0.12 + finwave)
+        frx = 0.12 + finwave
+        flz = (t * 1.8).sin() * 0.07
+        frz = flz
+        blx = -(t * 2.6 + 0.6).sin() * C_LEG[id] * 0.7
+        brx = (t * 2.6 + 0.6).sin() * C_LEG[id] * 0.7
+        ry = hop * 0.35
+    } else if kind == KIND_AMPHIB {
+        if c.in_water {
+            let pad = (ph * 1.1).sin() * 0.22
+            flz = -0.38 + pad
+            frz = -0.38 - pad
+            blz = -0.44 - pad
+            brz = -0.44 + pad
+            fly = -0.24
+            fry = 0.24
+            bly = -0.22
+            bry = 0.22
+            ty = (ph * 0.95 + 0.4).sin() * C_TAIL[id] * 1.15
+            rry = (ph * 0.95).sin() * 0.1
+            ry = hop * 0.3
+        } else {
+            let amp = if moving { C_LEG[id] } else if c.state == CS_NOTICE || c.state == CS_HAPPY { 0.14 } else { 0.0 }
+            flz = sn * amp
+            brz = sn * amp
+            frz = -sn * amp
+            blz = -sn * amp
+            fly = -0.18 - sn * amp * 0.3
+            fry = 0.18 + sn * amp * 0.3
+            bly = -0.14 + sn * amp * 0.25
+            bry = 0.14 - sn * amp * 0.25
+            ty = (ph * 0.7 + t * 1.15).sin() * C_TAIL[id] * (if moving { 0.85 } else { 0.45 })
+            rry = if moving { (ph * 0.5).sin() * 0.065 } else { 0.0 }
+            ry = (if moving { (1.0 - (ph * 2.0).cos()) * 0.5 * C_BOB[id] } else { 0.0 }) + hop * 0.6
+        }
+        hz = (if c.in_water { 0.1 } else { 0.03 }) + (t * 1.1).sin() * 0.03
+    } else {
+        let gamp = if moving { C_LEG[id] } else if c.state == CS_NOTICE || c.state == CS_HAPPY { C_LEG[id] * 0.22 } else { 0.0 }
+        let arm = if c.id == 1u32 { 0.6 } else if c.id == 8u32 { 0.72 } else { 1.0 }
+        flz = sn * gamp * arm
+        brz = sn * gamp
+        frz = -sn * gamp * arm
+        blz = -sn * gamp
+        rrx = if moving { sn * 0.038 } else { (t * 1.3).sin() * 0.008 }
+        ry = (if moving { (1.0 - (ph * 2.0).cos()) * 0.5 * C_BOB[id] } else { 0.01 * (t * 2.0).sin() }) + hop * 0.6
+        if c.id == 1u32 {
+            let active = c.state != CS_IDLE
+            let wig = if active { 0.24 } else { 0.07 }
+            let freq = if active { 5.6 } else { 2.1 }
+            rrz = if moving && c.state == CS_FOLLOW { (ph * 2.0).sin() * 0.05 } else { 0.0 }
+            if moving && c.state == CS_FOLLOW { ry += sn.abs() * 0.09 }
+            flz = (if active { 0.32 } else { 0.16 }) + (t * freq).sin() * wig
+            frz = (if active { 0.32 } else { 0.16 }) + (t * freq + 0.9).sin() * wig
+            fly = -0.18
+            fry = 0.18
+        }
+        let dip = c.graze_t * C_GRAZE[id] * (0.55 + 0.45 * (t * 0.75 + ph * 0.1).sin())
+        hz = dip * -1.0 + (ph * 2.0).sin() * (if moving { 0.05 } else { 0.025 })
+        ty = (ph * 0.9 + t * 1.25).sin() * C_TAIL[id] * (if moving { 1.0 } else { 0.55 })
+        tz = (ph * 2.0 + 0.5).sin() * 0.05 * (if moving { 0.6 } else { 1.0 })
+    }
+
+    if c.state == CS_HAPPY {
+        ty += (c.state_t * 16.0).sin() * C_TAIL[id] * 1.1
+    }
+    hy += c.head_yaw * 0.8
+    if c.state == CS_NOTICE {
+        hx = (c.state_t * 11.0).sin() * 0.12
+    } else if c.state == CS_FOLLOW || c.state == CS_HAPPY {
+        hx += (if c.id == 1u32 { 0.03 } else { 0.0 }) + (t * 1.9 + 0.4).sin() * 0.025
+    }
+
+    let rig_turn = tw3(rrx, rry, rrz)
+    let rig_off = kit.vec3(0.0, ry, 0.0)
+    let breath = 1.0 + 0.012 * (t * 1.7).sin()
+    let base = c.id * PART_COUNT
+    let cpos = kit.vec3(c.x, c.y, c.z)
+    let size = kit.vec3(s, s * breath, s)
+
+    let body_t = kit.Turn {}
+    let head_t = tw3(hx, hy, hz)
+    let tail_t = tw3(tx, ty, tz)
+    let fl_t = tw3(flx, fly, flz)
+    let fr_t = tw3(frx, fry, frz)
+    let bl_t = tw3(blx, bly, blz)
+    let br_t = tw3(brx, bry, brz)
+
+    for part in 0..PART_COUNT {
+        let lt = if part == 1u32 { head_t }
+            else if part == 2u32 { tail_t }
+            else if part == 3u32 { fl_t }
+            else if part == 4u32 { fr_t }
+            else if part == 5u32 { bl_t }
+            else if part == 6u32 { br_t }
+            else { body_t }
+        let pa = DINO_PART_AT[base + part]
+        let local = rig_off.plus(rig_turn.apply(pa))
+        let at = cpos.plus(H.apply(local.times(s)))
+        p.add(kit.Thing { shape: .Model(DINO_PART_MODEL[base + part]), at, size, turn: lt.then(rig_turn).then(H) })
+    }
+    for j in 0..7u32 {
+        let sd = DINO_SCREW[base + j]
+        let lt = if j == 1u32 { head_t }
+            else if j == 2u32 { tail_t }
+            else if j == 3u32 { fl_t }
+            else if j == 4u32 { fr_t }
+            else if j == 5u32 { bl_t }
+            else if j == 6u32 { br_t }
+            else { body_t }
+        let pa = DINO_PART_AT[base + j]
+        let local = rig_off.plus(rig_turn.apply(pa.plus(lt.apply(sd.seat))))
+        let at = cpos.plus(H.apply(local.times(s)))
+        p.add(kit.Thing { shape: .Model(MODEL_SCREW), at, size, turn: sd.quat.then(lt).then(rig_turn).then(H) })
+    }
+}
+
+pub fn draw_life(mut p: kit.Picture, g: Play) {
+    for i in 0..g.mobs.len() {
+        draw_creature(mut p, g, g.mobs[i])
+    }
+    draw_stars(mut p, g)
+    draw_foods(mut p, g)
+    draw_ball(mut p, g)
+    draw_hearts(mut p, g)
+}

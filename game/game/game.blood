@@ -21,6 +21,9 @@ const BOOK: u32 = 7
 const RUN: u32 = 8
 const DIVE: u32 = 9
 const PHOTO: u32 = 10
+const PET: u32 = 11
+const THROW: u32 = 12
+const FEED: u32 = 13
 
 /// Sound names in about(), in declaration order, for `s.play(.Own(k), ...)`.
 const S_CLICK: u32 = 0
@@ -41,6 +44,16 @@ const S_DISCOVER: u32 = 14
 const S_PHOTO: u32 = 15
 const S_AMB_WIND: u32 = 16
 const S_AMB_UNDER: u32 = 17
+const S_CALL_TRIKE: u32 = 18
+const S_CALL_TREX: u32 = 19
+const S_CALL_BRACHIO: u32 = 20
+const S_CALL_STEG: u32 = 21
+const S_CALL_PTERO: u32 = 22
+const S_CALL_SARC: u32 = 23
+const S_CALL_MEGA: u32 = 24
+const S_CALL_ANKY: u32 = 25
+const S_CALL_PARA: u32 = 26
+const S_CALL0: u32 = 18
 
 const TURN_AROUND: f32 = 3.1415927
 /// The play mat's top is at y = 0.00.
@@ -254,6 +267,9 @@ impl kit.Game for Play {
             .action("run", ["ShiftLeft", "ShiftRight"])
             .action("dive", ["KeyC", "ArrowDown"])
             .action("photo", ["KeyP"])
+            .action("pet", ["KeyE"])
+            .action("throw", ["KeyF"])
+            .action("feed", ["KeyG"])
             .recipe("sfx_click", kit.once(0.08).strike(kit.Strike { of: .Wood, hz: 430.0, ring: 0.04, bright: 0.5, loud: 0.35 }).strike(kit.Strike { at: 0.012, of: .Wood, hz: 690.0, ring: 0.03, bright: 0.55, loud: 0.2 }).air(kit.Air { hz: 1400.0, down: 0.04, narrow: 0.9, loud: 0.45 }))
             .recipe("sfx_pop", kit.once(0.14).slide(kit.Slide { hz: 760.0, to: 240.0, within: 0.05, up: 0.002, down: 0.10, rich: 0.35, loud: 0.7 }).air(kit.Air { hz: 1600.0, down: 0.03, narrow: 1.2, loud: 0.3 }))
             .recipe("sfx_roar", kit.once(0.9).slide(kit.Slide { hz: 185.0, to: 116.0, within: 0.35, up: 0.06, down: 0.5, rich: 0.95, loud: 0.85 }).slide(kit.Slide { at: 0.04, hz: 310.0, to: 190.0, within: 0.3, up: 0.05, down: 0.42, rich: 0.85, loud: 0.6 }).air(kit.Air { at: 0.02, hz: 760.0, to: 360.0, up: 0.06, down: 0.45, narrow: 1.0, loud: 0.55 }).room(0.15))
@@ -272,6 +288,15 @@ impl kit.Game for Play {
             .recipe("sfx_photo", kit.once(0.16).strike(kit.Strike { of: .Glass, hz: 2400.0, ring: 0.03, bright: 0.6, loud: 0.5 }).air(kit.Air { hz: 3200.0, down: 0.05, narrow: 0.8, loud: 0.3 }).strike(kit.Strike { at: 0.05, of: .Wood, hz: 900.0, ring: 0.02, bright: 0.5, loud: 0.35 }))
             .recipe("amb_wind", kit.loop_of(8.0).air(kit.Air { hz: 340.0, up: 0.35, down: 3.2, narrow: 0.35, loud: 0.5 }).air(kit.Air { at: 1.5, hz: 210.0, up: 0.5, down: 2.6, narrow: 0.3, loud: 0.35 }).slide(kit.Slide { at: 1.1, hz: 2500.0, to: 3200.0, within: 0.09, up: 0.01, down: 0.12, rich: 0.1, loud: 0.22 }).slide(kit.Slide { at: 2.0, hz: 2900.0, to: 3500.0, within: 0.08, up: 0.01, down: 0.1, rich: 0.1, loud: 0.18 }).slide(kit.Slide { at: 4.4, hz: 2700.0, to: 3400.0, within: 0.09, up: 0.01, down: 0.12, rich: 0.1, loud: 0.2 }))
             .recipe("amb_under", kit.loop_of(4.0).air(kit.Air { hz: 150.0, up: 0.25, down: 1.3, narrow: 0.25, loud: 0.45 }).air(kit.Air { at: 0.3, hz: 620.0, up: 0.3, down: 1.1, narrow: 0.6, loud: 0.35 }).slide(kit.Slide { at: 0.4, hz: 190.0, to: 150.0, within: 0.6, up: 0.08, down: 0.9, rich: 0.5, loud: 0.35 }))
+            .recipe("call_trike", kit.once(0.5).slide(kit.Slide { hz: 245.0, to: 165.0, within: 0.14, up: 0.03, down: 0.28, rich: 0.85, loud: 0.8 }).air(kit.Air { at: 0.02, hz: 640.0, to: 300.0, up: 0.04, down: 0.3, narrow: 0.9, loud: 0.4 }).room(0.12))
+            .recipe("call_trex", kit.once(0.9).slide(kit.Slide { hz: 165.0, to: 98.0, within: 0.3, up: 0.05, down: 0.45, rich: 0.95, loud: 0.9 }).slide(kit.Slide { at: 0.04, hz: 330.0, to: 200.0, within: 0.28, up: 0.05, down: 0.42, rich: 0.8, loud: 0.55 }).air(kit.Air { at: 0.02, hz: 720.0, to: 320.0, up: 0.06, down: 0.42, narrow: 1.0, loud: 0.5 }).room(0.15))
+            .recipe("call_brachio", kit.once(0.9).slide(kit.Slide { hz: 172.0, to: 112.0, within: 0.4, up: 0.08, down: 0.4, rich: 0.9, loud: 0.85 }).slide(kit.Slide { at: 0.08, hz: 258.0, to: 172.0, within: 0.32, up: 0.07, down: 0.36, rich: 0.7, loud: 0.5 }).room(0.15))
+            .recipe("call_steg", kit.once(0.55).slide(kit.Slide { hz: 208.0, to: 152.0, within: 0.14, up: 0.03, down: 0.3, rich: 0.7, loud: 0.8 }).air(kit.Air { at: 0.02, hz: 540.0, to: 280.0, up: 0.04, down: 0.28, narrow: 0.9, loud: 0.4 }).room(0.12))
+            .recipe("call_ptero", kit.once(0.5).slide(kit.Slide { hz: 820.0, to: 1280.0, within: 0.08, up: 0.02, down: 0.2, rich: 0.45, loud: 0.55 }).slide(kit.Slide { at: 0.1, hz: 1280.0, to: 980.0, within: 0.1, up: 0.03, down: 0.26, rich: 0.45, loud: 0.5 }).air(kit.Air { at: 0.02, hz: 1500.0, to: 2100.0, up: 0.05, down: 0.22, narrow: 1.2, loud: 0.25 }))
+            .recipe("call_sarc", kit.once(0.6).slide(kit.Slide { hz: 190.0, to: 120.0, within: 0.2, up: 0.03, down: 0.35, rich: 0.85, loud: 0.8 }).air(kit.Air { at: 0.02, hz: 560.0, to: 280.0, up: 0.04, down: 0.34, narrow: 0.8, loud: 0.6 }).room(0.12))
+            .recipe("call_mega", kit.once(0.8).air(kit.Air { hz: 520.0, to: 170.0, up: 0.06, down: 0.55, narrow: 0.5, loud: 0.7 }).slide(kit.Slide { at: 0.04, hz: 192.0, to: 112.0, within: 0.3, up: 0.05, down: 0.4, rich: 0.9, loud: 0.7 }).room(0.2))
+            .recipe("call_anky", kit.once(0.45).slide(kit.Slide { hz: 218.0, to: 160.0, within: 0.12, up: 0.03, down: 0.24, rich: 0.55, loud: 0.75 }).air(kit.Air { at: 0.02, hz: 500.0, to: 260.0, up: 0.04, down: 0.22, narrow: 0.9, loud: 0.35 }).room(0.1))
+            .recipe("call_para", kit.once(0.7).slide(kit.Slide { hz: 392.0, to: 370.0, within: 0.35, up: 0.04, down: 0.3, rich: 0.55, loud: 0.75 }).slide(kit.Slide { at: 0.08, hz: 494.0, to: 466.0, within: 0.3, up: 0.04, down: 0.28, rich: 0.45, loud: 0.5 }).room(0.2))
             .touch()
             .mouse(.Point)
             .even()
@@ -279,7 +304,7 @@ impl kit.Game for Play {
     }
 
     fn meshes(_level: u32) -> Vec<kit.Mesh> { build_valley_meshes() }
-    fn scenes() -> Vec<str> { ["album_demo", "album_locked", "built_demo", "hab_spawn", "hab_lake", "hab_swim", "hab_under", "hab_forest", "hab_arch"] }
+    fn scenes() -> Vec<str> { ["album_demo", "album_locked", "built_demo", "hab_spawn", "hab_lake", "hab_swim", "hab_under", "hab_forest", "hab_arch", "hab_mobs", "hab_fresh"] }
     fn scene(mut g: Self, name: str) {
         if name == "album_demo" { album_demo(mut g) }
         else if name == "album_locked" { album_locked(mut g) }
@@ -389,6 +414,25 @@ impl kit.Game for Play {
         n.number("dive", g.hab.dive)
         n.count("toast", g.hab.toast.to_i64())
         n.count("place", place_code(g.hab.px, g.hab.pz).to_i64())
+        // creatures and the Play pack (hab_play.blood)
+        n.count("mobs", g.mobs.len().to_i64())
+        n.count("ball", g.hab.ball_state.to_i64())
+        n.count("fetch", g.fetch.to_i64())
+        n.count("snack", g.hab.snack_kind.to_i64())
+        n.flag("pet_near", any_pet(g))
+        n.flag("fetch_ready", any_fetch_ready(g, g.hab.swimming) && (g.hab.ball_state == 0u32 || g.hab.ball_state == 1u32))
+        let k = 0u32
+        while k < 9u32 {
+            if (k.to_i64()) < g.mobs.len().to_i64() {
+                let c = g.mobs[k.to_u64()]
+                n.count("c${k}_state", c.state.to_i64())
+                n.flag("c${k}_found", c.found)
+                n.number("c${k}_x", c.x)
+                n.number("c${k}_z", c.z)
+                n.flag("c${k}_pet", c.pet_near)
+            }
+            k += 1u32
+        }
     }
 
     fn draw(g: Self, mut p: kit.Picture) {

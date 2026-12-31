@@ -1,0 +1,736 @@
+{
+ "command": "publish",
+ "verdict": "pass",
+ "exit": 0,
+ "problems": [],
+ "unchecked": [
+  "shaders and errors that show only later in the game than the first second",
+  "how it looks and whether it is fun: look with orc see, and let somebody play",
+  "speed: everything here is drawn in software",
+  "other browsers than Chromium",
+  "whether the game can be won: no kept play expects state = won",
+  "whether the game can be lost: no kept play expects state = lost",
+  "whether what CREDITS.md says of the files in assets/ is true, and whether their licences allow this game",
+  "your web host itself: open the address once when it is there"
+ ],
+ "folder": "..\\publish",
+ "name": "Dino Builder",
+ "files": [
+  {
+   "file": "again.js",
+   "bytes": 2033
+  },
+  {
+   "file": "assets/art/album_anky.png",
+   "bytes": 22831
+  },
+  {
+   "file": "assets/art/album_brachio.png",
+   "bytes": 12991
+  },
+  {
+   "file": "assets/art/album_mega.png",
+   "bytes": 15273
+  },
+  {
+   "file": "assets/art/album_para.png",
+   "bytes": 17856
+  },
+  {
+   "file": "assets/art/album_ptero.png",
+   "bytes": 16089
+  },
+  {
+   "file": "assets/art/album_sarc.png",
+   "bytes": 9916
+  },
+  {
+   "file": "assets/art/album_steg.png",
+   "bytes": 17036
+  },
+  {
+   "file": "assets/art/album_trex.png",
+   "bytes": 14988
+  },
+  {
+   "file": "assets/art/album_trike.png",
+   "bytes": 21620
+  },
+  {
+   "file": "assets/art/badge_all.png",
+   "bytes": 5791
+  },
+  {
+   "file": "assets/art/badge_diver.png",
+   "bytes": 5519
+  },
+  {
+   "file": "assets/art/badge_first.png",
+   "bytes": 4798
+  },
+  {
+   "file": "assets/art/badge_friend.png",
+   "bytes": 5333
+  },
+  {
+   "file": "assets/art/badge_photo.png",
+   "bytes": 6048
+  },
+  {
+   "file": "assets/art/badge_sky.png",
+   "bytes": 5724
+  },
+  {
+   "file": "assets/art/badge_spotter.png",
+   "bytes": 6020
+  },
+  {
+   "file": "assets/art/ico_back.png",
+   "bytes": 1187
+  },
+  {
+   "file": "assets/art/ico_book.png",
+   "bytes": 1747
+  },
+  {
+   "file": "assets/art/ico_camera.png",
+   "bytes": 3446
+  },
+  {
+   "file": "assets/art/ico_camera_off.png",
+   "bytes": 1593
+  },
+  {
+   "file": "assets/art/ico_heart.png",
+   "bytes": 2128
+  },
+  {
+   "file": "assets/art/ico_heart_off.png",
+   "bytes": 1784
+  },
+  {
+   "file": "assets/art/ico_home.png",
+   "bytes": 3253
+  },
+  {
+   "file": "assets/art/ico_left.png",
+   "bytes": 1414
+  },
+  {
+   "file": "assets/art/ico_mystery.png",
+   "bytes": 3857
+  },
+  {
+   "file": "assets/art/ico_paw.png",
+   "bytes": 2141
+  },
+  {
+   "file": "assets/art/ico_paw_off.png",
+   "bytes": 2029
+  },
+  {
+   "file": "assets/art/ico_right.png",
+   "bytes": 1489
+  },
+  {
+   "file": "assets/art/ico_snack_small.png",
+   "bytes": 3579
+  },
+  {
+   "file": "assets/art/ico_star.png",
+   "bytes": 2429
+  },
+  {
+   "file": "assets/art/ico_star_off.png",
+   "bytes": 2120
+  },
+  {
+   "file": "assets/art/ico_star_small.png",
+   "bytes": 1982
+  },
+  {
+   "file": "assets/dinos/anky/body.glb",
+   "bytes": 242098
+  },
+  {
+   "file": "assets/dinos/anky/head.glb",
+   "bytes": 157381
+  },
+  {
+   "file": "assets/dinos/anky/leg_bl.glb",
+   "bytes": 60683
+  },
+  {
+   "file": "assets/dinos/anky/leg_br.glb",
+   "bytes": 60684
+  },
+  {
+   "file": "assets/dinos/anky/leg_fl.glb",
+   "bytes": 60685
+  },
+  {
+   "file": "assets/dinos/anky/leg_fr.glb",
+   "bytes": 60683
+  },
+  {
+   "file": "assets/dinos/anky/tail.glb",
+   "bytes": 149209
+  },
+  {
+   "file": "assets/dinos/brachio/body.glb",
+   "bytes": 82175
+  },
+  {
+   "file": "assets/dinos/brachio/head.glb",
+   "bytes": 116317
+  },
+  {
+   "file": "assets/dinos/brachio/leg_bl.glb",
+   "bytes": 53008
+  },
+  {
+   "file": "assets/dinos/brachio/leg_br.glb",
+   "bytes": 53014
+  },
+  {
+   "file": "assets/dinos/brachio/leg_fl.glb",
+   "bytes": 53006
+  },
+  {
+   "file": "assets/dinos/brachio/leg_fr.glb",
+   "bytes": 53009
+  },
+  {
+   "file": "assets/dinos/brachio/tail.glb",
+   "bytes": 84282
+  },
+  {
+   "file": "assets/dinos/mega/body.glb",
+   "bytes": 69588
+  },
+  {
+   "file": "assets/dinos/mega/head.glb",
+   "bytes": 104745
+  },
+  {
+   "file": "assets/dinos/mega/leg_bl.glb",
+   "bytes": 45586
+  },
+  {
+   "file": "assets/dinos/mega/leg_br.glb",
+   "bytes": 45481
+  },
+  {
+   "file": "assets/dinos/mega/leg_fl.glb",
+   "bytes": 47127
+  },
+  {
+   "file": "assets/dinos/mega/leg_fr.glb",
+   "bytes": 47043
+  },
+  {
+   "file": "assets/dinos/mega/tail.glb",
+   "bytes": 91199
+  },
+  {
+   "file": "assets/dinos/para/body.glb",
+   "bytes": 129775
+  },
+  {
+   "file": "assets/dinos/para/head.glb",
+   "bytes": 146751
+  },
+  {
+   "file": "assets/dinos/para/leg_bl.glb",
+   "bytes": 53465
+  },
+  {
+   "file": "assets/dinos/para/leg_br.glb",
+   "bytes": 53472
+  },
+  {
+   "file": "assets/dinos/para/leg_fl.glb",
+   "bytes": 48035
+  },
+  {
+   "file": "assets/dinos/para/leg_fr.glb",
+   "bytes": 48043
+  },
+  {
+   "file": "assets/dinos/para/tail.glb",
+   "bytes": 85991
+  },
+  {
+   "file": "assets/dinos/ptero/body.glb",
+   "bytes": 102012
+  },
+  {
+   "file": "assets/dinos/ptero/head.glb",
+   "bytes": 129824
+  },
+  {
+   "file": "assets/dinos/ptero/leg_bl.glb",
+   "bytes": 51354
+  },
+  {
+   "file": "assets/dinos/ptero/leg_br.glb",
+   "bytes": 51360
+  },
+  {
+   "file": "assets/dinos/ptero/leg_fl.glb",
+   "bytes": 87899
+  },
+  {
+   "file": "assets/dinos/ptero/leg_fr.glb",
+   "bytes": 87545
+  },
+  {
+   "file": "assets/dinos/ptero/tail.glb",
+   "bytes": 69157
+  },
+  {
+   "file": "assets/dinos/sarc/body.glb",
+   "bytes": 111515
+  },
+  {
+   "file": "assets/dinos/sarc/head.glb",
+   "bytes": 153281
+  },
+  {
+   "file": "assets/dinos/sarc/leg_bl.glb",
+   "bytes": 52837
+  },
+  {
+   "file": "assets/dinos/sarc/leg_br.glb",
+   "bytes": 52840
+  },
+  {
+   "file": "assets/dinos/sarc/leg_fl.glb",
+   "bytes": 52837
+  },
+  {
+   "file": "assets/dinos/sarc/leg_fr.glb",
+   "bytes": 52840
+  },
+  {
+   "file": "assets/dinos/sarc/tail.glb",
+   "bytes": 110896
+  },
+  {
+   "file": "assets/dinos/steg/body.glb",
+   "bytes": 203730
+  },
+  {
+   "file": "assets/dinos/steg/head.glb",
+   "bytes": 136989
+  },
+  {
+   "file": "assets/dinos/steg/leg_bl.glb",
+   "bytes": 53492
+  },
+  {
+   "file": "assets/dinos/steg/leg_br.glb",
+   "bytes": 53493
+  },
+  {
+   "file": "assets/dinos/steg/leg_fl.glb",
+   "bytes": 53121
+  },
+  {
+   "file": "assets/dinos/steg/leg_fr.glb",
+   "bytes": 53123
+  },
+  {
+   "file": "assets/dinos/steg/tail.glb",
+   "bytes": 136069
+  },
+  {
+   "file": "assets/dinos/trex/body.glb",
+   "bytes": 83852
+  },
+  {
+   "file": "assets/dinos/trex/head.glb",
+   "bytes": 125996
+  },
+  {
+   "file": "assets/dinos/trex/leg_bl.glb",
+   "bytes": 53428
+  },
+  {
+   "file": "assets/dinos/trex/leg_br.glb",
+   "bytes": 53431
+  },
+  {
+   "file": "assets/dinos/trex/leg_fl.glb",
+   "bytes": 48706
+  },
+  {
+   "file": "assets/dinos/trex/leg_fr.glb",
+   "bytes": 48709
+  },
+  {
+   "file": "assets/dinos/trex/tail.glb",
+   "bytes": 68957
+  },
+  {
+   "file": "assets/dinos/trike/body.glb",
+   "bytes": 83333
+  },
+  {
+   "file": "assets/dinos/trike/head.glb",
+   "bytes": 177352
+  },
+  {
+   "file": "assets/dinos/trike/leg_bl.glb",
+   "bytes": 53450
+  },
+  {
+   "file": "assets/dinos/trike/leg_br.glb",
+   "bytes": 53452
+  },
+  {
+   "file": "assets/dinos/trike/leg_fl.glb",
+   "bytes": 53449
+  },
+  {
+   "file": "assets/dinos/trike/leg_fr.glb",
+   "bytes": 53451
+  },
+  {
+   "file": "assets/dinos/trike/tail.glb",
+   "bytes": 68903
+  },
+  {
+   "file": "assets/engine/surfaces/leaves.glb",
+   "bytes": 323780
+  },
+  {
+   "file": "assets/engine/surfaces/limestone.glb",
+   "bytes": 343440
+  },
+  {
+   "file": "assets/screw.glb",
+   "bytes": 52243
+  },
+  {
+   "file": "assets/screwdriver.glb",
+   "bytes": 92911
+  },
+  {
+   "file": "assets/wrench.glb",
+   "bytes": 98784
+  },
+  {
+   "file": "controls.js",
+   "bytes": 12164
+  },
+  {
+   "file": "game.js",
+   "bytes": 42413
+  },
+  {
+   "file": "game.wasm",
+   "bytes": 1041358
+  },
+  {
+   "file": "heard.js",
+   "bytes": 857
+  },
+  {
+   "file": "host.js",
+   "bytes": 28209
+  },
+  {
+   "file": "index.html",
+   "bytes": 18869
+  },
+  {
+   "file": "letters.ttf",
+   "bytes": 109772
+  },
+  {
+   "file": "licences.html",
+   "bytes": 65675
+  },
+  {
+   "file": "link.js",
+   "bytes": 2728
+  },
+  {
+   "file": "main.js",
+   "bytes": 66420
+  },
+  {
+   "file": "memory.js",
+   "bytes": 3617
+  },
+  {
+   "file": "play.js",
+   "bytes": 11599
+  },
+  {
+   "file": "saves.js",
+   "bytes": 11155
+  },
+  {
+   "file": "sound-worker.js",
+   "bytes": 551
+  },
+  {
+   "file": "sound.js",
+   "bytes": 41187
+  },
+  {
+   "file": "stats.js",
+   "bytes": 8012
+  },
+  {
+   "file": "thumbs.js",
+   "bytes": 9771
+  },
+  {
+   "file": "words.js",
+   "bytes": 11456
+  },
+  {
+   "file": "worker.js",
+   "bytes": 720
+  }
+ ],
+ "bytes": 7808953,
+ "startup": {
+  "bytes": 2209668,
+  "files": [
+   "again.js",
+   "assets/dinos/trike/body.glb",
+   "assets/dinos/trike/head.glb",
+   "assets/dinos/trike/leg_bl.glb",
+   "assets/dinos/trike/leg_br.glb",
+   "assets/dinos/trike/leg_fl.glb",
+   "assets/dinos/trike/leg_fr.glb",
+   "assets/dinos/trike/tail.glb",
+   "assets/screw.glb",
+   "assets/screwdriver.glb",
+   "assets/wrench.glb",
+   "controls.js",
+   "game.js",
+   "game.wasm",
+   "heard.js",
+   "host.js",
+   "index.html",
+   "letters.ttf",
+   "link.js",
+   "main.js",
+   "memory.js",
+   "play.js",
+   "saves.js",
+   "sound.js",
+   "stats.js",
+   "thumbs.js",
+   "words.js",
+   "worker.js"
+  ]
+ },
+ "leftAlone": [
+  "gpu-check.html",
+  "icons",
+  "manifest.webmanifest",
+  "sw.js"
+ ],
+ "firstVisit": {
+  "bytes": 4418679,
+  "files": [
+   "again.js",
+   "assets/art/ico_book.png",
+   "assets/dinos/brachio/body.glb",
+   "assets/dinos/brachio/head.glb",
+   "assets/dinos/brachio/leg_bl.glb",
+   "assets/dinos/brachio/leg_br.glb",
+   "assets/dinos/brachio/leg_fl.glb",
+   "assets/dinos/brachio/leg_fr.glb",
+   "assets/dinos/brachio/tail.glb",
+   "assets/dinos/ptero/body.glb",
+   "assets/dinos/ptero/head.glb",
+   "assets/dinos/ptero/tail.glb",
+   "assets/dinos/steg/body.glb",
+   "assets/dinos/steg/head.glb",
+   "assets/dinos/steg/leg_bl.glb",
+   "assets/dinos/steg/leg_br.glb",
+   "assets/dinos/steg/leg_fl.glb",
+   "assets/dinos/steg/leg_fr.glb",
+   "assets/dinos/steg/tail.glb",
+   "assets/dinos/trex/body.glb",
+   "assets/dinos/trex/head.glb",
+   "assets/dinos/trex/leg_bl.glb",
+   "assets/dinos/trex/leg_br.glb",
+   "assets/dinos/trex/leg_fl.glb",
+   "assets/dinos/trex/leg_fr.glb",
+   "assets/dinos/trex/tail.glb",
+   "assets/dinos/trike/body.glb",
+   "assets/dinos/trike/head.glb",
+   "assets/dinos/trike/leg_bl.glb",
+   "assets/dinos/trike/leg_br.glb",
+   "assets/dinos/trike/leg_fl.glb",
+   "assets/dinos/trike/leg_fr.glb",
+   "assets/dinos/trike/tail.glb",
+   "assets/screw.glb",
+   "assets/screwdriver.glb",
+   "assets/wrench.glb",
+   "controls.js",
+   "game.js",
+   "game.wasm",
+   "heard.js",
+   "host.js",
+   "index.html",
+   "letters.ttf",
+   "link.js",
+   "main.js",
+   "memory.js",
+   "play.js",
+   "saves.js",
+   "sound.js",
+   "stats.js",
+   "thumbs.js",
+   "words.js",
+   "worker.js"
+  ]
+ },
+ "checks": [
+  {
+   "name": "rules",
+   "ok": true,
+   "what": "the folder, the engine's copy, the plays can be read"
+  },
+  {
+   "name": "engine",
+   "ok": true,
+   "what": "ORC BLOOD 0.7.0 (commit c400a9460791), the same files as in this orc"
+  },
+  {
+   "name": "types",
+   "ok": true,
+   "what": "Blood's own check"
+  },
+  {
+   "name": "build",
+   "ok": true,
+   "what": "the browser's module and what it exports"
+  },
+  {
+   "name": "sounds",
+   "ok": true,
+   "what": "each made or read once and measured: not empty, not clipped, no tick at an end"
+  },
+  {
+   "name": "picture",
+   "ok": true,
+   "what": "shaders, files and the graphics card, at the start and after 1s (288397 triangles)"
+  },
+  {
+   "name": "scenes",
+   "ok": true,
+   "what": "11 scenes begun, run for 1s and drawn (album_demo, album_locked, built_demo, hab_spawn, hab_lake, hab_swim, hab_under, hab_forest, hab_arch, hab_mobs, hab_fresh)"
+  },
+  {
+   "name": "unit tests",
+   "ok": true,
+   "what": "game/album_tests.blood, game/hab_tests.blood"
+  },
+  {
+   "name": "plays/album-demo.play",
+   "ok": true,
+   "what": "23 steps, 44 of 44 expected"
+  },
+  {
+   "name": "plays/album.play",
+   "ok": true,
+   "what": "39 steps, 32 of 32 expected"
+  },
+  {
+   "name": "plays/back.play",
+   "ok": true,
+   "what": "172 steps, 12 of 12 expected"
+  },
+  {
+   "name": "plays/brachio.play",
+   "ok": true,
+   "what": "64 steps, 1 of 1 expected"
+  },
+  {
+   "name": "plays/build-basic.play",
+   "ok": true,
+   "what": "1905 steps, 52 of 52 expected"
+  },
+  {
+   "name": "plays/build-ptero.play",
+   "ok": true,
+   "what": "2044 steps, 17 of 17 expected"
+  },
+  {
+   "name": "plays/build-trex.play",
+   "ok": true,
+   "what": "2025 steps, 17 of 17 expected"
+  },
+  {
+   "name": "plays/demo.play",
+   "ok": true,
+   "what": "625 steps, 3 of 3 expected"
+  },
+  {
+   "name": "plays/habitat.play",
+   "ok": true,
+   "what": "158 steps, 15 of 15 expected"
+  },
+  {
+   "name": "plays/life.play",
+   "ok": true,
+   "what": "549 steps, 7 of 7 expected"
+  },
+  {
+   "name": "plays/meet.play",
+   "ok": true,
+   "what": "180 steps, 7 of 7 expected"
+  },
+  {
+   "name": "plays/mega.play",
+   "ok": true,
+   "what": "127 steps, 1 of 1 expected"
+  },
+  {
+   "name": "plays/pack.play",
+   "ok": true,
+   "what": "250 steps, 10 of 10 expected"
+  },
+  {
+   "name": "plays/para.play",
+   "ok": true,
+   "what": "47 steps, 1 of 1 expected"
+  },
+  {
+   "name": "plays/pick.play",
+   "ok": true,
+   "what": "220 steps, 16 of 16 expected"
+  },
+  {
+   "name": "plays/swim.play",
+   "ok": true,
+   "what": "880 steps, 11 of 11 expected"
+  },
+  {
+   "name": "plays/takeapart.play",
+   "ok": true,
+   "what": "3122 steps, 36 of 36 expected"
+  },
+  {
+   "name": "plays/trex.play",
+   "ok": true,
+   "what": "47 steps, 1 of 1 expected"
+  },
+  {
+   "name": "plays/turntable.play",
+   "ok": true,
+   "what": "246 steps, 9 of 9 expected"
+  }
+ ]
+}
+

@@ -1,0 +1,13 @@
+# Meeting a dino in the valley: found flag is written when one notices you.
+seed 1
+scene hab_fresh
+expect found = 0
+expect place = 4
+expect c0_state = 0
+# walk toward the meadow: Triceratops lives at (9.5, 3.5)
+hold ahead 150
+wait 30
+expect found >= 1
+expect c0_found = true
+expect c0_state >= 1
+expect toast = 2
