@@ -2,7 +2,7 @@
 
 Working project for evaluating and (if the spike passes) rewriting [mansyar/dino-builder](https://github.com/mansyar/dino-builder) (Clay Engine 0.5.10, TypeScript) as an [ORC BLOOD](https://github.com/TheOrcDev/orc-blood) 0.7.0 game, distributed as a browser game / PWA.
 
-Status: **phase 0 spike complete (desktop + PWA verified); phone test pending — see [docs/spike-report.md](docs/spike-report.md)**
+Status: **phase 0 spike complete (desktop + PWA verified). Phone test on the moto g55 5G (Android 15, PowerVR GPU) FAILED: Chrome grants no WebGPU adapter there (Chrome supports PowerVR WebGPU only from Android 16). Recommendation: NO-GO on this phone; needs a supported Android phone (Adreno/Mali, Android 12+) or a different distribution plan — see [docs/spike-report.md](docs/spike-report.md)**
 
 **Live test build (phone test this): https://mansyar.github.io/dino-builder-orc/** — repo [mansyar/dino-builder-orc](https://github.com/mansyar/dino-builder-orc), deployed from `main` by [.github/workflows/pages.yml](.github/workflows/pages.yml).
 

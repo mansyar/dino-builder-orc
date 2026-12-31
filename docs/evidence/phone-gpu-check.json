@@ -1,0 +1,15 @@
+{
+  "when": "2026-12-31T03:34:27.991Z",
+  "href": "https://mansyar.github.io/dino-builder-orc/gpu-check.html",
+  "browser": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36",
+  "chromeVersion": "159.0.0.0",
+  "phone": "moto g55 5G",
+  "android": "15.0.0",
+  "secureContext": true,
+  "navigatorGpu": true,
+  "requestAdapterDefault": null,
+  "requestAdapterHighPerformance": null,
+  "requestAdapterLowPower": null,
+  "requestAdapterForceFallback": null,
+  "webgl2Renderer": "Google Inc. (Imagination Technologies) - ANGLE (Imagination Technologies, PowerVR B-Series BXM-8-256, OpenGL ES 3.2)"
+}
