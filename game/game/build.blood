@@ -971,8 +971,9 @@ fn table_hud(mut p: kit.Picture, g: Play) {
     } else {
         if !g.learned_take { "Hold a tool on a screw to take the part off." } else { "Hold a screw to take the part off." }
     }
-    p.words.box(.Top, 0.0, 15.2, 100.0, 7.6, 3.8, kit.rgb(0xFFFFFF).faded(0.78))
-    p.words.text(.Top, 0.0, 16.9, 4.0, kit.rgb(SOFT_INK), hint)
+    // The pill is wider than the longest hint at this text size, so no sentence runs past its edge.
+    p.words.box(.Top, 0.0, 15.2, 106.0, 7.6, 3.8, kit.rgb(0xFFFFFF).faded(0.80))
+    p.words.text(.Top, 0.0, 17.0, 3.9, kit.rgb(SOFT_INK), hint)
     if !g.spinning {
         button_g(mut p, g, .Top, BTN_TURN_X, BTN_TURN_Y, BTN_TURN_W, BTN_TURN_H, 5.5, 0xFFFFFF, 0xD8DEE6, "TURN", 3.8, INK)
     }

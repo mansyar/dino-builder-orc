@@ -1,10 +1,10 @@
 {
  "command": "pwa",
  "publish": "D:\\Projects\\dino-builder-orc\\publish",
- "build": "59e7fd4f413c",
- "cacheName": "dino-builder-59e7fd4f413c",
+ "build": "5a18593ee9a5",
+ "cacheName": "dino-builder-5a18593ee9a5",
  "shellFiles": 27,
- "shellBytes": 2434762,
+ "shellBytes": 2434768,
  "assetFiles": 114,
  "assetBytes": 7925334,
  "icons": [

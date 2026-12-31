@@ -486,7 +486,7 @@
   },
   {
    "file": "game.wasm",
-   "bytes": 1050878
+   "bytes": 1050884
   },
   {
    "file": "heard.js",
@@ -553,9 +553,9 @@
    "bytes": 720
   }
  ],
- "bytes": 9427821,
+ "bytes": 9427827,
  "startup": {
-  "bytes": 3512835,
+  "bytes": 3512841,
   "files": [
    "again.js",
    "assets/dinos/trike/body.glb",
@@ -604,7 +604,7 @@
   "sw.js"
  ],
  "firstVisit": {
-  "bytes": 6138429,
+  "bytes": 6245420,
   "files": [
    "again.js",
    "assets/art/ico_book.png",
@@ -624,6 +624,8 @@
    "assets/dinos/para/tail.glb",
    "assets/dinos/steg/body.glb",
    "assets/dinos/steg/head.glb",
+   "assets/dinos/steg/leg_bl.glb",
+   "assets/dinos/steg/leg_br.glb",
    "assets/dinos/steg/leg_fl.glb",
    "assets/dinos/steg/leg_fr.glb",
    "assets/dinos/steg/tail.glb",

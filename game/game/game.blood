@@ -708,8 +708,8 @@ fn pick_hud(mut p: kit.Picture, g: Play) {
     }
     if g.nudge_t > 0.0 {
         let na = (g.nudge_t / 0.3).min(1.0)
-        p.words.box(.Top, 0.0, 13.6, 82.0, 9.6, 4.8, kit.rgb(0xFFF3D6).faded(0.94 * na))
-        p.words.text(.Top, 0.0, 16.1, 4.2, kit.rgb(INK).faded(na), "Build a dino first! Then explore the valley.")
+        p.words.box(.Top, 0.0, 13.6, 90.0, 9.6, 4.8, kit.rgb(0xFFF3D6).faded(0.94 * na))
+        p.words.text(.Top, 0.0, 16.2, 4.0, kit.rgb(INK).faded(na), "Build a dino first! Then explore the valley.")
     } else if !g.begun {
         p.words.box(.Top, 0.0, 14.0, 46.0, 9.0, 4.5, kit.rgb(PILL).faded(0.86))
         p.words.text(.Top, 0.0, 16.3, 4.0, kit.rgb(SOFT_INK), "Tap BUILD! to start")
