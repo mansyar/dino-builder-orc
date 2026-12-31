@@ -80,17 +80,19 @@ try {
     themeColor: document.querySelector('meta[name="theme-color"]')?.getAttribute('content') ?? null,
     appleIcon: document.querySelector('link[rel="apple-touch-icon"]')?.getAttribute('href') ?? null,
     swSupported: 'serviceWorker' in navigator,
+    fullscreenHook: /requestFullscreen/.test(document.documentElement.innerHTML) && /display-mode: fullscreen/.test(document.documentElement.innerHTML),
   }));
   check('index.html has manifest link', dom.manifestLink === './manifest.webmanifest', dom.manifestLink);
   check('index.html has theme-color', dom.themeColor === '#1B9AD8', dom.themeColor);
   check('index.html has apple-touch-icon', dom.appleIcon === './icons/apple-touch-icon.png', dom.appleIcon);
+  check('index.html has installed-app fullscreen hook', dom.fullscreenHook, String(dom.fullscreenHook));
 
   const manifestRes = await page.evaluate(async () => { const r = await fetch('./manifest.webmanifest'); return { status: r.status, type: r.headers.get('content-type'), body: await r.text() }; });
   let manifest = null;
   try { manifest = JSON.parse(manifestRes.body); } catch {}
   check('manifest.webmanifest served and parses', manifestRes.status === 200 && !!manifest, `${manifestRes.status} ${manifestRes.type}`);
   if (manifest) {
-    check('manifest name/display/orientation/start_url/scope', manifest.name === 'Dino Builder' && manifest.display === 'standalone' && manifest.orientation === 'landscape' && manifest.start_url === './' && manifest.scope === './', `${manifest.name} | ${manifest.display} | ${manifest.orientation} | ${manifest.start_url} | ${manifest.scope}`);
+    check('manifest name/display/orientation/start_url/scope', manifest.name === 'Dino Builder' && manifest.display === 'fullscreen' && Array.isArray(manifest.display_override) && manifest.display_override[0] === 'fullscreen' && manifest.display_override.includes('standalone') && manifest.orientation === 'landscape' && manifest.start_url === './' && manifest.scope === './', `${manifest.name} | ${manifest.display} | ${(manifest.display_override ?? []).join(',')} | ${manifest.orientation} | ${manifest.start_url} | ${manifest.scope}`);
     const sizes = (manifest.icons ?? []).map((i) => `${i.sizes}:${i.purpose}`);
     check('manifest icons 192/512 + maskable', sizes.includes('192x192:any') && sizes.includes('512x512:any') && sizes.includes('192x192:maskable') && sizes.includes('512x512:maskable'), sizes.join(', '));
     for (const i of manifest.icons ?? []) {

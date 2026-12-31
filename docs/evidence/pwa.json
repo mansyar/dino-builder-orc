@@ -1,10 +1,10 @@
 {
  "command": "pwa",
  "publish": "D:\\Projects\\dino-builder-orc\\publish",
- "build": "0da312f69f22",
- "cacheName": "dino-builder-0da312f69f22",
+ "build": "1c4ba73b6201",
+ "cacheName": "dino-builder-1c4ba73b6201",
  "shellFiles": 27,
- "shellBytes": 2294251,
+ "shellBytes": 2296445,
  "assetFiles": 7,
  "assetBytes": 2270363,
  "icons": [
@@ -37,7 +37,7 @@
  "iconsGenerated": true,
  "manifest": "manifest.webmanifest",
  "serviceWorker": "sw.js",
- "indexHtmlBytes": 8518,
+ "indexHtmlBytes": 9399,
  "shell": [
   "index.html",
   "again.js",

@@ -9,12 +9,12 @@
 // manifest.webmanifest and sw.js the same way for the same build, and leaves icons in place when they already match.
 //
 // What it writes into publish/:
-//   manifest.webmanifest   name "Dino Builder", standalone, landscape, start_url/scope "./", theme/background colours
+//   manifest.webmanifest   name "Dino Builder", fullscreen (falls back to standalone), landscape, start_url/scope "./", theme/background colours
 //   icons/icon-192.png, icons/icon-512.png                 full-bleed "any" icons from tools/pwa/icon-source.png
 //   icons/icon-maskable-192.png, icon-maskable-512.png     art at 82% on the sky colour, inside the maskable safe zone
 //   icons/apple-touch-icon.png                             180x180 for iOS
 //   sw.js                  precaches the app shell, stale-while-revalidate for assets/, network-first navigations
-//   index.html             manifest link, theme-color, apple-touch-icon, guarded service-worker registration
+//   index.html             manifest link, theme-color, apple-touch-icon, guarded fullscreen-on-first-tap and service-worker registration
 //
 // Icons are drawn by ORC's own headless Chrome via Playwright (from `orc doctor --install`); no npm dependencies.
 // Node 18+.
@@ -40,7 +40,7 @@ const engineDir = path.resolve(opt('--engine', process.env.ORC_ENGINE || path.jo
 const skipIcons = has('--skip-icons');
 const asJson = has('--json');
 
-const APP = { name: 'Dino Builder', short: 'Dino Builder', theme: '#1B9AD8', background: '#4FC3E8' };
+const APP = { name: 'Dino Builder', short: 'Dino Builder', theme: '#1B9AD8', background: '#4FC3E8', display: 'fullscreen' };
 const CACHE_PREFIX = 'dino-builder-';
 const START = '<!-- pwa:start -->';
 const END = '<!-- pwa:end -->';
@@ -139,7 +139,9 @@ function writeManifest() {
     description: 'Build and explore toy dinosaurs.',
     start_url: './',
     scope: './',
-    display: 'standalone',
+    display: APP.display,
+    // Installed app opens with no status bar and no navigation bar. Browsers that don't know fullscreen fall back to standalone.
+    display_override: [APP.display, 'standalone'],
     orientation: 'landscape',
     theme_color: APP.theme,
     background_color: APP.background,
@@ -177,6 +179,20 @@ const injected = [
   '<meta name="apple-mobile-web-app-status-bar-style" content="default">',
   '<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">',
   '<script>',
+  '(function () {',
+  "  var installed = (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches)) || window.navigator.standalone === true;",
+  '  if (!installed) return;',
+  '  function goFullscreen() {',
+  '    var el = document.documentElement;',
+  '    if (document.fullscreenElement || !el.requestFullscreen) return;',
+  "    el.requestFullscreen({ navigationUI: 'hide' }).then(function () {",
+  "      if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {});",
+  '    }).catch(function () {});',
+  '  }',
+  '  // Manifest fullscreen already hides the bars on Android; this also covers browsers that keep them until a tap.',
+  "  window.addEventListener('click', goFullscreen, { once: true, capture: true });",
+  "  window.addEventListener('keydown', goFullscreen, { once: true, capture: true });",
+  '})();',
   "if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {",
   "  window.addEventListener('load', function () {",
   "    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function (e) { console.warn('[pwa] service worker not registered', e); });",

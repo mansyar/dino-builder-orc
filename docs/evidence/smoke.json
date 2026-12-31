@@ -1,12 +1,12 @@
 {
  "command": "pwa-smoke",
- "url": "http://127.0.0.1:65435/",
+ "url": "http://127.0.0.1:55538/",
  "pass": true,
  "checks": [
   {
    "name": "game draws on the canvas",
    "ok": true,
-   "detail": "6398 ms from goto to first frame"
+   "detail": "6552 ms from goto to first frame"
   },
   {
    "name": "index.html has manifest link",
@@ -24,6 +24,11 @@
    "detail": "./icons/apple-touch-icon.png"
   },
   {
+   "name": "index.html has installed-app fullscreen hook",
+   "ok": true,
+   "detail": "true"
+  },
+  {
    "name": "manifest.webmanifest served and parses",
    "ok": true,
    "detail": "200 application/manifest+json"
@@ -31,7 +36,7 @@
   {
    "name": "manifest name/display/orientation/start_url/scope",
    "ok": true,
-   "detail": "Dino Builder | standalone | landscape | ./ | ./"
+   "detail": "Dino Builder | fullscreen | fullscreen,standalone | landscape | ./ | ./"
   },
   {
    "name": "manifest icons 192/512 + maskable",
@@ -66,17 +71,17 @@
   {
    "name": "service worker registers and activates",
    "ok": true,
-   "detail": "activated http://127.0.0.1:65435/ http://127.0.0.1:65435/sw.js"
+   "detail": "activated http://127.0.0.1:55538/ http://127.0.0.1:55538/sw.js"
   },
   {
    "name": "reload is controlled by the service worker",
    "ok": true,
-   "detail": "http://127.0.0.1:65435/sw.js"
+   "detail": "http://127.0.0.1:55538/sw.js"
   },
   {
    "name": "one build cache exists",
    "ok": true,
-   "detail": "dino-builder-f7d49fcfc957"
+   "detail": "dino-builder-1c4ba73b6201"
   },
   {
    "name": "app shell is precached",
