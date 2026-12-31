@@ -13,59 +13,57 @@ wait 1 point 0.0 -0.28
 hold begin 1
 wait 40
 expect mode = 1
-# --- drag the six parts
+# --- drag the six parts (sideways build view)
 wait 1 point -0.865 0.062
 hold begin 4 point -0.865 0.062
-hold begin 10 point 0.046 0.266
+hold begin 10 point 0.260 0.345
 wait 40
 wait 1 point 1.143 -0.217
 hold begin 4 point 1.143 -0.217
-hold begin 10 point 0.077 0.352
+hold begin 10 point -0.144 0.273
 wait 40
 wait 1 point -0.662 -0.424
 hold begin 4 point -0.662 -0.424
-hold begin 10 point -0.121 0.285
+hold begin 10 point 0.109 0.254
 wait 40
 wait 1 point -0.329 -0.519
 hold begin 4 point -0.329 -0.519
-hold begin 10 point 0.132 0.263
+hold begin 10 point 0.139 0.378
 wait 40
 wait 1 point 0.046 -0.553
 hold begin 4 point 0.046 -0.553
-hold begin 10 point -0.083 0.390
+hold begin 10 point -0.099 0.279
 wait 40
 wait 1 point 0.440 -0.539
 hold begin 4 point 0.440 -0.539
-hold begin 10 point 0.164 0.370
+hold begin 10 point -0.047 0.399
 wait 60
 expect placed = 6
 expect loose = 7
 # --- legs
-wait 1 point -0.159 0.018
-hold begin 80 point -0.159 0.018
+wait 1 point 0.106 -0.027
+hold begin 80 point 0.106 -0.027
 hold begin 70 point 0.0 0.9
-wait 1 point 0.146 -0.012
-hold begin 80 point 0.146 -0.012
+wait 1 point 0.150 0.123
+hold begin 80 point 0.150 0.123
 hold begin 70 point 0.0 0.9
-wait 1 point -0.109 0.128
-hold begin 80 point -0.109 0.128
+wait 1 point -0.128 -0.004
+hold begin 80 point -0.128 -0.004
 hold begin 70 point 0.0 0.9
-wait 1 point 0.177 0.102
-hold begin 80 point 0.177 0.102
+wait 1 point -0.065 0.142
+hold begin 80 point -0.065 0.142
 hold begin 70 point 0.0 0.9
 expect loose = 3
-# --- the turntable turns by itself
-wait 200 point 0.0 0.9
-expect yaw > 3.0
-# --- flank screws
-wait 1 point 0.170 0.112
-hold begin 80 point 0.170 0.112
+expect yaw > 1.5
+# --- flank screws, still sideways
+wait 1 point 0.024 0.028
+hold begin 80 point 0.024 0.028
 hold begin 70 point 0.0 0.9
-wait 1 point 0.159 0.245
-hold begin 80 point 0.159 0.245
+wait 1 point 0.246 0.069
+hold begin 80 point 0.246 0.069
 hold begin 70 point 0.0 0.9
-wait 1 point 0.079 -0.045
-hold begin 80 point 0.079 -0.045
+wait 1 point -0.276 0.078
+hold begin 80 point -0.276 0.078
 hold begin 70 point 0.0 0.9
 expect mode = 2
 expect tight = 7

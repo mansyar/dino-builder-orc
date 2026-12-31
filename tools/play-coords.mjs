@@ -1,6 +1,7 @@
 // Screen coordinates (`.even()` units: halves of the picture's height) for writing plays by hand.
-// node tools/play-coords.mjs [dinoIndex]
+// node tools/play-coords.mjs [dinoIndex] [buildStartYaw]
 // Mirrors game/game/build.blood: cameras, table turn, tray homes, slots, screw heads (close camera, lifted 0.07 m).
+// The build table starts at BUILD_SIDE (PI/2, the dino's flank toward the camera); a TURN adds PI.
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -59,7 +60,9 @@ for (let k = 0; k < 6; k++) {
   const c = add(h, rotY(ry, mid))
   console.log(`  k${k} press ${fmt(even(BUILD, c))}   ballR ${PR[who * 7 + k + 1].toFixed(2)}`)
 }
-const turn = PI // table_turn at yaw 0
+const SIDE = Math.PI / 2
+const START = process.argv[3] !== undefined ? Number(process.argv[3]) : SIDE
+const turn = PI + START // table_turn at the build start yaw
 console.log('# drop pointers (drag the part over its slot, far camera, pointer at the hover plane y=1.08):')
 for (let k = 0; k < 6; k++) {
   const at = PAT[who * 7 + k + 1], mid = PMID[who * 7 + k + 1], hry = HRY[who * 6 + k]
@@ -68,10 +71,8 @@ for (let k = 0; k < 6; k++) {
   const hit = [root[0] + hc[0], 1.08, root[2] + hc[2]]
   console.log(`  k${k} drop ${fmt(even(BUILD, hit))}   slotRootXZ ${root[0].toFixed(2)} ${root[2].toFixed(2)}`)
 }
-for (const [label, yaw] of [['yaw 0 (facing camera)', 0], ['yaw PI (turned away)', PI]]) {
+for (const [label, yaw] of [['start (side)', START], ['after one TURN', START + PI]]) {
   console.log(`# screw heads, close camera, ${label} (lift 0.07):`)
-  const r = rotY(PI + yaw, [0, 0, 0])
-  void r
   const tt = PI + yaw
   for (let j = 0; j < 7; j++) {
     const sd = SCREW[who * 7 + j]

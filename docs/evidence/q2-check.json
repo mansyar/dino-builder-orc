@@ -75,17 +75,17 @@
   {
    "name": "plays/build-basic.play",
    "ok": true,
-   "what": "1905 steps, 52 of 52 expected"
+   "what": "1705 steps, 50 of 50 expected"
   },
   {
    "name": "plays/build-ptero.play",
    "ok": true,
-   "what": "2044 steps, 17 of 17 expected"
+   "what": "1844 steps, 17 of 17 expected"
   },
   {
    "name": "plays/build-trex.play",
    "ok": true,
-   "what": "2025 steps, 17 of 17 expected"
+   "what": "1825 steps, 17 of 17 expected"
   },
   {
    "name": "plays/demo.play",
@@ -145,7 +145,7 @@
   {
    "name": "plays/takeapart.play",
    "ok": true,
-   "what": "3122 steps, 36 of 36 expected"
+   "what": "2702 steps, 35 of 35 expected"
   },
   {
    "name": "plays/trex.play",
@@ -155,7 +155,7 @@
   {
    "name": "plays/turntable.play",
    "ok": true,
-   "what": "246 steps, 9 of 9 expected"
+   "what": "188 steps, 12 of 12 expected"
   }
  ]
 }

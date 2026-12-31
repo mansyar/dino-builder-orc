@@ -10,6 +10,9 @@ const MODE_CELEBRATE: u32 = 2
 const MODE_BUILT: u32 = 3
 const MODE_TAKEAPART: u32 = 4
 const MODE_ALBUM: u32 = 5
+/// The turntable starts showing the dino sideways (profile): its flank faces the camera, so the
+/// body, head and tail screws on that side are in reach right away; a TURN shows the other side.
+const BUILD_SIDE: f32 = 1.5707964
 const MODE_HABITAT: u32 = 6
 const MODE_SETTINGS: u32 = 7
 
@@ -104,7 +107,7 @@ fn ring_turn(axis: kit.Vec3) -> kit.Turn { kit.turn_from_to(kit.vec3(0.0, 0.0, 1
 
 // ---------- where things are ----------
 fn base_of(g: Play) -> kit.Vec3 { kit.vec3(STAGE_X, MAT_Y, STAGE_Z) }
-/// The dino on the build table: facing the camera at yaw 0, turned around at yaw PI.
+/// The dino on the build table: sideways at BUILD_SIDE (left flank to the camera), the other side after a TURN.
 fn table_turn(g: Play) -> kit.Turn { along_y(TURN_AROUND + g.yaw) }
 fn part_at(g: Play, part: u32) -> kit.Vec3 { DINO_PART_AT[g.who * PART_COUNT + part] }
 fn part_mid(g: Play, part: u32) -> kit.Vec3 { DINO_PART_MID[g.who * PART_COUNT + part] }
@@ -294,7 +297,7 @@ fn enter_pick(mut g: Play, mut s: kit.Sound) {
 
 fn start_build(mut g: Play, mut s: kit.Sound) {
     g.mode = MODE_BUILD
-    g.yaw = 0.0
+    g.yaw = BUILD_SIDE
     g.spinning = false
     g.spin_wait = 0.0
     g.manual = false
@@ -319,7 +322,7 @@ fn start_build(mut g: Play, mut s: kit.Sound) {
 
 fn start_takeapart(mut g: Play, mut s: kit.Sound) {
     g.mode = MODE_TAKEAPART
-    g.yaw = 0.0
+    g.yaw = BUILD_SIDE
     g.spinning = false
     g.spin_wait = 0.0
     g.manual = false
@@ -368,7 +371,7 @@ fn finish_celebrate(mut g: Play) {
 
 fn finish_takeapart(mut g: Play, mut s: kit.Sound) {
     g.mode = MODE_BUILD
-    g.yaw = 0.0
+    g.yaw = BUILD_SIDE
     g.spinning = false
     g.spin_wait = 0.0
     g.manual = false
@@ -401,7 +404,8 @@ fn spin_step(mut g: Play, mut s: kit.Sound) -> bool {
     g.spin_t += kit.STEP / T_SPIN
     g.yaw = g.yaw_from + (g.yaw_to - g.yaw_from) * smooth01(g.spin_t)
     if g.spin_t >= 1.0 {
-        g.yaw = if g.yaw_to >= TAU - 0.001 { 0.0 } else { g.yaw_to }
+        // A full turn comes back to the sideways build view, not to the front.
+        g.yaw = if g.yaw_to >= BUILD_SIDE + TAU - 0.001 { BUILD_SIDE } else { g.yaw_to }
         g.spinning = false
         g.spin_wait = 0.0
         s.play(.Own(S_THUD), kit.How { loud: 0.4, pitch: 1.5 })
@@ -967,7 +971,7 @@ fn table_hud(mut p: kit.Picture, g: Play) {
     } else {
         if !g.learned_take { "Hold a tool on a screw to take the part off." } else { "Hold a screw to take the part off." }
     }
-    p.words.box(.Top, 0.0, 15.2, 90.0, 7.6, 3.8, kit.rgb(0xFFFFFF).faded(0.78))
+    p.words.box(.Top, 0.0, 15.2, 100.0, 7.6, 3.8, kit.rgb(0xFFFFFF).faded(0.78))
     p.words.text(.Top, 0.0, 16.9, 4.0, kit.rgb(SOFT_INK), hint)
     if !g.spinning {
         button_g(mut p, g, .Top, BTN_TURN_X, BTN_TURN_Y, BTN_TURN_W, BTN_TURN_H, 5.5, 0xFFFFFF, 0xD8DEE6, "TURN", 3.8, INK)

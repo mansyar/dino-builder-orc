@@ -486,7 +486,7 @@
   },
   {
    "file": "game.wasm",
-   "bytes": 1050846
+   "bytes": 1050878
   },
   {
    "file": "heard.js",
@@ -553,9 +553,9 @@
    "bytes": 720
   }
  ],
- "bytes": 9427789,
+ "bytes": 9427821,
  "startup": {
-  "bytes": 3512803,
+  "bytes": 3512835,
   "files": [
    "again.js",
    "assets/dinos/trike/body.glb",
@@ -604,7 +604,7 @@
   "sw.js"
  ],
  "firstVisit": {
-  "bytes": 5759095,
+  "bytes": 6138429,
   "files": [
    "again.js",
    "assets/art/ico_book.png",
@@ -623,6 +623,10 @@
    "assets/dinos/para/leg_fr.glb",
    "assets/dinos/para/tail.glb",
    "assets/dinos/steg/body.glb",
+   "assets/dinos/steg/head.glb",
+   "assets/dinos/steg/leg_fl.glb",
+   "assets/dinos/steg/leg_fr.glb",
+   "assets/dinos/steg/tail.glb",
    "assets/dinos/trex/body.glb",
    "assets/dinos/trex/head.glb",
    "assets/dinos/trex/leg_bl.glb",
@@ -736,17 +740,17 @@
   {
    "name": "plays/build-basic.play",
    "ok": true,
-   "what": "1905 steps, 52 of 52 expected"
+   "what": "1705 steps, 50 of 50 expected"
   },
   {
    "name": "plays/build-ptero.play",
    "ok": true,
-   "what": "2044 steps, 17 of 17 expected"
+   "what": "1844 steps, 17 of 17 expected"
   },
   {
    "name": "plays/build-trex.play",
    "ok": true,
-   "what": "2025 steps, 17 of 17 expected"
+   "what": "1825 steps, 17 of 17 expected"
   },
   {
    "name": "plays/demo.play",
@@ -806,7 +810,7 @@
   {
    "name": "plays/takeapart.play",
    "ok": true,
-   "what": "3122 steps, 36 of 36 expected"
+   "what": "2702 steps, 35 of 35 expected"
   },
   {
    "name": "plays/trex.play",
@@ -816,7 +820,7 @@
   {
    "name": "plays/turntable.play",
    "ok": true,
-   "what": "246 steps, 9 of 9 expected"
+   "what": "188 steps, 12 of 12 expected"
   }
  ]
 }

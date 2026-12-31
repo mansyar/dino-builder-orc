@@ -1,5 +1,5 @@
 # Pterodactyl: replace the wings and feet (they are flat and sit at their own heights in the tray),
-# build it all the way to its sticker.
+# build it all the way to its sticker on the sideways build table.
 seed 1
 level medium
 # ">" four times: Triceratops -> T-Rex -> Brachiosaurus -> Stegosaurus -> Pterodactyl
@@ -22,61 +22,59 @@ expect mode = 1
 # --- drag the six parts
 wait 1 point -0.915 0.066
 hold begin 4 point -0.915 0.066
-hold begin 10 point 0.009 0.239
+hold begin 10 point 0.228 0.320
 wait 40
 expect part0 = 4
 wait 1 point 1.110 -0.199
 hold begin 4 point 1.110 -0.199
-hold begin 10 point 0.066 0.377
+hold begin 10 point -0.152 0.301
 wait 40
 expect part1 = 4
 wait 1 point -0.760 -0.440
 hold begin 4 point -0.760 -0.440
-hold begin 10 point -0.248 0.311
+hold begin 10 point -0.013 0.272
 wait 40
 expect part2 = 4
 wait 1 point -0.455 -0.565
 hold begin 4 point -0.455 -0.565
-hold begin 10 point 0.019 0.257
+hold begin 10 point 0.023 0.380
 wait 40
 expect part3 = 4
 wait 1 point 0.046 -0.554
 hold begin 4 point 0.046 -0.554
-hold begin 10 point -0.085 0.390
+hold begin 10 point -0.100 0.277
 wait 40
 expect part4 = 4
 wait 1 point 0.439 -0.540
 hold begin 4 point 0.439 -0.540
-hold begin 10 point 0.166 0.369
+hold begin 10 point -0.047 0.400
 wait 60
 expect placed = 6
 expect loose = 7
 # --- wings and feet
-wait 1 point -0.175 0.033
-hold begin 80 point -0.175 0.033
+wait 1 point 0.104 -0.021
+hold begin 80 point 0.104 -0.021
 hold begin 70 point 0.0 0.9
-wait 1 point 0.162 0.001
-hold begin 80 point 0.162 0.001
+wait 1 point 0.152 0.143
+hold begin 80 point 0.152 0.143
 hold begin 70 point 0.0 0.9
-wait 1 point -0.112 0.128
-hold begin 80 point -0.112 0.128
+wait 1 point -0.129 -0.005
+hold begin 80 point -0.129 -0.005
 hold begin 70 point 0.0 0.9
-wait 1 point 0.179 0.102
-hold begin 80 point 0.179 0.102
+wait 1 point -0.065 0.144
+hold begin 80 point -0.065 0.144
 hold begin 70 point 0.0 0.9
 expect loose = 3
-# --- the turntable turns by itself
-wait 200 point 0.0 0.9
-expect yaw > 3.0
-# --- flank screws
-wait 1 point 0.158 0.103
-hold begin 80 point 0.158 0.103
+expect yaw > 1.5
+# --- flank screws, still sideways
+wait 1 point 0.008 0.032
+hold begin 80 point 0.008 0.032
 hold begin 70 point 0.0 0.9
-wait 1 point 0.146 0.217
-hold begin 80 point 0.146 0.217
+wait 1 point 0.195 0.068
+hold begin 80 point 0.195 0.068
 hold begin 70 point 0.0 0.9
-wait 1 point 0.069 -0.052
-hold begin 80 point 0.069 -0.052
+wait 1 point -0.276 0.077
+hold begin 80 point -0.276 0.077
 hold begin 70 point 0.0 0.9
 expect mode = 2
 expect tight = 7

@@ -17,7 +17,7 @@ expect mode = 1
 expect learned_drag = false
 wait 1 point -0.876 0.124
 hold begin 4 point -0.876 0.124
-hold begin 10 point 0.047 0.267
+hold begin 10 point 0.261 0.346
 wait 40
 expect placed = 1
 expect learned_drag = true
