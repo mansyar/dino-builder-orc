@@ -46,7 +46,9 @@ const base = `http://127.0.0.1:${server.address().port}/`;
 let browser;
 try {
   browser = await launch();
-  const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  // CI renders in software on a shared runner; a smaller viewport keeps frames cheap enough to stay responsive.
+  const viewport = process.env.CI ? { width: 640, height: 360 } : { width: 1280, height: 720 };
+  const context = await browser.newContext({ viewport });
   const page = await context.newPage();
   const pageErrors = [];
   page.on('pageerror', (e) => pageErrors.push(e.message.split('\n')[0]));
@@ -55,7 +57,7 @@ try {
   page.on('response', (r) => { if (r.url().startsWith(base)) asked.add(new URL(r.url()).pathname.slice(1) || 'index.html'); });
 
   const ready = async () => {
-    for (let i = 0; i < 150; i++) {
+    for (let i = 0; i < 300; i++) {
       const ok = await page.evaluate(() => {
         const c = document.querySelector('canvas');
         const stop = document.querySelector('#stop');
@@ -102,14 +104,18 @@ try {
   const reg = await page.evaluate(async () => {
     if (!('serviceWorker' in navigator)) return { error: 'no serviceWorker API' };
     try {
-      const r = await Promise.race([navigator.serviceWorker.ready, new Promise((_, rej) => setTimeout(() => rej(new Error('service worker not ready after 15s')), 15000))]);
+      const r = await Promise.race([navigator.serviceWorker.ready, new Promise((_, rej) => setTimeout(() => rej(new Error('service worker not ready after 30s')), 30000))]);
       return { scope: r.scope, active: !!r.active, script: r.active?.scriptURL ?? null, state: r.active?.state ?? null };
     } catch (e) { return { error: e.message }; }
   });
   check('service worker registers and activates', reg.active && reg.state === 'activated' && reg.scope === base, reg.error ?? `${reg.state} ${reg.scope} ${reg.script}`);
 
   // A reload is now controlled by the worker; then everything the shell needs is in the cache.
-  await page.reload({ waitUntil: 'domcontentloaded' });
+  // The reload can take a while while the software renderer is busy; give it time and one retry.
+  for (let attempt = 1; ; attempt++) {
+    try { await page.reload({ waitUntil: 'domcontentloaded', timeout: 90000 }); break; }
+    catch (e) { if (attempt >= 2) throw e; }
+  }
   await ready();
   const sw = await page.evaluate(async () => {
     const names = await caches.keys();
@@ -135,7 +141,7 @@ try {
   await context.setOffline(true);
   let offlineOk = false, offlineDetail = '';
   try {
-    const resp = await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
+    const resp = await page.reload({ waitUntil: 'domcontentloaded', timeout: 90000 });
     offlineOk = await ready();
     offlineDetail = `status ${resp?.status() ?? 'from sw'}, drew=${offlineOk}`;
     if (offlineOk && shot && !process.env.CI) { const off = shot.replace(/\.png$/, '-offline.png'); const saved = await page.screenshot({ path: off, timeout: 15000 }).then(() => true).catch(() => false); if (saved) offlineDetail += `, shot ${path.basename(off)}`; }

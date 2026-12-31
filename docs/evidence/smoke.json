@@ -1,12 +1,12 @@
 {
  "command": "pwa-smoke",
- "url": "http://127.0.0.1:49311/",
+ "url": "http://127.0.0.1:53359/",
  "pass": true,
  "checks": [
   {
    "name": "game draws on the canvas",
    "ok": true,
-   "detail": "11328 ms from goto to first frame"
+   "detail": "12775 ms from goto to first frame"
   },
   {
    "name": "index.html has manifest link",
@@ -66,12 +66,12 @@
   {
    "name": "service worker registers and activates",
    "ok": true,
-   "detail": "activated http://127.0.0.1:49311/ http://127.0.0.1:49311/sw.js"
+   "detail": "activated http://127.0.0.1:53359/ http://127.0.0.1:53359/sw.js"
   },
   {
    "name": "reload is controlled by the service worker",
    "ok": true,
-   "detail": "http://127.0.0.1:49311/sw.js"
+   "detail": "http://127.0.0.1:53359/sw.js"
   },
   {
    "name": "one build cache exists",
@@ -86,7 +86,7 @@
   {
    "name": "offline reload is served from the cache",
    "ok": true,
-   "detail": "status 200, drew=true, shot shot-08-pwa-smoke-offline.png"
+   "detail": "status 200, drew=true"
   },
   {
    "name": "no page errors",
