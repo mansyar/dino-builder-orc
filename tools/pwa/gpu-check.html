@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dino Builder — phone graphics check</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #10151f; color: #eef2f8; font: 600 17px/1.45 system-ui, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 18px 18px 40px; }
+  h1 { font-size: 20px; margin: 0 0 12px; color: #9ecbff; font-weight: 700; }
+  #verdict { font-size: 26px; font-weight: 800; padding: 14px 16px; border-radius: 12px; margin-bottom: 14px; background: #2a2f3a; }
+  #verdict.ok { background: #14532d; color: #bbf7d0; }
+  #verdict.bad { background: #7f1d1d; color: #fecaca; }
+  #verdict.wait { background: #3b3212; color: #fde68a; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 6px 8px; border-bottom: 1px solid #263041; vertical-align: top; word-break: break-word; }
+  td:first-child { width: 34%; color: #9dd0ff; }
+  .ok { color: #86efac; } .bad { color: #fca5a5; } .dim { color: #94a3b8; }
+  code, pre { font-family: ui-monospace, Consolas, monospace; }
+  pre { white-space: pre-wrap; word-break: break-word; background: #0b0f17; padding: 10px; border-radius: 10px; margin: 10px 0 0; font-size: 13px; }
+  button { font: inherit; padding: 10px 16px; border-radius: 10px; border: 1px solid #45608a; background: #1e3a5f; color: #fff; margin-top: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dino Builder · phone graphics check</h1>
+  <div id="verdict" class="wait">Checking the graphics card…</div>
+  <table id="rows"></table>
+  <button id="copy" type="button">Copy report</button>
+  <pre id="json"></pre>
+</main>
+<script>
+(async function () {
+  const verdict = document.getElementById('verdict');
+  const rows = document.getElementById('rows');
+  const out = document.getElementById('json');
+  const report = { when: new Date().toISOString(), href: location.href, checks: {} };
+  const add = (label, value, good) => {
+    const tr = document.createElement('tr');
+    const a = document.createElement('td'); a.textContent = label;
+    const b = document.createElement('td'); b.textContent = value;
+    if (good === true) b.className = 'ok'; else if (good === false) b.className = 'bad';
+    tr.append(a, b); rows.append(tr);
+  };
+  const info = async (adapter) => {
+    if (!adapter) return null;
+    try {
+      if (adapter.info) return { vendor: adapter.info.vendor, architecture: adapter.info.architecture, device: adapter.info.device, description: adapter.info.description };
+      if (adapter.requestAdapterInfo) { const i = await adapter.requestAdapterInfo(); return { vendor: i.vendor, architecture: i.architecture, device: i.device, description: i.description }; }
+    } catch (e) { return { error: String(e) }; }
+    return {};
+  };
+  const fmt = (o) => Object.entries(o || {}).filter(([, v]) => v !== '' && v !== undefined && v !== null).map(([k, v]) => k + '=' + v).join('  ') || 'found';
+
+  let ua = navigator.userAgent;
+  let high = {};
+  try { if (navigator.userAgentData) { high = await navigator.userAgentData.getHighEntropyValues(['model', 'platform', 'platformVersion', 'architecture']); } } catch (e) {}
+  add('Secure context', String(location.protocol) + ' — ' + (window.isSecureContext ? 'yes' : 'NO'), window.isSecureContext);
+  add('Browser', ua);
+  add('Phone model / Android', [high.model, high.platform, high.platformVersion, high.architecture].filter(Boolean).join(' · ') || (navigator.userAgentData ? navigator.userAgentData.platform : 'unknown'));
+
+  const hasGpu = 'gpu' in navigator && !!navigator.gpu;
+  add('WebGPU API (navigator.gpu)', hasGpu ? 'present' : 'MISSING', hasGpu);
+  report.checks.hasGpu = hasGpu;
+
+  if (hasGpu) {
+    const tryAdapter = async (label, options) => {
+      try {
+        const a = await navigator.gpu.requestAdapter(options);
+        const i = await info(a);
+        add(label, a ? 'adapter: ' + fmt(i) : 'NULL (no adapter)', !!a);
+        report.checks[label] = i ? i : null;
+        return a;
+      } catch (e) {
+        add(label, 'error: ' + String(e), false);
+        report.checks[label] = { error: String(e) };
+        return null;
+      }
+    };
+    const main = await tryAdapter('requestAdapter() default', undefined);
+    await tryAdapter('requestAdapter({ powerPreference: "high-performance" })', { powerPreference: 'high-performance' });
+    await tryAdapter('requestAdapter({ powerPreference: "low-power" })', { powerPreference: 'low-power' });
+    await tryAdapter('requestAdapter({ forceFallbackAdapter: true })', { forceFallbackAdapter: true });
+    report.checks.defaultAdapter = main ? true : false;
+    if (main) {
+      verdict.textContent = 'WebGPU adapter found — the game should draw on this phone';
+      verdict.className = 'ok';
+    } else {
+      verdict.textContent = 'NO WebGPU adapter — the game cannot start on this phone';
+      verdict.className = 'bad';
+    }
+  } else {
+    verdict.textContent = 'No WebGPU in this browser — the game cannot start on this phone';
+    verdict.className = 'bad';
+  }
+
+  for (const kind of ['webgl2', 'webgl']) {
+    try {
+      const c = document.createElement('canvas');
+      const gl = c.getContext(kind);
+      if (!gl) { add(kind + ' renderer', 'no context', false); continue; }
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      const r = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+      const v = ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR);
+      add(kind + ' renderer', v + ' — ' + r, true);
+    } catch (e) { add(kind + ' renderer', String(e), false); }
+  }
+
+  out.textContent = JSON.stringify(report, null, 2);
+  document.getElementById('copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(out.textContent); document.getElementById('copy').textContent = 'Copied — paste it in the chat'; } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>

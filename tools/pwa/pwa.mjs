@@ -150,6 +150,11 @@ function writeManifest() {
 }
 writeManifest();
 
+// --- phone diagnostics page (optional, copied in from tools/pwa/gpu-check.html) --------------------------------
+const diagSrc = path.join(HERE, 'gpu-check.html');
+const diagCopied = fs.existsSync(diagSrc);
+if (diagCopied) fs.copyFileSync(diagSrc, path.join(publishDir, 'gpu-check.html'));
+
 // --- index.html injection --------------------------------------------------------------------------------------
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const blockRe = new RegExp(`\\n?[ \\t]*${escapeRe(START)}[\\s\\S]*?${escapeRe(END)}[ \\t]*`, 'g');
