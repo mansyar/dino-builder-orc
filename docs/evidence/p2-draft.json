@@ -1,0 +1,656 @@
+{
+ "command": "make-all",
+ "draft": true,
+ "count": 66,
+ "failed": 9,
+ "results": [
+  {
+   "name": "anky_body",
+   "ok": true,
+   "exit": 0,
+   "seconds": 14.4,
+   "triangles": 5000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "anky_head",
+   "ok": true,
+   "exit": 0,
+   "seconds": 14.1,
+   "triangles": 5000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "anky_leg_bl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 12.4,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "anky_leg_br",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "anky_leg_fl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.3,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "anky_leg_fr",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.5,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "anky_tail",
+   "ok": true,
+   "exit": 0,
+   "seconds": 13.4,
+   "triangles": 5000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "brachio_body",
+   "ok": true,
+   "exit": 0,
+   "seconds": 13.3,
+   "triangles": 5000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "brachio_head",
+   "ok": true,
+   "exit": 0,
+   "seconds": 13.3,
+   "triangles": 5000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "brachio_leg_bl",
+   "ok": false,
+   "exit": 1,
+   "seconds": 3,
+   "triangles": null,
+   "bytes": null,
+   "problems": [
+    {
+     "where": "models/brachio_leg_bl.blood",
+     "what": "its body reaches the side +y of its room: make the room larger there, or the shape smaller",
+     "fix": "Mend the shape. engine/docs/models.md says what room, body and grain have to be."
+    }
+   ]
+  },
+  {
+   "name": "brachio_leg_br",
+   "ok": false,
+   "exit": 1,
+   "seconds": 3.1,
+   "triangles": null,
+   "bytes": null,
+   "problems": [
+    {
+     "where": "models/brachio_leg_br.blood",
+     "what": "its body reaches the side +y of its room: make the room larger there, or the shape smaller",
+     "fix": "Mend the shape. engine/docs/models.md says what room, body and grain have to be."
+    }
+   ]
+  },
+  {
+   "name": "brachio_leg_fl",
+   "ok": false,
+   "exit": 1,
+   "seconds": 2.8,
+   "triangles": null,
+   "bytes": null,
+   "problems": [
+    {
+     "where": "models/brachio_leg_fl.blood",
+     "what": "its body reaches the side +y of its room: make the room larger there, or the shape smaller",
+     "fix": "Mend the shape. engine/docs/models.md says what room, body and grain have to be."
+    }
+   ]
+  },
+  {
+   "name": "brachio_leg_fr",
+   "ok": false,
+   "exit": 1,
+   "seconds": 3.1,
+   "triangles": null,
+   "bytes": null,
+   "problems": [
+    {
+     "where": "models/brachio_leg_fr.blood",
+     "what": "its body reaches the side +y of its room: make the room larger there, or the shape smaller",
+     "fix": "Mend the shape. engine/docs/models.md says what room, body and grain have to be."
+    }
+   ]
+  },
+  {
+   "name": "brachio_tail",
+   "ok": true,
+   "exit": 0,
+   "seconds": 12.5,
+   "triangles": 5000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "mega_body",
+   "ok": false,
+   "exit": 1,
+   "seconds": 3.3,
+   "triangles": null,
+   "bytes": null,
+   "problems": [
+    {
+     "where": "models/mega_body.blood",
+     "what": "its body reaches the side -x of its room: make the room larger there, or the shape smaller",
+     "fix": "Mend the shape. engine/docs/models.md says what room, body and grain have to be."
+    }
+   ]
+  },
+  {
+   "name": "mega_head",
+   "ok": true,
+   "exit": 0,
+   "seconds": 12.8,
+   "triangles": 5000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "mega_leg_bl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10.8,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "mega_leg_br",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.3,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "mega_leg_fl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10.9,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "mega_leg_fr",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.2,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "mega_tail",
+   "ok": false,
+   "exit": 1,
+   "seconds": 2.7,
+   "triangles": null,
+   "bytes": null,
+   "problems": [
+    {
+     "where": "models/mega_tail.blood",
+     "what": "its body reaches the side -x of its room: make the room larger there, or the shape smaller",
+     "fix": "Mend the shape. engine/docs/models.md says what room, body and grain have to be."
+    }
+   ]
+  },
+  {
+   "name": "para_body",
+   "ok": true,
+   "exit": 0,
+   "seconds": 13.1,
+   "triangles": 5000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "para_head",
+   "ok": true,
+   "exit": 0,
+   "seconds": 13.2,
+   "triangles": 5000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "para_leg_bl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.5,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "para_leg_br",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10.9,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "para_leg_fl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.5,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "para_leg_fr",
+   "ok": true,
+   "exit": 0,
+   "seconds": 12,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "para_tail",
+   "ok": true,
+   "exit": 0,
+   "seconds": 12.4,
+   "triangles": 5000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "ptero_body",
+   "ok": false,
+   "exit": 1,
+   "seconds": 2.7,
+   "triangles": null,
+   "bytes": null,
+   "problems": [
+    {
+     "where": "models/ptero_body.blood",
+     "what": "its body reaches the side -y of its room: make the room larger there, or the shape smaller",
+     "fix": "Mend the shape. engine/docs/models.md says what room, body and grain have to be."
+    }
+   ]
+  },
+  {
+   "name": "ptero_head",
+   "ok": true,
+   "exit": 0,
+   "seconds": 13.3,
+   "triangles": 5000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "ptero_leg_bl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.1,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "ptero_leg_br",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.6,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "ptero_leg_fl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10.9,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "ptero_leg_fr",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.1,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "ptero_tail",
+   "ok": true,
+   "exit": 0,
+   "seconds": 12.5,
+   "triangles": 5000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "sarc_body",
+   "ok": false,
+   "exit": 1,
+   "seconds": 2.8,
+   "triangles": null,
+   "bytes": null,
+   "problems": [
+    {
+     "where": "models/sarc_body.blood",
+     "what": "its body reaches the side -x of its room: make the room larger there, or the shape smaller",
+     "fix": "Mend the shape. engine/docs/models.md says what room, body and grain have to be."
+    }
+   ]
+  },
+  {
+   "name": "sarc_head",
+   "ok": true,
+   "exit": 0,
+   "seconds": 13.1,
+   "triangles": 5000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "sarc_leg_bl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 12.5,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "sarc_leg_br",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.3,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "sarc_leg_fl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.2,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "sarc_leg_fr",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10.8,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "sarc_tail",
+   "ok": true,
+   "exit": 0,
+   "seconds": 12.6,
+   "triangles": 5000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "screw",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10.7,
+   "triangles": 1000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "screwdriver",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10.3,
+   "triangles": 2000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "steg_body",
+   "ok": true,
+   "exit": 0,
+   "seconds": 13.9,
+   "triangles": 5000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "steg_head",
+   "ok": false,
+   "exit": 1,
+   "seconds": 3,
+   "triangles": null,
+   "bytes": null,
+   "problems": [
+    {
+     "where": "models/steg_head.blood",
+     "what": "its body reaches the side +y of its room: make the room larger there, or the shape smaller",
+     "fix": "Mend the shape. engine/docs/models.md says what room, body and grain have to be."
+    }
+   ]
+  },
+  {
+   "name": "steg_leg_bl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10.8,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "steg_leg_br",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "steg_leg_fl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.5,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "steg_leg_fr",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.7,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "steg_tail",
+   "ok": true,
+   "exit": 0,
+   "seconds": 12.5,
+   "triangles": 5000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trex_body",
+   "ok": true,
+   "exit": 0,
+   "seconds": 13.5,
+   "triangles": 5000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trex_head",
+   "ok": true,
+   "exit": 0,
+   "seconds": 13.7,
+   "triangles": 5000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trex_leg_bl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.1,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trex_leg_br",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.3,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trex_leg_fl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10.5,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trex_leg_fr",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10.9,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trex_tail",
+   "ok": true,
+   "exit": 0,
+   "seconds": 12.1,
+   "triangles": 5000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trike_body",
+   "ok": true,
+   "exit": 0,
+   "seconds": 13.6,
+   "triangles": 5000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trike_head",
+   "ok": true,
+   "exit": 0,
+   "seconds": 14.4,
+   "triangles": 5000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trike_leg_bl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.6,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trike_leg_br",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.7,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trike_leg_fl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.5,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trike_leg_fr",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.2,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trike_tail",
+   "ok": true,
+   "exit": 0,
+   "seconds": 12.9,
+   "triangles": 5000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "wrench",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10.4,
+   "triangles": 2000,
+   "bytes": null,
+   "problems": []
+  }
+ ]
+}

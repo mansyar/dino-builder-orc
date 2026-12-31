@@ -5,8 +5,8 @@
  "problems": [],
  "hints": [
   {
-   "where": "assets/trike_head.glb",
-   "what": "its 3 pictures and shapes take 18 MB on the graphics card on medium (5 MB on low, 309 MB total); loaded models total 649 MB there",
+   "where": "assets/anky_body.glb",
+   "what": "its 3 pictures and shapes take 18 MB on the graphics card on medium (5 MB on low, 310 MB total); loaded models total 649 MB there",
    "fix": "Resize large textures to 512 or share materials across models to lower GPU texture memory."
   }
  ],
@@ -48,7 +48,7 @@
   {
    "name": "picture",
    "ok": true,
-   "what": "shaders, files and the graphics card, at the start and after 1s (437469 triangles)"
+   "what": "shaders, files and the graphics card, at the start and after 1s (437301 triangles)"
   },
   {
    "name": "plays/brachio.play",
@@ -82,4 +82,3 @@
   }
  ]
 }
-

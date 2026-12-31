@@ -1,0 +1,4499 @@
+{
+ "command": "model",
+ "verdict": "pass",
+ "exit": 0,
+ "problems": [],
+ "unchecked": [
+  "how they look, and whether the engine loads them: with --measure nobody has seen them. Before you use one: orc model FILE.glb, and look at its sheet"
+ ],
+ "models": [
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\anky_body.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.9192,
+    "y": 0.5992,
+    "z": 1.328
+   },
+   "middle": [
+    0,
+    0.02231,
+    -0.06708
+   ],
+   "lowest": -0.2773,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.7916,
+    "front and back": 0.9309
+   },
+   "triangles": 15000,
+   "corners": 8812,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 107650
+    },
+    {
+     "name": "picture 1",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 212163
+    },
+    {
+     "name": "picture 2",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 78012
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "anky_body",
+     "triangles": 15000,
+     "size": [
+      0.9192,
+      0.5992,
+      1.328
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\anky_head.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.5891,
+    "y": 0.4337,
+    "z": 0.7706
+   },
+   "middle": [
+    0,
+    0.01596,
+    -0.09445
+   ],
+   "lowest": -0.2009,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.6594,
+    "front and back": 0.6088
+   },
+   "triangles": 15000,
+   "corners": 8558,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 40233
+    },
+    {
+     "name": "picture 1",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 35728
+    },
+    {
+     "name": "picture 2",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 33872
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "anky_head",
+     "triangles": 15000,
+     "size": [
+      0.5891,
+      0.4337,
+      0.7706
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\anky_leg_bl.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.2937,
+    "y": 0.4814,
+    "z": 0.3696
+   },
+   "middle": [
+    0.005249,
+    -0.05865,
+    -0.03098
+   ],
+   "lowest": -0.2994,
+   "alike": {
+    "left and right": 0.9785,
+    "up and down": 0.4577,
+    "front and back": 0.5092
+   },
+   "triangles": 9000,
+   "corners": 5263,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 14599
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 13426
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 16487
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "anky_leg_bl",
+     "triangles": 9000,
+     "size": [
+      0.2937,
+      0.4814,
+      0.3696
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\anky_leg_br.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.2937,
+    "y": 0.4814,
+    "z": 0.3696
+   },
+   "middle": [
+    0.005249,
+    -0.05865,
+    -0.03098
+   ],
+   "lowest": -0.2994,
+   "alike": {
+    "left and right": 0.9785,
+    "up and down": 0.4577,
+    "front and back": 0.5092
+   },
+   "triangles": 9000,
+   "corners": 5263,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 14599
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 13426
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 16487
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "anky_leg_br",
+     "triangles": 9000,
+     "size": [
+      0.2937,
+      0.4814,
+      0.3696
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\anky_leg_fl.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.2937,
+    "y": 0.4814,
+    "z": 0.3696
+   },
+   "middle": [
+    0.005249,
+    -0.05865,
+    -0.03098
+   ],
+   "lowest": -0.2994,
+   "alike": {
+    "left and right": 0.9785,
+    "up and down": 0.4577,
+    "front and back": 0.5092
+   },
+   "triangles": 9000,
+   "corners": 5263,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 14599
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 13426
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 16487
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "anky_leg_fl",
+     "triangles": 9000,
+     "size": [
+      0.2937,
+      0.4814,
+      0.3696
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\anky_leg_fr.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.2937,
+    "y": 0.4814,
+    "z": 0.3696
+   },
+   "middle": [
+    0.005249,
+    -0.05865,
+    -0.03098
+   ],
+   "lowest": -0.2994,
+   "alike": {
+    "left and right": 0.9785,
+    "up and down": 0.4577,
+    "front and back": 0.5092
+   },
+   "triangles": 9000,
+   "corners": 5263,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 14599
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 13426
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 16487
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "anky_leg_fr",
+     "triangles": 9000,
+     "size": [
+      0.2937,
+      0.4814,
+      0.3696
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\anky_tail.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.3875,
+    "y": 0.5168,
+    "z": 1.177
+   },
+   "middle": [
+    0,
+    -0.09207,
+    0.3788
+   ],
+   "lowest": -0.3505,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.5221,
+    "front and back": 0.5005
+   },
+   "triangles": 15000,
+   "corners": 8404,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 26182
+    },
+    {
+     "name": "picture 1",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 54650
+    },
+    {
+     "name": "picture 2",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 24842
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "anky_tail",
+     "triangles": 15000,
+     "size": [
+      0.3875,
+      0.5168,
+      1.177
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\brachio_body.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.7209,
+    "y": 0.6958,
+    "z": 1.303
+   },
+   "middle": [
+    0,
+    0.03235,
+    -0.0347
+   ],
+   "lowest": -0.3156,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.8559,
+    "front and back": 0.8658
+   },
+   "triangles": 15000,
+   "corners": 8351,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 75436
+    },
+    {
+     "name": "picture 1",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 157393
+    },
+    {
+     "name": "picture 2",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 49762
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "brachio_body",
+     "triangles": 15000,
+     "size": [
+      0.7209,
+      0.6958,
+      1.303
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\brachio_head.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.3928,
+    "y": 1.089,
+    "z": 0.8262
+   },
+   "middle": [
+    0,
+    0.3558,
+    -0.1469
+   ],
+   "lowest": -0.1888,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.3647,
+    "front and back": 0.3172
+   },
+   "triangles": 15000,
+   "corners": 8139,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 33764
+    },
+    {
+     "name": "picture 1",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 28567
+    },
+    {
+     "name": "picture 2",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 15161
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "brachio_head",
+     "triangles": 15000,
+     "size": [
+      0.3928,
+      1.089,
+      0.8262
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\brachio_leg_bl.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.3898,
+    "y": 0.8781,
+    "z": 0.4469
+   },
+   "middle": [
+    0.00766,
+    -0.2209,
+    -0.0249
+   ],
+   "lowest": -0.66,
+   "alike": {
+    "left and right": 0.9985,
+    "up and down": 0.6889,
+    "front and back": 0.9225
+   },
+   "triangles": 9000,
+   "corners": 5407,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 2,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 13223
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 9313
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 15205
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "brachio_leg_bl",
+     "triangles": 9000,
+     "size": [
+      0.3898,
+      0.8781,
+      0.4469
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\brachio_leg_br.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.3898,
+    "y": 0.8781,
+    "z": 0.4469
+   },
+   "middle": [
+    0.00766,
+    -0.2209,
+    -0.0249
+   ],
+   "lowest": -0.66,
+   "alike": {
+    "left and right": 0.9985,
+    "up and down": 0.6889,
+    "front and back": 0.9225
+   },
+   "triangles": 9000,
+   "corners": 5407,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 2,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 13223
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 9313
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 15205
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "brachio_leg_br",
+     "triangles": 9000,
+     "size": [
+      0.3898,
+      0.8781,
+      0.4469
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\brachio_leg_fl.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.3898,
+    "y": 0.8781,
+    "z": 0.4469
+   },
+   "middle": [
+    0.00766,
+    -0.2209,
+    -0.0249
+   ],
+   "lowest": -0.66,
+   "alike": {
+    "left and right": 0.9985,
+    "up and down": 0.6889,
+    "front and back": 0.9225
+   },
+   "triangles": 9000,
+   "corners": 5407,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 2,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 13223
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 9313
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 15205
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "brachio_leg_fl",
+     "triangles": 9000,
+     "size": [
+      0.3898,
+      0.8781,
+      0.4469
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\brachio_leg_fr.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.3898,
+    "y": 0.8781,
+    "z": 0.4469
+   },
+   "middle": [
+    0.00766,
+    -0.2209,
+    -0.0249
+   ],
+   "lowest": -0.66,
+   "alike": {
+    "left and right": 0.9985,
+    "up and down": 0.6889,
+    "front and back": 0.9225
+   },
+   "triangles": 9000,
+   "corners": 5407,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 2,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 13223
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 9313
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 15205
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "brachio_leg_fr",
+     "triangles": 9000,
+     "size": [
+      0.3898,
+      0.8781,
+      0.4469
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\brachio_tail.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.3342,
+    "y": 0.4951,
+    "z": 1.341
+   },
+   "middle": [
+    0,
+    -0.08115,
+    0.4413
+   ],
+   "lowest": -0.3287,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.5447,
+    "front and back": 0.523
+   },
+   "triangles": 15000,
+   "corners": 8067,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 21025
+    },
+    {
+     "name": "picture 1",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 28499
+    },
+    {
+     "name": "picture 2",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 9274
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "brachio_tail",
+     "triangles": 15000,
+     "size": [
+      0.3342,
+      0.4951,
+      1.341
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\mega_body.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.7489,
+    "y": 0.8764,
+    "z": 1.34
+   },
+   "middle": [
+    0,
+    0.161,
+    -0.02383
+   ],
+   "lowest": -0.2772,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.2191,
+    "front and back": 1
+   },
+   "triangles": 15000,
+   "corners": 8458,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 61823
+    },
+    {
+     "name": "picture 1",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 144653
+    },
+    {
+     "name": "picture 2",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 47117
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "mega_body",
+     "triangles": 15000,
+     "size": [
+      0.7489,
+      0.8764,
+      1.34
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\mega_head.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.4799,
+    "y": 0.3952,
+    "z": 0.9986
+   },
+   "middle": [
+    0,
+    0.02744,
+    -0.2458
+   ],
+   "lowest": -0.1702,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.9437,
+    "front and back": 0.8183
+   },
+   "triangles": 15000,
+   "corners": 8102,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 38378
+    },
+    {
+     "name": "picture 1",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 30773
+    },
+    {
+     "name": "picture 2",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 17325
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "mega_head",
+     "triangles": 15000,
+     "size": [
+      0.4799,
+      0.3952,
+      0.9986
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\mega_leg_bl.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.6696,
+    "y": 0.08221,
+    "z": 0.4197
+   },
+   "middle": [
+    0.2748,
+    -0.007294,
+    0.1399
+   ],
+   "lowest": -0.0484,
+   "alike": {
+    "left and right": 0.538,
+    "up and down": 1,
+    "front and back": 0.5742
+   },
+   "triangles": 9000,
+   "corners": 5054,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 1,
+   "withoutArea": 0,
+   "needles": 1,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 6249
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 9270
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 4151
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "mega_leg_bl",
+     "triangles": 9000,
+     "size": [
+      0.6696,
+      0.08221,
+      0.4197
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\mega_leg_br.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.6696,
+    "y": 0.08221,
+    "z": 0.4197
+   },
+   "middle": [
+    0.2748,
+    -0.007294,
+    0.1399
+   ],
+   "lowest": -0.0484,
+   "alike": {
+    "left and right": 0.538,
+    "up and down": 1,
+    "front and back": 0.5742
+   },
+   "triangles": 9000,
+   "corners": 5054,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 1,
+   "withoutArea": 0,
+   "needles": 1,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 6249
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 9270
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 4151
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "mega_leg_br",
+     "triangles": 9000,
+     "size": [
+      0.6696,
+      0.08221,
+      0.4197
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\mega_leg_fl.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.6696,
+    "y": 0.08221,
+    "z": 0.4197
+   },
+   "middle": [
+    0.2748,
+    -0.007294,
+    0.1399
+   ],
+   "lowest": -0.0484,
+   "alike": {
+    "left and right": 0.538,
+    "up and down": 1,
+    "front and back": 0.5742
+   },
+   "triangles": 9000,
+   "corners": 5054,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 1,
+   "withoutArea": 0,
+   "needles": 1,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 6249
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 9270
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 4151
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "mega_leg_fl",
+     "triangles": 9000,
+     "size": [
+      0.6696,
+      0.08221,
+      0.4197
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\mega_leg_fr.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.6696,
+    "y": 0.08221,
+    "z": 0.4197
+   },
+   "middle": [
+    0.2748,
+    -0.007294,
+    0.1399
+   ],
+   "lowest": -0.0484,
+   "alike": {
+    "left and right": 0.538,
+    "up and down": 1,
+    "front and back": 0.5742
+   },
+   "triangles": 9000,
+   "corners": 5054,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 1,
+   "withoutArea": 0,
+   "needles": 1,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 6249
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 9270
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 4151
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "mega_leg_fr",
+     "triangles": 9000,
+     "size": [
+      0.6696,
+      0.08221,
+      0.4197
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\mega_tail.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.3899,
+    "y": 0.7079,
+    "z": 0.9048
+   },
+   "middle": [
+    0,
+    -0.04111,
+    0.2218
+   ],
+   "lowest": -0.3951,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.8458,
+    "front and back": 0.514
+   },
+   "triangles": 15000,
+   "corners": 8154,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 27005
+    },
+    {
+     "name": "picture 1",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 40617
+    },
+    {
+     "name": "picture 2",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 20978
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "mega_tail",
+     "triangles": 15000,
+     "size": [
+      0.3899,
+      0.7079,
+      0.9048
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\para_body.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.6338,
+    "y": 0.6275,
+    "z": 1.088
+   },
+   "middle": [
+    0,
+    -0.007538,
+    -0.03729
+   ],
+   "lowest": -0.3213,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.7365,
+    "front and back": 0.8043
+   },
+   "triangles": 15000,
+   "corners": 8356,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 96579
+    },
+    {
+     "name": "picture 1",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 197437
+    },
+    {
+     "name": "picture 2",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 59200
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "para_body",
+     "triangles": 15000,
+     "size": [
+      0.6338,
+      0.6275,
+      1.088
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\para_head.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.3962,
+    "y": 0.6893,
+    "z": 0.9297
+   },
+   "middle": [
+    0,
+    0.1935,
+    -0.107
+   ],
+   "lowest": -0.1512,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.3854,
+    "front and back": 0.626
+   },
+   "triangles": 15000,
+   "corners": 8526,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 40570
+    },
+    {
+     "name": "picture 1",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 35726
+    },
+    {
+     "name": "picture 2",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 33693
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "para_head",
+     "triangles": 15000,
+     "size": [
+      0.3962,
+      0.6893,
+      0.9297
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\para_leg_bl.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.3082,
+    "y": 0.6265,
+    "z": 0.3876
+   },
+   "middle": [
+    0.005432,
+    -0.1251,
+    -0.03314
+   ],
+   "lowest": -0.4383,
+   "alike": {
+    "left and right": 0.9957,
+    "up and down": 0.5591,
+    "front and back": 0.5616
+   },
+   "triangles": 9000,
+   "corners": 5317,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 14256
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 11572
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 16002
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "para_leg_bl",
+     "triangles": 9000,
+     "size": [
+      0.3082,
+      0.6265,
+      0.3876
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\para_leg_br.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.3082,
+    "y": 0.6265,
+    "z": 0.3876
+   },
+   "middle": [
+    0.005432,
+    -0.1251,
+    -0.03314
+   ],
+   "lowest": -0.4383,
+   "alike": {
+    "left and right": 0.9957,
+    "up and down": 0.5591,
+    "front and back": 0.5616
+   },
+   "triangles": 9000,
+   "corners": 5317,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 14256
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 11572
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 16002
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "para_leg_br",
+     "triangles": 9000,
+     "size": [
+      0.3082,
+      0.6265,
+      0.3876
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\para_leg_fl.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.308,
+    "y": 0.5865,
+    "z": 0.3876
+   },
+   "middle": [
+    0.005524,
+    -0.1051,
+    -0.03311
+   ],
+   "lowest": -0.3983,
+   "alike": {
+    "left and right": 0.9941,
+    "up and down": 0.5198,
+    "front and back": 0.5412
+   },
+   "triangles": 9000,
+   "corners": 5273,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 1,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 14077
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 11323
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 15422
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "para_leg_fl",
+     "triangles": 9000,
+     "size": [
+      0.308,
+      0.5865,
+      0.3876
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\para_leg_fr.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.308,
+    "y": 0.5865,
+    "z": 0.3876
+   },
+   "middle": [
+    0.005524,
+    -0.1051,
+    -0.03311
+   ],
+   "lowest": -0.3983,
+   "alike": {
+    "left and right": 0.9941,
+    "up and down": 0.5198,
+    "front and back": 0.5412
+   },
+   "triangles": 9000,
+   "corners": 5273,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 1,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 14077
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 11323
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 15422
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "para_leg_fr",
+     "triangles": 9000,
+     "size": [
+      0.308,
+      0.5865,
+      0.3876
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\para_tail.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.3158,
+    "y": 0.4311,
+    "z": 1.117
+   },
+   "middle": [
+    0,
+    -0.05869,
+    0.3507
+   ],
+   "lowest": -0.2742,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.5902,
+    "front and back": 0.5198
+   },
+   "triangles": 15000,
+   "corners": 8053,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 1,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 21163
+    },
+    {
+     "name": "picture 1",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 29841
+    },
+    {
+     "name": "picture 2",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 9135
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "para_tail",
+     "triangles": 15000,
+     "size": [
+      0.3158,
+      0.4311,
+      1.117
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\ptero_body.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.4329,
+    "y": 0.4561,
+    "z": 0.9123
+   },
+   "middle": [
+    0,
+    -0.004059,
+    -0.007782
+   ],
+   "lowest": -0.2321,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.8057,
+    "front and back": 0.7919
+   },
+   "triangles": 15000,
+   "corners": 8240,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 81083
+    },
+    {
+     "name": "picture 1",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 186068
+    },
+    {
+     "name": "picture 2",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 44037
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "ptero_body",
+     "triangles": 15000,
+     "size": [
+      0.4329,
+      0.4561,
+      0.9123
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\ptero_head.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.3448,
+    "y": 0.431,
+    "z": 1.07
+   },
+   "middle": [
+    0,
+    0.1015,
+    -0.165
+   ],
+   "lowest": -0.114,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.7994,
+    "front and back": 0.7415
+   },
+   "triangles": 15000,
+   "corners": 8486,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 42097
+    },
+    {
+     "name": "picture 1",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 37063
+    },
+    {
+     "name": "picture 2",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 31756
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "ptero_head",
+     "triangles": 15000,
+     "size": [
+      0.3448,
+      0.431,
+      1.07
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\ptero_leg_bl.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.1819,
+    "y": 0.4338,
+    "z": 0.2367
+   },
+   "middle": [
+    0.003235,
+    -0.08127,
+    -0.01538
+   ],
+   "lowest": -0.2982,
+   "alike": {
+    "left and right": 0.9975,
+    "up and down": 0.6432,
+    "front and back": 0.6513
+   },
+   "triangles": 9000,
+   "corners": 5190,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 2,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 13096
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 13023
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 15212
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "ptero_leg_bl",
+     "triangles": 9000,
+     "size": [
+      0.1819,
+      0.4338,
+      0.2367
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\ptero_leg_br.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.1819,
+    "y": 0.4338,
+    "z": 0.2367
+   },
+   "middle": [
+    0.003235,
+    -0.08127,
+    -0.01538
+   ],
+   "lowest": -0.2982,
+   "alike": {
+    "left and right": 0.9975,
+    "up and down": 0.6432,
+    "front and back": 0.6513
+   },
+   "triangles": 9000,
+   "corners": 5190,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 2,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 13096
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 13023
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 15212
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "ptero_leg_br",
+     "triangles": 9000,
+     "size": [
+      0.1819,
+      0.4338,
+      0.2367
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\ptero_leg_fl.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.9687,
+    "y": 0.12,
+    "z": 0.504
+   },
+   "middle": [
+    0.4539,
+    0.03003,
+    0.202
+   ],
+   "lowest": -0.02997,
+   "alike": {
+    "left and right": 0.6034,
+    "up and down": 0.9994,
+    "front and back": 0.592
+   },
+   "triangles": 9000,
+   "corners": 5162,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 1,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 12266
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 26380
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 19373
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "ptero_leg_fl",
+     "triangles": 9000,
+     "size": [
+      0.9687,
+      0.12,
+      0.504
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\ptero_leg_fr.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.9687,
+    "y": 0.12,
+    "z": 0.504
+   },
+   "middle": [
+    0.4539,
+    0.03003,
+    0.202
+   ],
+   "lowest": -0.02997,
+   "alike": {
+    "left and right": 0.6034,
+    "up and down": 0.9994,
+    "front and back": 0.592
+   },
+   "triangles": 9000,
+   "corners": 5162,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 1,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 12266
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 26380
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 19373
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "ptero_leg_fr",
+     "triangles": 9000,
+     "size": [
+      0.9687,
+      0.12,
+      0.504
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\ptero_tail.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.17,
+    "y": 0.1849,
+    "z": 0.3948
+   },
+   "middle": [
+    0,
+    -0.01019,
+    0.1004
+   ],
+   "lowest": -0.1027,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.7818,
+    "front and back": 0.5253
+   },
+   "triangles": 13344,
+   "corners": 7183,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 17805
+    },
+    {
+     "name": "picture 1",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 29109
+    },
+    {
+     "name": "picture 2",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 7615
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "ptero_tail",
+     "triangles": 13344,
+     "size": [
+      0.17,
+      0.1849,
+      0.3948
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\sarc_body.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.7136,
+    "y": 0.546,
+    "z": 1.338
+   },
+   "middle": [
+    0,
+    0.03354,
+    -0.03226
+   ],
+   "lowest": -0.2394,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.7877,
+    "front and back": 0.9968
+   },
+   "triangles": 15000,
+   "corners": 8475,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 81209
+    },
+    {
+     "name": "picture 1",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 176713
+    },
+    {
+     "name": "picture 2",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 52383
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "sarc_body",
+     "triangles": 15000,
+     "size": [
+      0.7136,
+      0.546,
+      1.338
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\sarc_head.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.3739,
+    "y": 0.3981,
+    "z": 1.042
+   },
+   "middle": [
+    0,
+    0.04785,
+    -0.2799
+   ],
+   "lowest": -0.1512,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.877,
+    "front and back": 0.9022
+   },
+   "triangles": 15000,
+   "corners": 8350,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 46512
+    },
+    {
+     "name": "picture 1",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 35571
+    },
+    {
+     "name": "picture 2",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 31979
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "sarc_head",
+     "triangles": 15000,
+     "size": [
+      0.3739,
+      0.3981,
+      1.042
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\sarc_leg_bl.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.2495,
+    "y": 0.4821,
+    "z": 0.3172
+   },
+   "middle": [
+    0.004364,
+    -0.07724,
+    -0.02469
+   ],
+   "lowest": -0.3183,
+   "alike": {
+    "left and right": 0.9922,
+    "up and down": 0.5213,
+    "front and back": 0.5657
+   },
+   "triangles": 9000,
+   "corners": 5289,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 14130
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 13299
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 16442
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "sarc_leg_bl",
+     "triangles": 9000,
+     "size": [
+      0.2495,
+      0.4821,
+      0.3172
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\sarc_leg_br.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.2495,
+    "y": 0.4821,
+    "z": 0.3172
+   },
+   "middle": [
+    0.004364,
+    -0.07724,
+    -0.02469
+   ],
+   "lowest": -0.3183,
+   "alike": {
+    "left and right": 0.9922,
+    "up and down": 0.5213,
+    "front and back": 0.5657
+   },
+   "triangles": 9000,
+   "corners": 5289,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 14130
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 13299
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 16442
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "sarc_leg_br",
+     "triangles": 9000,
+     "size": [
+      0.2495,
+      0.4821,
+      0.3172
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\sarc_leg_fl.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.2495,
+    "y": 0.4821,
+    "z": 0.3172
+   },
+   "middle": [
+    0.004364,
+    -0.07724,
+    -0.02469
+   ],
+   "lowest": -0.3183,
+   "alike": {
+    "left and right": 0.9922,
+    "up and down": 0.5213,
+    "front and back": 0.5657
+   },
+   "triangles": 9000,
+   "corners": 5289,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 14130
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 13299
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 16442
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "sarc_leg_fl",
+     "triangles": 9000,
+     "size": [
+      0.2495,
+      0.4821,
+      0.3172
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\sarc_leg_fr.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.2495,
+    "y": 0.4821,
+    "z": 0.3172
+   },
+   "middle": [
+    0.004364,
+    -0.07724,
+    -0.02469
+   ],
+   "lowest": -0.3183,
+   "alike": {
+    "left and right": 0.9922,
+    "up and down": 0.5213,
+    "front and back": 0.5657
+   },
+   "triangles": 9000,
+   "corners": 5289,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 14130
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 13299
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 16442
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "sarc_leg_fr",
+     "triangles": 9000,
+     "size": [
+      0.2495,
+      0.4821,
+      0.3172
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\sarc_tail.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.3343,
+    "y": 0.4689,
+    "z": 1.235
+   },
+   "middle": [
+    0.00003052,
+    -0.06821,
+    0.3943
+   ],
+   "lowest": -0.3027,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.5719,
+    "front and back": 0.5187
+   },
+   "triangles": 15000,
+   "corners": 8072,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 20817
+    },
+    {
+     "name": "picture 1",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 28582
+    },
+    {
+     "name": "picture 2",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 9072
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "sarc_tail",
+     "triangles": 15000,
+     "size": [
+      0.3343,
+      0.4689,
+      1.235
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\screw.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.1119,
+    "y": 0.219,
+    "z": 0.1119
+   },
+   "middle": [
+    0,
+    -0.01349,
+    0
+   ],
+   "lowest": -0.123,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.3948,
+    "front and back": 1
+   },
+   "triangles": 3000,
+   "corners": 1902,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 256,
+     "height": 256,
+     "bytes": 2472
+    },
+    {
+     "name": "picture 1",
+     "width": 256,
+     "height": 256,
+     "bytes": 2724
+    },
+    {
+     "name": "picture 2",
+     "width": 256,
+     "height": 256,
+     "bytes": 5292
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "screw",
+     "triangles": 3000,
+     "size": [
+      0.1119,
+      0.219,
+      0.1119
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\screwdriver.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.1479,
+    "y": 0.6341,
+    "z": 0.1479
+   },
+   "middle": [
+    0,
+    0.313,
+    0
+   ],
+   "lowest": -0.004028,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.611,
+    "front and back": 1
+   },
+   "triangles": 6000,
+   "corners": 3329,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 1,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 4741
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 10207
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 5411
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "screwdriver",
+     "triangles": 6000,
+     "size": [
+      0.1479,
+      0.6341,
+      0.1479
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\steg_body.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.7209,
+    "y": 0.9882,
+    "z": 1.233
+   },
+   "middle": [
+    0,
+    0.1403,
+    -0.02979
+   ],
+   "lowest": -0.3538,
+   "alike": {
+    "left and right": 0.9998,
+    "up and down": 0.1989,
+    "front and back": 0.9715
+   },
+   "triangles": 15000,
+   "corners": 8736,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 92889
+    },
+    {
+     "name": "picture 1",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 170331
+    },
+    {
+     "name": "picture 2",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 71741
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "steg_body",
+     "triangles": 15000,
+     "size": [
+      0.7209,
+      0.9882,
+      1.233
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\steg_head.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.3719,
+    "y": 0.382,
+    "z": 0.65
+   },
+   "middle": [
+    0,
+    0.01498,
+    -0.05899
+   ],
+   "lowest": -0.176,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.9891,
+    "front and back": 0.429
+   },
+   "triangles": 15000,
+   "corners": 8056,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 29971
+    },
+    {
+     "name": "picture 1",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 33632
+    },
+    {
+     "name": "picture 2",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 10533
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "steg_head",
+     "triangles": 15000,
+     "size": [
+      0.3719,
+      0.382,
+      0.65
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\steg_leg_bl.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.308,
+    "y": 0.5865,
+    "z": 0.3876
+   },
+   "middle": [
+    0.005524,
+    -0.1051,
+    -0.03311
+   ],
+   "lowest": -0.3983,
+   "alike": {
+    "left and right": 0.9941,
+    "up and down": 0.5198,
+    "front and back": 0.5412
+   },
+   "triangles": 9000,
+   "corners": 5273,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 1,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 14077
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 11323
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 15422
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "steg_leg_bl",
+     "triangles": 9000,
+     "size": [
+      0.308,
+      0.5865,
+      0.3876
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\steg_leg_br.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.308,
+    "y": 0.5865,
+    "z": 0.3876
+   },
+   "middle": [
+    0.005524,
+    -0.1051,
+    -0.03311
+   ],
+   "lowest": -0.3983,
+   "alike": {
+    "left and right": 0.9941,
+    "up and down": 0.5198,
+    "front and back": 0.5412
+   },
+   "triangles": 9000,
+   "corners": 5273,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 1,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 14077
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 11323
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 15422
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "steg_leg_br",
+     "triangles": 9000,
+     "size": [
+      0.308,
+      0.5865,
+      0.3876
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\steg_leg_fl.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.308,
+    "y": 0.527,
+    "z": 0.3876
+   },
+   "middle": [
+    0.005615,
+    -0.07532,
+    -0.03311
+   ],
+   "lowest": -0.3388,
+   "alike": {
+    "left and right": 0.9815,
+    "up and down": 0.4717,
+    "front and back": 0.4946
+   },
+   "triangles": 9000,
+   "corners": 5289,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 14831
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 12791
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 16223
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "steg_leg_fl",
+     "triangles": 9000,
+     "size": [
+      0.308,
+      0.527,
+      0.3876
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\steg_leg_fr.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.308,
+    "y": 0.527,
+    "z": 0.3876
+   },
+   "middle": [
+    0.005615,
+    -0.07532,
+    -0.03311
+   ],
+   "lowest": -0.3388,
+   "alike": {
+    "left and right": 0.9815,
+    "up and down": 0.4717,
+    "front and back": 0.4946
+   },
+   "triangles": 9000,
+   "corners": 5289,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 14831
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 12791
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 16223
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "steg_leg_fr",
+     "triangles": 9000,
+     "size": [
+      0.308,
+      0.527,
+      0.3876
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\steg_tail.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.8179,
+    "y": 0.4628,
+    "z": 1.173
+   },
+   "middle": [
+    0,
+    -0.05563,
+    0.3582
+   ],
+   "lowest": -0.287,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.5574,
+    "front and back": 0.6125
+   },
+   "triangles": 15000,
+   "corners": 8635,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 27899
+    },
+    {
+     "name": "picture 1",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 31773
+    },
+    {
+     "name": "picture 2",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 24236
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "steg_tail",
+     "triangles": 15000,
+     "size": [
+      0.8179,
+      0.4628,
+      1.173
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\trex_body.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.7203,
+    "y": 0.7642,
+    "z": 1.112
+   },
+   "middle": [
+    0,
+    0.08319,
+    -0.06992
+   ],
+   "lowest": -0.2989,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.491,
+    "front and back": 0.7513
+   },
+   "triangles": 15000,
+   "corners": 8399,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 78676
+    },
+    {
+     "name": "picture 1",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 171481
+    },
+    {
+     "name": "picture 2",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 54832
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "trex_body",
+     "triangles": 15000,
+     "size": [
+      0.7203,
+      0.7642,
+      1.112
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\trex_head.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.537,
+    "y": 0.6557,
+    "z": 0.9209
+   },
+   "middle": [
+    0,
+    0.1518,
+    -0.1945
+   ],
+   "lowest": -0.1761,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.6121,
+    "front and back": 0.6644
+   },
+   "triangles": 15000,
+   "corners": 8634,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 50806
+    },
+    {
+     "name": "picture 1",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 43068
+    },
+    {
+     "name": "picture 2",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 36413
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "trex_head",
+     "triangles": 15000,
+     "size": [
+      0.537,
+      0.6557,
+      0.9209
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\trex_leg_bl.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.3376,
+    "y": 0.6188,
+    "z": 0.4221
+   },
+   "middle": [
+    0.006104,
+    -0.1091,
+    -0.03699
+   ],
+   "lowest": -0.4185,
+   "alike": {
+    "left and right": 0.9944,
+    "up and down": 0.5007,
+    "front and back": 0.5277
+   },
+   "triangles": 9000,
+   "corners": 5329,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 14442
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 11091
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 15732
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "trex_leg_bl",
+     "triangles": 9000,
+     "size": [
+      0.3376,
+      0.6188,
+      0.4221
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\trex_leg_br.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.3376,
+    "y": 0.6188,
+    "z": 0.4221
+   },
+   "middle": [
+    0.006104,
+    -0.1091,
+    -0.03699
+   ],
+   "lowest": -0.4185,
+   "alike": {
+    "left and right": 0.9944,
+    "up and down": 0.5007,
+    "front and back": 0.5277
+   },
+   "triangles": 9000,
+   "corners": 5329,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 14442
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 11091
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 15732
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "trex_leg_br",
+     "triangles": 9000,
+     "size": [
+      0.3376,
+      0.6188,
+      0.4221
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\trex_leg_fl.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.1255,
+    "y": 0.2705,
+    "z": 0.3625
+   },
+   "middle": [
+    0,
+    -0.05273,
+    -0.08875
+   ],
+   "lowest": -0.188,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.2459,
+    "front and back": 0.2364
+   },
+   "triangles": 9000,
+   "corners": 4961,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 5784
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 5951
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 3269
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "trex_leg_fl",
+     "triangles": 9000,
+     "size": [
+      0.1255,
+      0.2705,
+      0.3625
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\trex_leg_fr.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.1255,
+    "y": 0.2705,
+    "z": 0.3625
+   },
+   "middle": [
+    0,
+    -0.05273,
+    -0.08875
+   ],
+   "lowest": -0.188,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.2459,
+    "front and back": 0.2364
+   },
+   "triangles": 9000,
+   "corners": 4961,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 5784
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 5951
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 3269
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "trex_leg_fr",
+     "triangles": 9000,
+     "size": [
+      0.1255,
+      0.2705,
+      0.3625
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\trex_tail.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.3901,
+    "y": 0.505,
+    "z": 1.272
+   },
+   "middle": [
+    -0.00003052,
+    -0.05798,
+    0.3843
+   ],
+   "lowest": -0.3105,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.648,
+    "front and back": 0.5562
+   },
+   "triangles": 15000,
+   "corners": 8056,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 21947
+    },
+    {
+     "name": "picture 1",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 32694
+    },
+    {
+     "name": "picture 2",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 9464
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "trex_tail",
+     "triangles": 15000,
+     "size": [
+      0.3901,
+      0.505,
+      1.272
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\trike_body.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.7761,
+    "y": 0.6954,
+    "z": 1.327
+   },
+   "middle": [
+    0,
+    0.004791,
+    -0.06732
+   ],
+   "lowest": -0.3429,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.7946,
+    "front and back": 0.9812
+   },
+   "triangles": 15000,
+   "corners": 8366,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 91299
+    },
+    {
+     "name": "picture 1",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 190432
+    },
+    {
+     "name": "picture 2",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 60739
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "trike_body",
+     "triangles": 15000,
+     "size": [
+      0.7761,
+      0.6954,
+      1.327
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\trike_head.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.9027,
+    "y": 0.8614,
+    "z": 0.9597
+   },
+   "middle": [
+    0,
+    0.2299,
+    -0.1891
+   ],
+   "lowest": -0.2008,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.6135,
+    "front and back": 0.4522
+   },
+   "triangles": 15000,
+   "corners": 8802,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 51761
+    },
+    {
+     "name": "picture 1",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 38180
+    },
+    {
+     "name": "picture 2",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 50428
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "trike_head",
+     "triangles": 15000,
+     "size": [
+      0.9027,
+      0.8614,
+      0.9597
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\trike_leg_bl.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.3669,
+    "y": 0.6121,
+    "z": 0.4576
+   },
+   "middle": [
+    0.006714,
+    -0.09341,
+    -0.04108
+   ],
+   "lowest": -0.3995,
+   "alike": {
+    "left and right": 0.9808,
+    "up and down": 0.4557,
+    "front and back": 0.4956
+   },
+   "triangles": 9000,
+   "corners": 5311,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 1,
+   "withoutArea": 0,
+   "needles": 2,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 15231
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 11660
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 16295
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "trike_leg_bl",
+     "triangles": 9000,
+     "size": [
+      0.3669,
+      0.6121,
+      0.4576
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\trike_leg_br.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.3669,
+    "y": 0.6121,
+    "z": 0.4576
+   },
+   "middle": [
+    0.006714,
+    -0.09341,
+    -0.04108
+   ],
+   "lowest": -0.3995,
+   "alike": {
+    "left and right": 0.9808,
+    "up and down": 0.4557,
+    "front and back": 0.4956
+   },
+   "triangles": 9000,
+   "corners": 5311,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 1,
+   "withoutArea": 0,
+   "needles": 2,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 15231
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 11660
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 16295
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "trike_leg_br",
+     "triangles": 9000,
+     "size": [
+      0.3669,
+      0.6121,
+      0.4576
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\trike_leg_fl.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.3669,
+    "y": 0.5924,
+    "z": 0.4576
+   },
+   "middle": [
+    0.006714,
+    -0.08356,
+    -0.04108
+   ],
+   "lowest": -0.3798,
+   "alike": {
+    "left and right": 0.9749,
+    "up and down": 0.446,
+    "front and back": 0.4948
+   },
+   "triangles": 9000,
+   "corners": 5307,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 2,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 15119
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 11699
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 16092
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "trike_leg_fl",
+     "triangles": 9000,
+     "size": [
+      0.3669,
+      0.5924,
+      0.4576
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\trike_leg_fr.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.3669,
+    "y": 0.5924,
+    "z": 0.4576
+   },
+   "middle": [
+    0.006714,
+    -0.08356,
+    -0.04108
+   ],
+   "lowest": -0.3798,
+   "alike": {
+    "left and right": 0.9749,
+    "up and down": 0.446,
+    "front and back": 0.4948
+   },
+   "triangles": 9000,
+   "corners": 5307,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 2,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 15119
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 11699
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 16092
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "trike_leg_fr",
+     "triangles": 9000,
+     "size": [
+      0.3669,
+      0.5924,
+      0.4576
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\trike_tail.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.3715,
+    "y": 0.4179,
+    "z": 0.9521
+   },
+   "middle": [
+    0,
+    -0.02377,
+    0.2513
+   ],
+   "lowest": -0.2327,
+   "alike": {
+    "left and right": 1,
+    "up and down": 0.7093,
+    "front and back": 0.5366
+   },
+   "triangles": 15000,
+   "corners": 8029,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 22037
+    },
+    {
+     "name": "picture 1",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 36741
+    },
+    {
+     "name": "picture 2",
+     "width": 1024,
+     "height": 1024,
+     "bytes": 9153
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "trike_tail",
+     "triangles": 15000,
+     "size": [
+      0.3715,
+      0.4179,
+      0.9521
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "D:\\Projects\\dino-builder-orc\\game\\assets\\wrench.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 0.5431,
+    "y": 0.052,
+    "z": 0.1558
+   },
+   "middle": [
+    0.004639,
+    0.02802,
+    0
+   ],
+   "lowest": 0.002014,
+   "alike": {
+    "left and right": 0.9916,
+    "up and down": 1,
+    "front and back": 1
+   },
+   "triangles": 6000,
+   "corners": 3573,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 0,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 2960
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 8054
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 7731
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "wrench",
+     "triangles": 6000,
+     "size": [
+      0.5431,
+      0.052,
+      0.1558
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  }
+ ]
+}

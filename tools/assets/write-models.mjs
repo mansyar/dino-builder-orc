@@ -69,6 +69,7 @@ function wrapperFile(d, part, index) {
   lines.push(`    fn room(f: Self) -> (carve.V3, carve.V3) { sc_room(lk_${d.id}(), ${index}) }`)
   lines.push(`    fn grain(f: Self) -> f32 { sc_grain(lk_${d.id}(), ${index}) }`)
   lines.push(`    fn body(f: Self, p: carve.V3) -> f32 { sc_sdf(lk_${d.id}(), ${index}, p) }`)
+  lines.push(`    fn dist(f: Self, p: carve.V3) -> f32 { sc_dist(lk_${d.id}(), ${index}, p) }`)
   lines.push(`    fn paint(f: Self, at: carve.Place) -> carve.Paint { sc_paint(lk_${d.id}(), ${index}, at) }`)
   lines.push('}')
   lines.push('')

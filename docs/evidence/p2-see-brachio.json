@@ -1,0 +1,127 @@
+{
+ "command": "see",
+ "verdict": "pass",
+ "exit": 0,
+ "problems": [],
+ "file": "../docs/p2-brachio.png",
+ "step": 64,
+ "seconds": 1.067,
+ "camera": {
+  "eye": [
+   1.3649998903274536,
+   2.0279998779296875,
+   4.289999961853027
+  ],
+  "ahead": [
+   -0.29848912358283997,
+   -0.26721882820129395,
+   -0.916241466999054
+  ],
+  "up": [
+   -0.08277183026075363,
+   0.9636359214782715,
+   -0.254076212644577
+  ],
+  "lens": 36.00000100179127,
+  "near": 0.10000000149011612
+ },
+ "drawn": {
+  "passes": 24,
+  "draws": 65,
+  "instances": 215,
+  "triangles": 437421,
+  "lights": {
+   "selected": 0,
+   "total": 0,
+   "rejected": 0,
+   "prioritySelected": 0,
+   "priorityRejected": 0,
+   "cap": 12
+  },
+  "things": {
+   "total": 57,
+   "seen": 40
+  },
+  "memory": {
+   "textureBytes": 442564372,
+   "screenBytes": 53391208,
+   "bufferBytes": 36010216,
+   "wasmBytes": 82444288,
+   "peakWaitingBytes": 29583288,
+   "heaviestModels": [
+    {
+     "path": "assets/anky_body.glb",
+     "bytes": 17521180,
+     "textureBytes": 16777212,
+     "geometryBytes": 743968,
+     "pictures": 3,
+     "maxSide": 1024
+    },
+    {
+     "path": "assets/trike_head.glb",
+     "bytes": 17518364,
+     "textureBytes": 16777212,
+     "geometryBytes": 741152,
+     "pictures": 3,
+     "maxSide": 1024
+    },
+    {
+     "path": "assets/steg_body.glb",
+     "bytes": 17516316,
+     "textureBytes": 16777212,
+     "geometryBytes": 739104,
+     "pictures": 3,
+     "maxSide": 1024
+    },
+    {
+     "path": "assets/steg_tail.glb",
+     "bytes": 17509852,
+     "textureBytes": 16777212,
+     "geometryBytes": 732640,
+     "pictures": 3,
+     "maxSide": 1024
+    },
+    {
+     "path": "assets/trex_head.glb",
+     "bytes": 17509788,
+     "textureBytes": 16777212,
+     "geometryBytes": 732576,
+     "pictures": 3,
+     "maxSide": 1024
+    }
+   ]
+  },
+  "words": 6,
+  "width": 1280,
+  "height": 720
+ },
+ "look": {
+  "colours": 53531,
+  "most": "#e4d7b8",
+  "share": 0.012
+ },
+ "numbers": {
+  "state": "playing",
+  "dino": 2,
+  "name": "Brachiosaurus",
+  "begun": true,
+  "turn": 0.315,
+  "orbit": 0,
+  "hop": 0,
+  "shouting": false,
+  "ticks": 64
+ },
+ "width": 1280,
+ "height": 720,
+ "pictures": 1,
+ "drawnIn": "software",
+ "expected": [
+  {
+   "line": 5,
+   "said": "expect dino = 2",
+   "ok": true,
+   "got": 2,
+   "step": 64
+  }
+ ]
+}

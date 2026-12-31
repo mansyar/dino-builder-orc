@@ -22,10 +22,17 @@ impl carve.Shape for Wrench {
         carve.sdf_smax_cubic(cut, 0.0 - hole, 0.010)
     }
 
+    fn dist(f: Self, p: carve.V3) -> f32 {
+        let d = f.body(p)
+        d + 0.00022 * carve.Noise { seed: 5 }.perlin3(p.x * 130.0, p.y * 130.0, p.z * 130.0).value
+    }
+
     fn paint(f: Self, at: carve.Place) -> carve.Paint {
         let red = carve.V3.srgb(226u8, 76u8, 60u8)
+        let light = carve.V3.srgb(244u8, 104u8, 84u8)
         let deep = carve.V3.srgb(178u8, 52u8, 44u8)
-        let c = carve.blend(red, deep, 0.40 * carve.ramp(0.55, -0.30, at.n.y))
-        carve.Paint { color: c, rough: 0.34 }
+        let c0 = carve.blend(red, deep, 0.40 * carve.ramp(0.55, -0.30, at.n.y))
+        let c1 = carve.blend(c0, light, 0.20 * carve.ramp(0.2, 0.8, at.edge) + 0.10 * carve.ramp(0.35, 0.9, at.n.y))
+        carve.Paint { color: c1, rough: 0.32 }
     }
 }

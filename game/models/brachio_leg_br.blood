@@ -8,5 +8,6 @@ impl carve.Shape for BrachioLegBr {
     fn room(f: Self) -> (carve.V3, carve.V3) { sc_room(lk_brachio(), 6) }
     fn grain(f: Self) -> f32 { sc_grain(lk_brachio(), 6) }
     fn body(f: Self, p: carve.V3) -> f32 { sc_sdf(lk_brachio(), 6, p) }
+    fn dist(f: Self, p: carve.V3) -> f32 { sc_dist(lk_brachio(), 6, p) }
     fn paint(f: Self, at: carve.Place) -> carve.Paint { sc_paint(lk_brachio(), 6, at) }
 }

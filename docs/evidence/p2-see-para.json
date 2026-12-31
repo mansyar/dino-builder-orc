@@ -1,0 +1,127 @@
+{
+ "command": "see",
+ "verdict": "pass",
+ "exit": 0,
+ "problems": [],
+ "file": "../docs/p2-para.png",
+ "step": 47,
+ "seconds": 0.783,
+ "camera": {
+  "eye": [
+   1.1339999437332153,
+   1.6848000288009644,
+   3.564000129699707
+  ],
+  "ahead": [
+   -0.2997118830680847,
+   -0.2683134973049164,
+   -0.9155220985412598
+  ],
+  "up": [
+   -0.08347772806882858,
+   0.9633316397666931,
+   -0.25499725341796875
+  ],
+  "lens": 36.00000100179127,
+  "near": 0.10000000149011612
+ },
+ "drawn": {
+  "passes": 24,
+  "draws": 65,
+  "instances": 205,
+  "triangles": 437301,
+  "lights": {
+   "selected": 0,
+   "total": 0,
+   "rejected": 0,
+   "prioritySelected": 0,
+   "priorityRejected": 0,
+   "cap": 12
+  },
+  "things": {
+   "total": 57,
+   "seen": 35
+  },
+  "memory": {
+   "textureBytes": 442564372,
+   "screenBytes": 53391208,
+   "bufferBytes": 36009576,
+   "wasmBytes": 97648640,
+   "peakWaitingBytes": 29583288,
+   "heaviestModels": [
+    {
+     "path": "assets/anky_body.glb",
+     "bytes": 17521180,
+     "textureBytes": 16777212,
+     "geometryBytes": 743968,
+     "pictures": 3,
+     "maxSide": 1024
+    },
+    {
+     "path": "assets/trike_head.glb",
+     "bytes": 17518364,
+     "textureBytes": 16777212,
+     "geometryBytes": 741152,
+     "pictures": 3,
+     "maxSide": 1024
+    },
+    {
+     "path": "assets/steg_body.glb",
+     "bytes": 17516316,
+     "textureBytes": 16777212,
+     "geometryBytes": 739104,
+     "pictures": 3,
+     "maxSide": 1024
+    },
+    {
+     "path": "assets/steg_tail.glb",
+     "bytes": 17509852,
+     "textureBytes": 16777212,
+     "geometryBytes": 732640,
+     "pictures": 3,
+     "maxSide": 1024
+    },
+    {
+     "path": "assets/trex_head.glb",
+     "bytes": 17509788,
+     "textureBytes": 16777212,
+     "geometryBytes": 732576,
+     "pictures": 3,
+     "maxSide": 1024
+    }
+   ]
+  },
+  "words": 6,
+  "width": 1280,
+  "height": 720
+ },
+ "look": {
+  "colours": 57851,
+  "most": "#e6d9ba",
+  "share": 0.013
+ },
+ "numbers": {
+  "state": "playing",
+  "dino": 8,
+  "name": "Parasaurolophus",
+  "begun": true,
+  "turn": 0.3525,
+  "orbit": 0,
+  "hop": 0,
+  "shouting": false,
+  "ticks": 47
+ },
+ "width": 1280,
+ "height": 720,
+ "pictures": 1,
+ "drawnIn": "software",
+ "expected": [
+  {
+   "line": 3,
+   "said": "expect dino = 8",
+   "ok": true,
+   "got": 8,
+   "step": 47
+  }
+ ]
+}

@@ -21,9 +21,15 @@ impl carve.Shape for Screw {
         carve.sdf_smax_cubic(d, 0.0 - slots, 0.005)
     }
 
+    fn dist(f: Self, p: carve.V3) -> f32 {
+        let d = f.body(p)
+        d + 0.00018 * carve.Noise { seed: 6 }.perlin3(p.x * 150.0, p.y * 150.0, p.z * 150.0).value
+    }
+
     fn paint(f: Self, at: carve.Place) -> carve.Paint {
         let p = at.p
         let yellow = carve.V3.srgb(248u8, 196u8, 60u8)
+        let light = carve.V3.srgb(255u8, 222u8, 110u8)
         let deep = carve.V3.srgb(214u8, 138u8, 36u8)
         let grey = carve.V3.srgb(168u8, 178u8, 190u8)
         if p.y < 0.004 {
@@ -31,7 +37,7 @@ impl carve.Shape for Screw {
         }
         let s1 = carve.sdf_round_box(p.sub(carve.at3(0.0, 0.062, 0.0)), carve.at3(0.046, 0.026, 0.012), 0.004)
         let s2 = carve.sdf_round_box(p.sub(carve.at3(0.0, 0.062, 0.0)), carve.at3(0.012, 0.026, 0.046), 0.004)
-        let c = if carve.low(s1, s2) < 0.010 { deep } else { carve.blend(yellow, deep, 0.30 * carve.ramp(0.45, 0.70, at.n.y)) }
-        carve.Paint { color: c, rough: 0.36 }
+        let c = if carve.low(s1, s2) < 0.010 { deep } else { carve.blend(carve.blend(yellow, deep, 0.30 * carve.ramp(0.45, 0.70, at.n.y)), light, 0.35 * carve.ramp(0.25, 0.85, at.n.y)) }
+        carve.Paint { color: c, rough: 0.30 }
     }
 }

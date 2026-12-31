@@ -1,12 +1,12 @@
 {
  "command": "pwa",
  "publish": "D:\\Projects\\dino-builder-orc\\publish",
- "build": "8661574bee76",
- "cacheName": "dino-builder-8661574bee76",
+ "build": "0cf6955d4e00",
+ "cacheName": "dino-builder-0cf6955d4e00",
  "shellFiles": 27,
- "shellBytes": 2329679,
+ "shellBytes": 2329734,
  "assetFiles": 68,
- "assetBytes": 13621656,
+ "assetBytes": 17103272,
  "icons": [
   {
    "file": "icons/icon-192.png",
@@ -68,4 +68,3 @@
   "worker.js"
  ]
 }
-

@@ -20,6 +20,15 @@ impl carve.Shape for Screwdriver {
         carve.sdf_smin_cubic(h, s, 0.008)
     }
 
+    fn dist(f: Self, p: carve.V3) -> f32 {
+        let d = f.body(p)
+        if p.y > 0.065 && p.y < 0.240 {
+            let rib = ((p.y - 0.07) * 92.0).sin()
+            return d + 0.0009 * carve.ramp(0.55, 0.95, rib) + 0.0002 * carve.Noise { seed: 4 }.perlin3(p.x * 140.0, p.y * 140.0, p.z * 140.0).value
+        }
+        d + 0.0002 * carve.Noise { seed: 4 }.perlin3(p.x * 140.0, p.y * 140.0, p.z * 140.0).value
+    }
+
     fn paint(f: Self, at: carve.Place) -> carve.Paint {
         let p = at.p
         let yellow = carve.V3.srgb(248u8, 196u8, 60u8)
