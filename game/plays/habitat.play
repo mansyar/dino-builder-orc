@@ -1,0 +1,33 @@
+# Dino Valley: walk, jump, camera with nothing to photo, pad push, drag look, home button.
+seed 1
+scene hab_spawn
+expect habitat = true
+expect mode = 6
+expect swim = false
+expect air = true
+expect place = 4
+hold ahead 60
+expect hz < 15
+expect place = 4
+tap jump
+expect air = false
+wait 50
+expect air = true
+tap photo
+expect toast = 1
+expect photos = 0
+# the on-screen pad: press its middle and push it forward
+hold begin 6 point -1.44 -0.64
+wait 10
+expect toast = 1
+# drag to look (press at the middle of the screen and drag right)
+hold begin 10 point 0.0 0.0
+hold begin 10 point 0.4 0.0
+expect h_yaw < -0.4
+wait 2
+wait 2
+# home button (top-left circle at Middle -76 -30)
+hold begin 2 point -1.52 0.6
+wait 2
+expect habitat = false
+expect mode = 0

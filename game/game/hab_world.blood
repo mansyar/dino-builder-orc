@@ -1,0 +1,671 @@
+/// Dino Valley's own shapes (Phase 4): a painted terrain mesh, and the valley's scenery (trees,
+/// bushes, flowers, grass, rocks, dock, arch, reeds, lily pads, reef) baked into a few own meshes
+/// so the whole valley costs a handful of draws. Clouds and butterflies are drawn per frame.
+namespace game
+
+/// Indices into `meshes()`, in the order they are returned.
+const M_TERRAIN: u32 = 0
+const M_SOFT: u32 = 1
+const M_HARD: u32 = 2
+const M_WING: u32 = 3
+
+const TERRAIN_SIZE: f32 = 200.0
+const TERRAIN_SEGS: u32 = 96
+
+const PINKS: u32 = 0xF28FB0
+const SUNS: u32 = 0xFFD23F
+const WHITES: u32 = 0xFFF4E0
+
+// ---------- colour helpers ----------
+fn shade_rgb(c: u32, k: f32) -> u32 {
+    let r = (((c >> 16) & 255u32).to_f32() * k).clamp(0.0, 255.0).to_u32()
+    let g = (((c >> 8) & 255u32).to_f32() * k).clamp(0.0, 255.0).to_u32()
+    let b = (((c) & 255u32).to_f32() * k).clamp(0.0, 255.0).to_u32()
+    (r << 16) | (g << 8) | b
+}
+
+fn mix_rgb(a: u32, b: u32, k: f32) -> u32 {
+    let t = k.clamp(0.0, 1.0)
+    let r = ((((a >> 16) & 255u32).to_f32()) + (((b >> 16) & 255u32).to_f32() - ((a >> 16) & 255u32).to_f32()) * t + 0.5).to_u32()
+    let g = ((((a >> 8) & 255u32).to_f32()) + (((b >> 8) & 255u32).to_f32() - ((a >> 8) & 255u32).to_f32()) * t + 0.5).to_u32()
+    let bl = ((((a) & 255u32).to_f32()) + (((b) & 255u32).to_f32() - ((a) & 255u32).to_f32()) * t + 0.5).to_u32()
+    (r << 16) | (g << 8) | bl
+}
+
+fn hash01(i: u32, seed: u32) -> f32 {
+    let k = (i.to_u64() * 374761393u64 + seed.to_u64() * 668265263u64 + 1013904223u64) % 4294967296u64
+    k.to_f32() / 4294967296.0
+}
+fn hash_sym(i: u32, seed: u32) -> f32 { hash01(i, seed) * 2.0 - 1.0 }
+
+// ---------- small painted primitives ----------
+/// A lumpy ball: canopy, bush, rock, flower head, cloud of leaves. Painted lighter on top.
+/// Wind: bend at the bottom (wb) to the top (wt), loose, cluster number, flutter.
+fn add_blob(mut m: kit.Mesh, c: kit.Vec3, rx: f32, ry: f32, rz: f32, colour: u32, sides: u32, rings: u32, jitter: f32, seed: u32, wb: f32, wt: f32, loose: f32, cluster: u32, flutter: f32) {
+    let first = m.corners.len().to_u32()
+    let dark = shade_rgb(colour, 0.74)
+    let light = shade_rgb(colour, 1.12)
+    for r in 0..=rings {
+        let phi = -PI * 0.5 + PI * r.to_f32() / rings.to_f32()
+        let y = phi.sin()
+        let wide = phi.cos()
+        let kk = (y * 0.5 + 0.5).clamp(0.0, 1.0)
+        for k in 0..sides {
+            let th = std.f32.TAU * k.to_f32() / sides.to_f32()
+            let ux = -th.sin() * wide
+            let uz = -th.cos() * wide
+            let j = 1.0 + jitter * hash_sym(r * sides + k, seed)
+            let pos = kit.vec3(c.x + ux * rx * j, c.y + y * ry * j, c.z + uz * rz * j)
+            let nrm = kit.vec3(ux / rx, y / ry, uz / rz).unit()
+            let col = shade_rgb(mix_rgb(dark, light, kk), 1.0 + 0.07 * hash_sym(r * sides + k, seed + 17u32))
+            let idx = m.painted(pos, nrm, kit.rgb(col).light())
+            if wb != 0.0 || wt != 0.0 { m.blown(idx, wb + (wt - wb) * kk, loose, cluster, flutter) }
+        }
+    }
+    for r in 0..rings {
+        for k in 0..sides {
+            let a = first + r * sides + k
+            let b = first + r * sides + (k + 1u32) % sides
+            let cc = a + sides
+            let d = b + sides
+            if r > 0u32 { m.join(a, b, d) }
+            if r + 1u32 < rings { m.join(a, d, cc) }
+        }
+    }
+}
+
+/// A cylinder from a to b (trunk, post, log, reed, dock post). Flat-ish colours with a length gradient.
+fn add_cyl(mut m: kit.Mesh, a: kit.Vec3, b: kit.Vec3, r0: f32, r1: f32, sides: u32, colour: u32, seed: u32, cap_top: bool, wb: f32, wt: f32, loose: f32, cluster: u32, flutter: f32) {
+    let axis = b.minus(a)
+    let len = axis.length()
+    if len < 0.0001 { return }
+    let ax = axis.times(1.0 / len)
+    let u0 = ax.cross(kit.UP)
+    let u = if u0.length() < 0.001 { kit.vec3(1.0, 0.0, 0.0) } else { u0.unit() }
+    let v = ax.cross(u)
+    let first = m.corners.len().to_u32()
+    for end in 0..2u32 {
+        let centre = if end == 0u32 { a } else { b }
+        let rr = if end == 0u32 { r0 } else { r1 }
+        let pk = if end == 0u32 { 0.78 } else { 1.05 }
+        for k in 0..sides {
+            let th = std.f32.TAU * k.to_f32() / sides.to_f32()
+            let d = u.times(th.cos()).plus(v.times(th.sin()))
+            let pos = centre.plus(d.times(rr))
+            let col = shade_rgb(colour, pk * (1.0 + 0.06 * hash_sym(k + end * sides, seed)))
+            let idx = m.painted(pos, d, kit.rgb(col).light())
+            if wb != 0.0 || wt != 0.0 { m.blown(idx, if end == 0u32 { wb } else { wt }, loose, cluster, flutter) }
+        }
+    }
+    for k in 0..sides {
+        let p0 = first + k
+        let p1 = first + (k + 1u32) % sides
+        let q0 = p0 + sides
+        let q1 = p1 + sides
+        m.join(p0, p1, q1)
+        m.join(p0, q1, q0)
+    }
+    if cap_top {
+        let top_col = shade_rgb(colour, 1.08)
+        let cidx = m.painted(b, ax, kit.rgb(top_col).light())
+        if wb != 0.0 || wt != 0.0 { m.blown(cidx, wt, loose, cluster, flutter) }
+        for k in 0..sides {
+            let q0 = first + sides + k
+            let q1 = first + sides + (k + 1u32) % sides
+            m.join(cidx, q0, q1)
+        }
+    }
+}
+
+/// One upright blade of grass or one leaf, two-sided.
+fn add_blade(mut m: kit.Mesh, base: kit.Vec3, yaw: f32, lean: f32, high: f32, width: f32, colour: u32, wb: f32, wt: f32, loose: f32, cluster: u32, flutter: f32) {
+    let ahead = kit.AHEAD.turned(yaw)
+    let right = kit.RIGHT.turned(yaw)
+    let mid = base.plus(ahead.times(lean * high * 0.28)).plus(kit.UP.times(high * 0.58))
+    let tip = base.plus(ahead.times(lean * high * 0.72)).plus(kit.UP.times(high))
+    let low_col = shade_rgb(colour, 0.78)
+    let hi_col = shade_rgb(colour, 1.10)
+    let nrm = kit.UP.plus(ahead.times(-0.25)).unit()
+    let bl = base.minus(right.times(width * 0.5))
+    let br = base.plus(right.times(width * 0.5))
+    let ml = mid.minus(right.times(width * 0.42))
+    let mr = mid.plus(right.times(width * 0.42))
+    let wmid = wb + (wt - wb) * 0.58
+    let pairs: [[kit.Vec3; 2]; 3] = [[bl, br], [ml, mr], [tip, tip]]
+    let cols: [u32; 3] = [low_col, mix_rgb(low_col, hi_col, 0.58), hi_col]
+    let bends: [f32; 3] = [wb, wmid, wt]
+    let ids: [u32; 6] = [0; 6]
+    for j in 0..3u32 {
+        let c = kit.rgb(shade_rgb(cols[j.to_u64()], 1.0 + 0.05 * hash_sym(j, cluster))).light()
+        let i0 = m.painted(pairs[j.to_u64()][0], nrm, c)
+        let i1 = m.painted(pairs[j.to_u64()][1], nrm, c)
+        if wb != 0.0 || wt != 0.0 {
+            m.blown(i0, bends[j.to_u64()], loose, cluster, flutter)
+            m.blown(i1, bends[j.to_u64()], loose, cluster, flutter)
+        }
+        ids[j.to_u64() * 2u64] = i0
+        ids[j.to_u64() * 2u64 + 1u64] = i1
+    }
+    let (b0, b1, m0, m1, t0, t1) = (ids[0], ids[1], ids[2], ids[3], ids[4], ids[5])
+    m.join(b0, b1, m1)
+    m.join(b0, m1, m0)
+    m.join(m0, m1, t0)
+    // the other side
+    m.join(b1, b0, m1)
+    m.join(b1, m1, m0)
+    m.join(m1, m0, t0)
+}
+
+/// One flat-coloured triangle whose front is where a, b, c run against the clock.
+fn add_flat_tri(mut m: kit.Mesh, a: kit.Vec3, b: kit.Vec3, c: kit.Vec3, colour: u32) {
+    let n = b.minus(a).cross(c.minus(a)).unit()
+    if n == kit.vec3(0.0, 0.0, 0.0) { return }
+    let l = kit.rgb(colour).light()
+    let i = m.painted(a, n, l)
+    let j = m.painted(b, n, l)
+    let k = m.painted(c, n, l)
+    m.join(i, j, k)
+}
+
+fn bp(c: kit.Vec3, r: kit.Vec3, f: kit.Vec3, hx: f32, hy: f32, hz: f32, sx: f32, sy: f32, sz: f32) -> kit.Vec3 {
+    c.plus(r.times(sx * hx)).plus(kit.UP.times(sy * hy)).plus(f.times(sz * hz))
+}
+
+/// A box with its bottom at `base`, half-size (hx, hy, hz), turned by yaw around its middle.
+fn add_box(mut m: kit.Mesh, base: kit.Vec3, hx: f32, hy: f32, hz: f32, yaw: f32, colour: u32) {
+    let r = kit.RIGHT.turned(yaw)
+    let f = kit.AHEAD.turned(yaw)
+    let c = base.plus(kit.UP.times(hy))
+    let top = shade_rgb(colour, 1.12)
+    let side = shade_rgb(colour, 0.92)
+    let side2 = shade_rgb(colour, 0.82)
+    let top = shade_rgb(colour, 1.12)
+    let side = shade_rgb(colour, 0.92)
+    let side2 = shade_rgb(colour, 0.82)
+    // +u top, -u bottom
+    add_flat_tri(mut m, bp(c, r, f, hx, hy, hz, -1.0, 1.0, 1.0), bp(c, r, f, hx, hy, hz, 1.0, 1.0, 1.0), bp(c, r, f, hx, hy, hz, 1.0, 1.0, -1.0), top)
+    add_flat_tri(mut m, bp(c, r, f, hx, hy, hz, -1.0, 1.0, 1.0), bp(c, r, f, hx, hy, hz, 1.0, 1.0, -1.0), bp(c, r, f, hx, hy, hz, -1.0, 1.0, -1.0), top)
+    add_flat_tri(mut m, bp(c, r, f, hx, hy, hz, -1.0, -1.0, -1.0), bp(c, r, f, hx, hy, hz, 1.0, -1.0, -1.0), bp(c, r, f, hx, hy, hz, 1.0, -1.0, 1.0), side2)
+    add_flat_tri(mut m, bp(c, r, f, hx, hy, hz, -1.0, -1.0, -1.0), bp(c, r, f, hx, hy, hz, 1.0, -1.0, 1.0), bp(c, r, f, hx, hy, hz, -1.0, -1.0, 1.0), side2)
+    // +f front, -f back
+    add_flat_tri(mut m, bp(c, r, f, hx, hy, hz, -1.0, -1.0, 1.0), bp(c, r, f, hx, hy, hz, 1.0, -1.0, 1.0), bp(c, r, f, hx, hy, hz, 1.0, 1.0, 1.0), side)
+    add_flat_tri(mut m, bp(c, r, f, hx, hy, hz, -1.0, -1.0, 1.0), bp(c, r, f, hx, hy, hz, 1.0, 1.0, 1.0), bp(c, r, f, hx, hy, hz, -1.0, 1.0, 1.0), side)
+    add_flat_tri(mut m, bp(c, r, f, hx, hy, hz, 1.0, -1.0, -1.0), bp(c, r, f, hx, hy, hz, -1.0, -1.0, -1.0), bp(c, r, f, hx, hy, hz, -1.0, 1.0, -1.0), side2)
+    add_flat_tri(mut m, bp(c, r, f, hx, hy, hz, 1.0, -1.0, -1.0), bp(c, r, f, hx, hy, hz, -1.0, 1.0, -1.0), bp(c, r, f, hx, hy, hz, 1.0, 1.0, -1.0), side2)
+    // +r right, -r left
+    add_flat_tri(mut m, bp(c, r, f, hx, hy, hz, 1.0, -1.0, 1.0), bp(c, r, f, hx, hy, hz, 1.0, -1.0, -1.0), bp(c, r, f, hx, hy, hz, 1.0, 1.0, -1.0), side)
+    add_flat_tri(mut m, bp(c, r, f, hx, hy, hz, 1.0, -1.0, 1.0), bp(c, r, f, hx, hy, hz, 1.0, 1.0, -1.0), bp(c, r, f, hx, hy, hz, 1.0, 1.0, 1.0), side)
+    add_flat_tri(mut m, bp(c, r, f, hx, hy, hz, -1.0, -1.0, -1.0), bp(c, r, f, hx, hy, hz, -1.0, -1.0, 1.0), bp(c, r, f, hx, hy, hz, -1.0, 1.0, 1.0), side2)
+    add_flat_tri(mut m, bp(c, r, f, hx, hy, hz, -1.0, -1.0, -1.0), bp(c, r, f, hx, hy, hz, -1.0, 1.0, 1.0), bp(c, r, f, hx, hy, hz, -1.0, 1.0, -1.0), side2)
+}
+
+// ---------- the terrain mesh ----------
+fn terrain_colour(x: f32, z: f32, h: f32, ny: f32) -> u32 {
+    let n1 = h01(0.5 + 0.26 * (x * 0.085 + 0.5).sin() * (z * 0.07 - 0.3).cos() + 0.15 * ((x + z) * 0.05 + 1.1).sin() + 0.08 * (x * 0.31 - z * 0.27).sin())
+    let n2 = h01(0.5 + 0.30 * (x * 0.21 + z * 0.17 + 0.4).sin() * (z * 0.19 - 0.6).cos() + 0.12 * ((x - z) * 0.27).sin())
+    let col = mix_rgb(0x5EA255, 0x85BC61, smooth_ramp(0.26, 0.74, n1))
+    col = mix_rgb(col, 0xA6C86C, smooth_ramp(0.50, 0.86, n2) * 0.44)
+    // forest floor: deeper moss and loam
+    let fdx = x - FOREST_X
+    let fdz = z - FOREST_Z
+    let fk = smooth_ramp(FOREST_R + 5.0, FOREST_R - 4.0, (fdx * fdx + fdz * fdz).sqrt())
+    col = mix_rgb(col, mix_rgb(0x518D51, 0x7B8559, smooth_ramp(0.35, 0.75, n2)), fk * 0.74)
+    // the footpaths, only on dry land
+    let pd = path_dist(x, z)
+    let dry = smooth_ramp(WATER_Y + 0.05, WATER_Y + 0.45, h)
+    let pk = smooth_ramp(2.9, 1.0, pd) * dry
+    col = mix_rgb(col, mix_rgb(0xBEB385, 0xDCC79C, smooth_ramp(0.25, 0.85, pk)), pk * 0.88)
+    // the grassy hills round the valley rim
+    let r = (x * x + z * z).sqrt()
+    let rim = smooth_ramp(54.0, 70.0, r)
+    col = mix_rgb(col, mix_rgb(0x68A661, 0x93BF75, smooth_ramp(3.0, 14.0, h)), rim * 0.62)
+    // rock on steep slopes
+    let slope = smooth_ramp(0.16, 0.42, 1.0 - ny)
+    col = mix_rgb(col, mix_rgb(0xACABA2, 0xC1BCB1, n2), slope * 0.72)
+    // beach: dry sand above the waterline, darker wet sand at it
+    let above = h - WATER_Y
+    let beach = smooth_ramp(1.15, 0.2, above) * smooth_ramp(-0.9, -0.25, above)
+    let wet = smooth_ramp(0.16, -0.05, above)
+    col = mix_rgb(col, mix_rgb(0xE4D3A6, 0xB5A680, wet), beach * 0.9)
+    // lake bed below the waterline
+    let depth = -above
+    let subk = smooth_ramp(-0.02, 0.42, depth)
+    col = mix_rgb(col, mix_rgb(0xC7C19C, 0x41859E, smooth_ramp(0.25, 2.8, depth)), subk)
+    col
+}
+
+fn build_terrain() -> kit.Mesh {
+    let m = kit.Mesh.new()
+    let n = TERRAIN_SEGS + 1u32
+    let half = TERRAIN_SIZE * 0.5
+    let step = TERRAIN_SIZE / TERRAIN_SEGS.to_f32()
+    let heights: Vec<f32> = []
+    for iz in 0..n {
+        for ix in 0..n {
+            heights.push(ground_h(-half + ix.to_f32() * step, -half + iz.to_f32() * step))
+        }
+    }
+    let base = m.corners.len().to_u32()
+    for iz in 0..n {
+        let z = -half + iz.to_f32() * step
+        let izl = if iz == 0u32 { 0u32 } else { iz - 1u32 }
+        let izu = if iz == TERRAIN_SEGS { iz } else { iz + 1u32 }
+        let dz = if iz == 0u32 || iz == TERRAIN_SEGS { step } else { step * 2.0 }
+        for ix in 0..n {
+            let x = -half + ix.to_f32() * step
+            let ixl = if ix == 0u32 { 0u32 } else { ix - 1u32 }
+            let ixr = if ix == TERRAIN_SEGS { ix } else { ix + 1u32 }
+            let dx = if ix == 0u32 || ix == TERRAIN_SEGS { step } else { step * 2.0 }
+            let i = (iz * n + ix).to_u64()
+            let h = heights[i]
+            let nx = (heights[(iz * n + ixl).to_u64()] - heights[(iz * n + ixr).to_u64()]) / dx
+            let nz = (heights[(izl * n + ix).to_u64()] - heights[(izu * n + ix).to_u64()]) / dz
+            let nr = kit.vec3(nx, 1.0, nz).unit()
+            let col = terrain_colour(x, z, h, nr.y)
+            let idx = m.painted(kit.vec3(x, h, z), nr, kit.rgb(col).light())
+            let _ = idx
+        }
+    }
+    for iz in 0..TERRAIN_SEGS {
+        for ix in 0..TERRAIN_SEGS {
+            let a = base + iz * n + ix
+            let b = base + iz * n + ix + 1u32
+            let c = base + (iz + 1u32) * n + ix
+            let d = c + 1u32
+            m.join(a, c, b)
+            m.join(b, c, d)
+        }
+    }
+    m
+}
+
+fn build_wing() -> kit.Mesh {
+    let m = kit.Mesh.new()
+    // A small wing lying flat in the XZ plane, hinged at the origin and reaching to +x.
+    let a = kit.vec3(0.0, 0.0, 0.02)
+    let b = kit.vec3(0.20, 0.0, -0.10)
+    let c = kit.vec3(0.24, 0.0, 0.06)
+    let d = kit.vec3(0.06, 0.0, 0.10)
+    m.quad(a, b, c, d)
+    m.quad(a, d, c, b)
+    m
+}
+
+// ---------- the scenery, painted into two own meshes ----------
+fn add_tree(mut soft: kit.Mesh, kind: u32, x: f32, y: f32, z: f32, s: f32, ry: f32, seed: u32) {
+    let g = kit.vec3(x, y, z)
+    let flex: f32 = if kind == P_TREE_BIRCH { 0.62 } else if kind == P_TREE_PINE { 0.32 } else if kind == P_TREE_BLOSSOM { 0.36 } else { 0.26 }
+    let trunk_h: f32 = if kind == P_TREE_BIRCH { 2.3 } else { 1.9 }
+    let tr = if kind == P_TREE_BIRCH { 0.13 } else { 0.20 }
+    let bark: u32 = if kind == P_TREE_BIRCH { 0xE6DFD0 } else if kind == P_TREE_PINE { 0x7A5238 } else { 0x8C5E3C }
+    add_cyl(mut soft, g, g.plus(kit.UP.times(trunk_h * s)), tr * s, tr * 0.72 * s, 7u32, bark, seed, false, 0.0, flex * 0.35, 0.0, 0u32, 0.0)
+    let cl = seed % 64u32
+    if kind == P_TREE_PINE {
+        let yy = 0.95
+        let rad = 1.45
+        for tier in 0..4u32 {
+            let shades: [u32; 4] = [0x4A8C5C, 0x44855A, 0x3E7F52, 0x3A7850]
+            let col = shades[tier.to_u64()]
+            let base = g.plus(kit.vec3(0.0, yy * s, 0.0))
+            add_cone(mut soft, base, rad * s, 1.35 * s, 9u32, col, seed + tier, flex * 0.25, flex * (0.55 + 0.12 * tier.to_f32()), cl, 0.15)
+            yy += 0.78
+            rad *= 0.78
+        }
+    } else {
+        let col1: u32 = if kind == P_TREE_BLOSSOM { 0xF2A6BD } else if kind == P_TREE_BIRCH { 0x8FBF62 } else { 0x5C9B4C }
+        let col2: u32 = if kind == P_TREE_BLOSSOM { 0xF7C2D2 } else if kind == P_TREE_BIRCH { 0xA5CF78 } else { 0x6FAF57 }
+        let top: f32 = if kind == P_TREE_BIRCH { 2.9 } else { 2.45 }
+        let rr: f32 = if kind == P_TREE_BIRCH { 1.05 } else { 1.42 }
+        let loft = (trunk_h + 0.25) * s
+        add_blob(mut soft, g.plus(kit.vec3(0.0, loft + 0.6 * s, 0.0)), rr * 1.05 * s, rr * 0.92 * s, rr * 1.05 * s, col1, 8u32, 5u32, 0.16, seed + 3u32, flex * 0.5, flex, 0.12, cl, 0.25)
+        add_blob(mut soft, g.plus(kit.vec3(rr * 0.62 * s, loft + 0.15 * s, rr * 0.2 * s)), rr * 0.68 * s, rr * 0.62 * s, rr * 0.68 * s, col2, 7u32, 4u32, 0.15, seed + 5u32, flex * 0.5, flex, 0.2, cl, 0.3)
+        add_blob(mut soft, g.plus(kit.vec3(-rr * 0.52 * s, loft + 0.5 * s, -rr * 0.32 * s)), rr * 0.62 * s, rr * 0.58 * s, rr * 0.62 * s, col1, 7u32, 4u32, 0.16, seed + 9u32, flex * 0.5, flex, 0.18, cl, 0.28)
+        add_blob(mut soft, g.plus(kit.vec3(0.1 * s, loft + rr * 0.86 * s, 0.05 * s)), rr * 0.58 * s, rr * 0.5 * s, rr * 0.58 * s, col2, 7u32, 4u32, 0.15, seed + 13u32, flex * 0.55, flex, 0.3, cl, 0.3)
+        let _ = top
+    }
+}
+
+fn add_cone(mut m: kit.Mesh, base: kit.Vec3, r: f32, high: f32, sides: u32, colour: u32, seed: u32, wb: f32, wt: f32, cluster: u32, flutter: f32) {
+    let apex = base.plus(kit.UP.times(high))
+    let dark = shade_rgb(colour, 0.76)
+    let light = shade_rgb(colour, 1.08)
+    let first = m.corners.len().to_u32()
+    for k in 0..sides {
+        let th = std.f32.TAU * k.to_f32() / sides.to_f32()
+        let d = kit.vec3(-th.sin(), 0.0, -th.cos())
+        let pos = base.plus(d.times(r * (0.9 + 0.16 * hash_sym(k, seed))))
+        let idx = m.painted(pos, d.plus(kit.UP.times(0.45)).unit(), kit.rgb(dark).light())
+        if wb != 0.0 || wt != 0.0 { m.blown(idx, wb, 0.15, cluster, flutter) }
+    }
+    let ai = m.painted(apex, kit.UP.plus(kit.vec3(0.0, 0.0, -0.3)).unit(), kit.rgb(light).light())
+    if wb != 0.0 || wt != 0.0 { m.blown(ai, wt, 0.25, cluster, flutter) }
+    for k in 0..sides {
+        m.join(first + k, first + (k + 1u32) % sides, ai)
+    }
+}
+
+fn add_bush(mut soft: kit.Mesh, x: f32, y: f32, z: f32, s: f32, seed: u32, berry: bool) {
+    let g = kit.vec3(x, y, z)
+    let col: u32 = if berry { 0x4F9450 } else { 0x55944F }
+    let cl = seed % 64u32
+    add_blob(mut soft, g.plus(kit.vec3(0.0, 0.42 * s, 0.0)), 0.82 * s, 0.52 * s, 0.78 * s, col, 7u32, 4u32, 0.16, seed, 0.0, 0.16, 0.25, cl, 0.3)
+    add_blob(mut soft, g.plus(kit.vec3(0.55 * s, 0.34 * s, 0.15 * s)), 0.52 * s, 0.4 * s, 0.5 * s, shade_rgb(col, 1.07), 6u32, 4u32, 0.16, seed + 2u32, 0.0, 0.16, 0.3, cl, 0.3)
+    add_blob(mut soft, g.plus(kit.vec3(-0.48 * s, 0.36 * s, -0.12 * s)), 0.5 * s, 0.42 * s, 0.5 * s, shade_rgb(col, 0.94), 6u32, 4u32, 0.16, seed + 4u32, 0.0, 0.16, 0.28, cl, 0.3)
+    if berry {
+        for k in 0..6u32 {
+            let a = hash01(k, seed + 31u32) * std.f32.TAU
+            let up = 0.25 + 0.5 * hash01(k, seed + 37u32)
+            let b = g.plus(kit.vec3(a.cos() * 0.62 * s, up * s + 0.15 * s, a.sin() * 0.6 * s))
+            add_blob(mut soft, b, 0.075 * s, 0.075 * s, 0.075 * s, 0xE0465A, 5u32, 3u32, 0.0, seed + k, 0.0, 0.16, 0.3, cl, 0.3)
+        }
+    }
+}
+
+fn add_grass_tuft(mut soft: kit.Mesh, x: f32, y: f32, z: f32, s: f32, ry: f32, seed: u32) {
+    let g = kit.vec3(x, y - 0.02, z)
+    let cl = seed % 64u32
+    for k in 0..6u32 {
+        let a = ry + (k.to_f32() - 2.5) * 0.33 + 0.3 * hash_sym(k, seed)
+        let high = (0.34 + 0.24 * hash01(k, seed + 3u32)) * s
+        let col = mix_rgb(0x5E9A4A, 0x8DBE5C, hash01(k, seed + 7u32))
+        let base = g.plus(kit.vec3(0.07 * s * (k.to_f32() - 2.5), 0.0, 0.05 * s * hash_sym(k, seed + 11u32)))
+        add_blade(mut soft, base, a, 0.55 + 0.3 * hash01(k, seed + 5u32), high, 0.085 * s, col, 0.0, 0.2, 0.35, cl, 0.5)
+    }
+}
+
+fn add_flower(mut soft: kit.Mesh, x: f32, y: f32, z: f32, s: f32, ry: f32, seed: u32, kind: u32) {
+    let g = kit.vec3(x, y - 0.02, z)
+    let cl = seed % 64u32
+    let head_x = 0.06 * s * (hash_sym(seed, 3u32))
+    let head_z = 0.06 * s * (hash_sym(seed, 5u32))
+    let high = (0.36 + 0.12 * hash01(seed, 9u32)) * s
+    let top = g.plus(kit.vec3(head_x, high, head_z))
+    let stem = 0x5E9A4A
+    add_blade(mut soft, g, ry, 0.12, high, 0.05 * s, stem, 0.0, 0.18, 0.2, cl, 0.2)
+    add_blade(mut soft, g.plus(kit.vec3(0.0, 0.02, 0.0)), ry + 2.6, 0.6, high * 0.55, 0.07 * s, stem, 0.0, 0.1, 0.2, cl, 0.2)
+    let petal: u32 = if kind == P_FLOWER_PINK { PINKS } else if kind == P_FLOWER_SUN { SUNS } else { WHITES }
+    add_blob(mut soft, top, 0.12 * s, 0.055 * s, 0.12 * s, petal, 6u32, 3u32, 0.1, seed, 0.14, 0.2, 0.15, cl, 0.3)
+    add_blob(mut soft, top.plus(kit.vec3(0.0, 0.05 * s, 0.0)), 0.05 * s, 0.045 * s, 0.05 * s, 0xFFC02E, 5u32, 3u32, 0.0, seed + 1u32, 0.14, 0.2, 0.15, cl, 0.3)
+}
+
+fn add_fern(mut soft: kit.Mesh, x: f32, y: f32, z: f32, s: f32, ry: f32, seed: u32) {
+    let g = kit.vec3(x, y - 0.03, z)
+    let cl = seed % 64u32
+    for k in 0..7u32 {
+        let a = ry + k.to_f32() * std.f32.TAU / 7.0 + 0.25 * hash_sym(k, seed)
+        let len = (0.7 + 0.25 * hash01(k, seed + 1u32)) * s
+        let col = mix_rgb(0x3F8248, 0x6BAE54, hash01(k, seed + 2u32))
+        add_blade(mut soft, g, a, 1.25, len, 0.22 * s, col, 0.0, 0.16, 0.3, cl, 0.4)
+        add_blade(mut soft, g.plus(kit.vec3(0.0, 0.0, 0.0)), a + 0.5, 1.35, len * 0.8, 0.2 * s, shade_rgb(col, 1.08), 0.0, 0.15, 0.35, cl, 0.4)
+    }
+}
+
+fn add_mushroom(mut soft: kit.Mesh, x: f32, y: f32, z: f32, s: f32, ry: f32, seed: u32) {
+    let g = kit.vec3(x, y - 0.02, z)
+    let cl = seed % 64u32
+    let high = 0.3 * s
+    add_cyl(mut soft, g, g.plus(kit.UP.times(high)), 0.11 * s, 0.085 * s, 6u32, 0xF2E6D0, seed, false, 0.0, 0.1, 0.15, cl, 0.1)
+    let cap = g.plus(kit.UP.times(high + 0.06 * s))
+    add_blob(mut soft, cap, 0.34 * s, 0.2 * s, 0.34 * s, 0xE2574C, 8u32, 4u32, 0.06, seed + 3u32, 0.1, 0.14, 0.1, cl, 0.15)
+    for k in 0..5u32 {
+        let a = ry + k.to_f32() * 1.2566
+        let d = kit.vec3(a.cos(), 0.0, a.sin())
+        add_blob(mut soft, cap.plus(d.times(0.2 * s)).plus(kit.UP.times(0.09 * s)), 0.07 * s, 0.05 * s, 0.07 * s, 0xFFF6EA, 5u32, 3u32, 0.0, seed + k, 0.1, 0.14, 0.1, cl, 0.15)
+    }
+}
+
+fn add_reed(mut soft: kit.Mesh, x: f32, y: f32, z: f32, s: f32, ry: f32, seed: u32) {
+    let g = kit.vec3(x, y - 0.05, z)
+    let cl = seed % 64u32
+    for k in 0..4u32 {
+        let ox = (k.to_f32() - 1.5) * 0.11 * s + 0.06 * hash_sym(k, seed)
+        let oz = 0.1 * s * hash_sym(k, seed + 2u32)
+        let h = (1.25 + 0.5 * hash01(k, seed + 4u32)) * s
+        let base = g.plus(kit.vec3(ox, 0.0, oz))
+        let lean = kit.AHEAD.turned(ry + k.to_f32() * 0.8).times(0.08 * s)
+        let top = base.plus(lean).plus(kit.UP.times(h))
+        add_cyl(mut soft, base, top, 0.032 * s, 0.018 * s, 5u32, mix_rgb(0x6F9A50, 0x9AB866, hash01(k, seed + 6u32)), seed + k, false, 0.0, 0.24, 0.4, cl, 0.3)
+        if k % 2u32 == 0u32 {
+            add_blob(mut soft, top, 0.055 * s, 0.14 * s, 0.055 * s, 0x7A5238, 5u32, 3u32, 0.0, seed + k + 8u32, 0.24, 0.3, 0.4, cl, 0.3)
+        }
+    }
+}
+
+fn add_lily(mut soft: kit.Mesh, x: f32, y: f32, z: f32, s: f32, ry: f32, seed: u32) {
+    let g = kit.vec3(x, y, z)
+    add_cyl(mut soft, g, g.plus(kit.UP.times(0.03)), 0.46 * s, 0.44 * s, 10u32, 0x5FA85A, seed, true, 0.0, 0.0, 0.0, 0u32, 0.0)
+    if seed % 3u32 == 0u32 {
+        add_blob(mut soft, g.plus(kit.vec3(0.2 * s, 0.07, 0.12 * s)), 0.1 * s, 0.06 * s, 0.1 * s, 0xF7A8C0, 6u32, 3u32, 0.05, seed + 1u32, 0.0, 0.0, 0.0, 0u32, 0.0)
+        add_blob(mut soft, g.plus(kit.vec3(0.2 * s, 0.11, 0.12 * s)), 0.045 * s, 0.04 * s, 0.045 * s, 0xFFD23F, 5u32, 3u32, 0.0, seed + 2u32, 0.0, 0.0, 0.0, 0u32, 0.0)
+    }
+}
+
+fn add_seaweed(mut soft: kit.Mesh, x: f32, y: f32, z: f32, s: f32, ry: f32, seed: u32) {
+    let g = kit.vec3(x, y - 0.05, z)
+    let cl = seed % 64u32
+    for k in 0..3u32 {
+        let a = ry + k.to_f32() * 2.1
+        let h = (1.2 + 0.7 * hash01(k, seed + 2u32)) * s
+        let col = mix_rgb(0x2F8A66, 0x58B07A, hash01(k, seed + 5u32))
+        let base = g.plus(kit.vec3(0.09 * s * k.to_f32(), 0.0, 0.08 * s * hash_sym(k, seed)))
+        add_blade(mut soft, base, a, 0.22, h, 0.2 * s, col, 0.0, 0.42, 0.35, cl, 0.5)
+        add_blade(mut soft, base.plus(kit.vec3(0.0, 0.0, 0.0)), a + 3.14159, 0.22, h, 0.2 * s, shade_rgb(col, 0.9), 0.0, 0.42, 0.35, cl, 0.5)
+    }
+}
+
+fn add_rock(mut hard: kit.Mesh, x: f32, y: f32, z: f32, s: f32, ry: f32, seed: u32, big: bool) {
+    let g = kit.vec3(x, y, z)
+    let col = mix_rgb(0x9C9C94, 0xB0AFA4, hash01(seed, 3u32))
+    if big {
+        add_blob(mut hard, g.plus(kit.vec3(0.0, 0.62 * s, 0.0)), 1.32 * s, 0.95 * s, 1.12 * s, col, 9u32, 5u32, 0.24, seed, 0.0, 0.0, 0.0, 0u32, 0.0)
+        add_blob(mut hard, g.plus(kit.vec3(0.95 * s, 0.34 * s, 0.3 * s)), 0.72 * s, 0.52 * s, 0.66 * s, shade_rgb(col, 0.93), 7u32, 4u32, 0.24, seed + 3u32, 0.0, 0.0, 0.0, 0u32, 0.0)
+        add_blob(mut hard, g.plus(kit.vec3(-0.78 * s, 0.3 * s, -0.42 * s)), 0.62 * s, 0.46 * s, 0.58 * s, shade_rgb(col, 1.05), 7u32, 4u32, 0.24, seed + 5u32, 0.0, 0.0, 0.0, 0u32, 0.0)
+        add_blob(mut hard, g.plus(kit.vec3(-0.3 * s, 0.42 * s, 0.62 * s)), 0.42 * s, 0.36 * s, 0.4 * s, mix_rgb(col, 0x7E9A62, 0.4), 6u32, 4u32, 0.22, seed + 7u32, 0.0, 0.0, 0.0, 0u32, 0.0)
+    } else {
+        add_blob(mut hard, g.plus(kit.vec3(0.0, 0.3 * s, 0.0)), 0.72 * s, 0.5 * s, 0.62 * s, col, 8u32, 4u32, 0.26, seed, 0.0, 0.0, 0.0, 0u32, 0.0)
+        add_blob(mut hard, g.plus(kit.vec3(0.52 * s, 0.16 * s, 0.14 * s)), 0.36 * s, 0.26 * s, 0.34 * s, shade_rgb(col, 0.92), 6u32, 4u32, 0.24, seed + 3u32, 0.0, 0.0, 0.0, 0u32, 0.0)
+    }
+    let _ = ry
+}
+
+fn add_coral(mut hard: kit.Mesh, x: f32, y: f32, z: f32, s: f32, seed: u32) {
+    let g = kit.vec3(x, y, z)
+    let col = mix_rgb(0xD9776E, 0xE8A27C, hash01(seed, 5u32))
+    add_blob(mut hard, g.plus(kit.vec3(0.0, 0.32 * s, 0.0)), 0.66 * s, 0.46 * s, 0.62 * s, col, 7u32, 4u32, 0.3, seed, 0.0, 0.0, 0.0, 0u32, 0.0)
+    add_blob(mut hard, g.plus(kit.vec3(0.42 * s, 0.56 * s, 0.1 * s)), 0.3 * s, 0.42 * s, 0.3 * s, shade_rgb(col, 1.12), 6u32, 4u32, 0.24, seed + 3u32, 0.0, 0.0, 0.0, 0u32, 0.0)
+    add_blob(mut hard, g.plus(kit.vec3(-0.34 * s, 0.5 * s, -0.12 * s)), 0.28 * s, 0.38 * s, 0.28 * s, mix_rgb(col, 0xF2C48A, 0.4), 6u32, 4u32, 0.24, seed + 5u32, 0.0, 0.0, 0.0, 0u32, 0.0)
+}
+
+fn add_pebbles(mut hard: kit.Mesh, x: f32, y: f32, z: f32, s: f32, seed: u32) {
+    let g = kit.vec3(x, y, z)
+    for k in 0..4u32 {
+        let a = hash01(k, seed) * std.f32.TAU
+        let rad = 0.34 * s * hash01(k, seed + 3u32)
+        let col = mix_rgb(0xAAA79C, 0xCFC8B8, hash01(k, seed + 7u32))
+        let sz = (0.2 + 0.16 * hash01(k, seed + 9u32)) * s
+        add_blob(mut hard, g.plus(kit.vec3(a.cos() * rad, sz * 0.35, a.sin() * rad)), sz, sz * 0.55, sz * 0.9, col, 6u32, 3u32, 0.2, seed + k, 0.0, 0.0, 0.0, 0u32, 0.0)
+    }
+}
+
+fn add_stepping_stone(mut hard: kit.Mesh, x: f32, y: f32, z: f32, s: f32, ry: f32, seed: u32) {
+    let g = kit.vec3(x, y - 0.02, z)
+    let col = mix_rgb(0x9D9A90, 0xB9B4A6, hash01(seed, 3u32))
+    add_cyl(mut hard, g, g.plus(kit.UP.times(0.11)), 0.62 * s, 0.56 * s, 10u32, col, seed, true, 0.0, 0.0, 0.0, 0u32, 0.0)
+    let _ = ry
+}
+
+fn add_log(mut hard: kit.Mesh, x: f32, y: f32, z: f32, s: f32, ry: f32, seed: u32) {
+    let g = kit.vec3(x, y, z)
+    let side = kit.RIGHT.turned(ry)
+    let c = g.plus(kit.UP.times(0.24 * s))
+    let a = c.minus(side.times(1.38 * s))
+    let b = c.plus(side.times(1.38 * s))
+    add_cyl(mut hard, a, b, 0.26 * s, 0.23 * s, 9u32, 0x8A5E3F, seed, true, 0.0, 0.0, 0.0, 0u32, 0.0)
+    // one stub branch
+    let stub = c.plus(side.times(0.3 * s)).plus(kit.UP.times(0.15 * s))
+    let stub_dir = kit.AHEAD.turned(ry + 1.1)
+    add_cyl(mut hard, stub, stub.plus(stub_dir.times(0.55 * s)).plus(kit.UP.times(0.45 * s)), 0.1 * s, 0.07 * s, 6u32, 0x8A5E3F, seed + 3u32, true, 0.0, 0.0, 0.0, 0u32, 0.0)
+    // moss patch
+    add_blob(mut hard, c.plus(kit.UP.times(0.2 * s)).minus(side.times(0.3 * s)), 0.38 * s, 0.1 * s, 0.2 * s, 0x6F9A50, 6u32, 3u32, 0.2, seed + 5u32, 0.0, 0.0, 0.0, 0u32, 0.0)
+}
+
+fn add_dock(mut hard: kit.Mesh, x: f32, y: f32, z: f32, ry: f32) {
+    let g = kit.vec3(x, y, z)
+    let r = kit.RIGHT.turned(ry)
+    let f = kit.AHEAD.turned(ry)
+    // deck of planks across the width, running out toward the lake (-local z)
+    for k in 0..8u32 {
+        let off = -2.3 + (k.to_f32() + 0.5) * 0.575
+        let c = g.plus(f.times(off)).plus(kit.UP.times(0.27))
+        let col = if k % 2u32 == 0u32 { 0xC08A5A } else { 0xB47E50 }
+        add_box(mut hard, c.minus(kit.UP.times(0.045)), 1.08, 0.045, 0.255, ry, col)
+    }
+    for k in 0..4u32 {
+        let zoff = if k < 2u32 { -2.2 } else { 1.9 }
+        let sx = if k % 2u32 == 0u32 { -1.02 } else { 1.02 }
+        let base = g.plus(f.times(zoff)).plus(r.times(sx))
+        add_cyl(mut hard, base.minus(kit.UP.times(0.35)), base.plus(kit.UP.times(0.52)), 0.11, 0.1, 7u32, 0x8F623F, 40u32 + k, true, 0.0, 0.0, 0.0, 0u32, 0.0)
+    }
+}
+
+fn add_signpost(mut hard: kit.Mesh, x: f32, y: f32, z: f32, s: f32, ry: f32, seed: u32) {
+    let g = kit.vec3(x, y - 0.03, z)
+    add_cyl(mut hard, g, g.plus(kit.UP.times(1.75 * s)), 0.075 * s, 0.06 * s, 7u32, 0x8F623F, seed, true, 0.0, 0.0, 0.0, 0u32, 0.0)
+    add_box(mut hard, g.plus(kit.UP.times(1.22 * s)), 0.52 * s, 0.14 * s, 0.035 * s, ry, 0xD9A45E)
+    add_box(mut hard, g.plus(kit.UP.times(0.9 * s)), 0.42 * s, 0.12 * s, 0.035 * s, ry + 0.35, 0xC98F52)
+}
+
+fn add_arch(mut hard: kit.Mesh, x: f32, y: f32, z: f32, s: f32, ry: f32, seed: u32) {
+    let g = kit.vec3(x, y - 0.1, z)
+    let r = kit.RIGHT.turned(ry)
+    let stone_a = 0xA8A49A
+    let stone_b = 0x969288
+    for side_i in 0..2u32 {
+        let sx = if side_i == 0u32 { -2.05 } else { 2.05 }
+        let base = g.plus(r.times(sx * s))
+        // two pillar stones, the lower wider
+        add_blob(mut hard, base.plus(kit.UP.times(0.5 * s)), 0.62 * s, 0.62 * s, 0.56 * s, mix_rgb(stone_b, 0x7F9A6A, 0.25), 7u32, 4u32, 0.14, seed + side_i * 7u32, 0.0, 0.0, 0.0, 0u32, 0.0)
+        add_blob(mut hard, base.plus(kit.UP.times(1.55 * s)), 0.5 * s, 0.56 * s, 0.46 * s, stone_a, 7u32, 4u32, 0.14, seed + side_i * 7u32 + 2u32, 0.0, 0.0, 0.0, 0u32, 0.0)
+    }
+    // five arch stones along the half round
+    for k in 0..5u32 {
+        let a = 0.38 + k.to_f32() * (2.38 / 4.0)
+        let px = a.cos() * 2.05 * s
+        let py = 2.0 * s + a.sin() * 1.55 * s
+        let c = g.plus(kit.UP.times(py)).plus(r.times(px))
+        let col = if k % 2u32 == 0u32 { stone_a } else { mix_rgb(stone_a, 0x86A06E, 0.3) }
+        add_blob(mut hard, c, 0.58 * s, 0.44 * s, 0.46 * s, col, 7u32, 4u32, 0.14, seed + 11u32 + k, 0.0, 0.0, 0.0, 0u32, 0.0)
+    }
+}
+
+/// Lays every prop of the valley into the three scenery meshes.
+fn build_soft(layout: Layout) -> kit.Mesh {
+    let soft = kit.Mesh.new()
+    for i in 0..layout.props.len() {
+        let p = layout.props[i]
+        let s = p.s
+        let seed = (i * 2654435761u64 % 4000000u64).to_u32() + p.kind * 13u32
+        let kind = p.kind
+        if kind == P_TREE_ROUND || kind == P_TREE_PINE || kind == P_TREE_BIRCH || kind == P_TREE_BLOSSOM {
+            add_tree(mut soft, kind, p.x, p.y, p.z, s, p.ry, seed)
+        } else if kind == P_BUSH || kind == P_BUSH_BERRY {
+            add_bush(mut soft, p.x, p.y, p.z, s, seed, kind == P_BUSH_BERRY)
+        } else if kind == P_FERN {
+            add_fern(mut soft, p.x, p.y, p.z, s, p.ry, seed)
+        } else if kind == P_GRASS {
+            add_grass_tuft(mut soft, p.x, p.y, p.z, s, p.ry, seed)
+        } else if kind == P_FLOWER_PINK || kind == P_FLOWER_SUN || kind == P_FLOWER_WHITE {
+            add_flower(mut soft, p.x, p.y, p.z, s, p.ry, seed, kind)
+        } else if kind == P_MUSHROOM {
+            add_mushroom(mut soft, p.x, p.y, p.z, s, p.ry, seed)
+        } else if kind == P_REED {
+            add_reed(mut soft, p.x, p.y, p.z, s, p.ry, seed)
+        } else if kind == P_LILY_PAD {
+            add_lily(mut soft, p.x, p.y, p.z, s, p.ry, seed)
+        } else if kind == P_SEAWEED {
+            add_seaweed(mut soft, p.x, p.y, p.z, s, p.ry, seed)
+        }
+    }
+    soft
+}
+
+fn build_hard(layout: Layout) -> kit.Mesh {
+    let hard = kit.Mesh.new()
+    for i in 0..layout.props.len() {
+        let p = layout.props[i]
+        let s = p.s
+        let seed = (i * 40503u64 % 4000000u64).to_u32() + p.kind * 29u32
+        let kind = p.kind
+        if kind == P_ROCK_A {
+            add_rock(mut hard, p.x, p.y, p.z, s, p.ry, seed, false)
+        } else if kind == P_ROCK_BIG {
+            add_rock(mut hard, p.x, p.y, p.z, s, p.ry, seed, true)
+        } else if kind == P_LOG {
+            add_log(mut hard, p.x, p.y, p.z, s, p.ry, seed)
+        } else if kind == P_STEPPING_STONE {
+            add_stepping_stone(mut hard, p.x, p.y, p.z, s, p.ry, seed)
+        } else if kind == P_PEBBLE_CLUSTER {
+            add_pebbles(mut hard, p.x, p.y, p.z, s, seed)
+        } else if kind == P_CORAL_ROCK {
+            add_coral(mut hard, p.x, p.y, p.z, s, seed)
+        } else if kind == P_DOCK {
+            add_dock(mut hard, p.x, p.y, p.z, p.ry)
+        } else if kind == P_SIGNPOST {
+            add_signpost(mut hard, p.x, p.y, p.z, s, p.ry, seed)
+        } else if kind == P_STONE_ARCH {
+            add_arch(mut hard, p.x, p.y, p.z, s, p.ry, seed)
+        }
+    }
+    hard
+}
+
+/// All own meshes of the valley, in M_* order.
+pub fn build_valley_meshes() -> Vec<kit.Mesh> {
+    let layout = lay_out()
+    let terrain = build_terrain()
+    let soft = build_soft(layout)
+    let hard = build_hard(layout)
+    let wing = build_wing()
+    [terrain, soft, hard, wing]
+}
+
+// ---------- things drawn every frame: clouds, butterflies, ripples ----------
+fn draw_clouds(mut p: kit.Picture, props: Vec<Prop>, t: f32) {
+    let ci = 0u32
+    for i in 0..props.len() {
+        let pr = props[i]
+        if pr.kind != P_CLOUD { continue }
+        let drift = 0.45 + 0.14 * (ci % 4u32).to_f32()
+        let xo = (drift * t + pr.ry * 30.0) % 120.0
+        let cx = pr.x + xo - 60.0
+        let s = pr.s
+        let col = kit.rgb(0xF7FAFD)
+        // three puffs: one broad middle, two shoulders
+        p.add(kit.Thing { shape: .Ball, at: kit.vec3(cx, pr.y, pr.z), size: kit.vec3(5.2 * s, 2.5 * s, 3.6 * s), color: col, shaded: false, casts: false, glow: 0.25 })
+        p.add(kit.Thing { shape: .Ball, at: kit.vec3(cx + 1.9 * s, pr.y - 0.25 * s, pr.z + 0.2 * s), size: kit.vec3(3.4 * s, 1.9 * s, 2.8 * s), color: col, shaded: false, casts: false, glow: 0.25 })
+        p.add(kit.Thing { shape: .Ball, at: kit.vec3(cx - 1.8 * s, pr.y - 0.35 * s, pr.z - 0.1 * s), size: kit.vec3(3.0 * s, 1.7 * s, 2.6 * s), color: col, shaded: false, casts: false, glow: 0.25 })
+        ci += 1
+    }
+}
+
+fn draw_butterflies(mut p: kit.Picture, t: f32) {
+    for i in 0..BUTTERFLY_SPOTS.len() {
+        let sp = BUTTERFLY_SPOTS[i]
+        let (cx, cz, rad) = (sp[0], sp[1], sp[2])
+        let phase = i.to_f32() * 1.13
+        let speed = 0.65 + (i % 4u64).to_f32() * 0.16
+        let u = t * speed + phase
+        let x = cx + u.cos() * rad + (u * 2.1).sin() * 0.45
+        let z = cz + (u * 0.9).sin() * rad * 0.85
+        let y = ground_h(x, z) + 0.85 + (u * 2.6 + phase).sin() * 0.38
+        let vx = -u.sin() * rad + (u * 2.1).cos() * 0.95
+        let vz = (u * 0.9).cos() * rad * 0.76
+        let yaw = std.f32.atan2(-vx, -vz) + PI
+        let flap = 0.25 + (t * (11.5 + (i % 3u64).to_f32() * 1.8) + phase).sin() * 0.68
+        let col = if i % 3u64 == 0u64 { kit.rgb(0xFFD23F) } else if i % 3u64 == 1u64 { kit.rgb(0xF78AB0) } else { kit.rgb(0x8FD3F2) }
+        let at = kit.vec3(x, y, z)
+        let body = along_y(yaw)
+        p.add(kit.Thing { shape: .Own(M_WING), at, size: kit.vec3(0.75, 0.75, 0.75), turn: body.then(kit.turn_about(kit.AHEAD, flap)), color: col, casts: false })
+        p.add(kit.Thing { shape: .Own(M_WING), at, size: kit.vec3(0.75, 0.75, 0.75), turn: body.then(kit.turn_about(kit.UP, PI)).then(kit.turn_about(kit.AHEAD, flap)), color: col, casts: false })
+    }
+}

@@ -1,0 +1,554 @@
+/// Dino Valley: the shape of the open habitat (Phase 4). Pure maths, ported from the Clay
+/// Dino Builder's `src/habitat/ground.ts`: analytic ground height, the lake bowl, footpaths, the
+/// deterministic placement of trees, plants, rocks, landmarks and clouds, and the circle colliders.
+/// Everything here is f32 and fixed-seed, so every run lays out the same valley.
+namespace game
+
+const WORLD_R: f32 = 74.0
+const WATER_Y: f32 = 0.5
+const LAKE_X: f32 = -16.0
+const LAKE_Z: f32 = -16.0
+const LAKE_RX: f32 = 25.0
+const LAKE_RZ: f32 = 21.0
+const FOREST_X: f32 = 28.0
+const FOREST_Z: f32 = -19.0
+const FOREST_R: f32 = 15.5
+const SPAWN_X: f32 = 2.0
+const SPAWN_Z: f32 = 18.0
+/// ORC yaw: 0 looks ahead (-z), positive turns left. Clay's 1.22 faced the same way in its own counting.
+const SPAWN_YAW: f32 = -0.348
+const HERO_TREE_X: f32 = 19.5
+const HERO_TREE_Z: f32 = -6.0
+const TREX_HOME_X: f32 = 20.9
+const TREX_HOME_Z: f32 = -4.6
+const TRIKE_HOME_X: f32 = 9.5
+const TRIKE_HOME_Z: f32 = 3.5
+const STEG_HOME_X: f32 = -9.0
+const STEG_HOME_Z: f32 = 9.0
+const ARCH_X: f32 = 26.5
+const ARCH_Z: f32 = -13.5
+const ARCH_RY: f32 = -0.82
+
+// ---------- prop kinds ----------
+const P_TREE_ROUND: u32 = 0
+const P_TREE_PINE: u32 = 1
+const P_TREE_BIRCH: u32 = 2
+const P_TREE_BLOSSOM: u32 = 3
+const P_BUSH: u32 = 4
+const P_BUSH_BERRY: u32 = 5
+const P_FERN: u32 = 6
+const P_GRASS: u32 = 7
+const P_ROCK_A: u32 = 8
+const P_ROCK_BIG: u32 = 9
+const P_LOG: u32 = 10
+const P_REED: u32 = 11
+const P_LILY_PAD: u32 = 12
+const P_FLOWER_PINK: u32 = 13
+const P_FLOWER_SUN: u32 = 14
+const P_FLOWER_WHITE: u32 = 15
+const P_MUSHROOM: u32 = 16
+const P_CLOUD: u32 = 17
+const P_DOCK: u32 = 18
+const P_STONE_ARCH: u32 = 19
+const P_SIGNPOST: u32 = 20
+const P_STEPPING_STONE: u32 = 21
+const P_PEBBLE_CLUSTER: u32 = 22
+const P_SEAWEED: u32 = 23
+const P_CORAL_ROCK: u32 = 24
+
+/// One placed piece of scenery. `y` is its world height already (on the ground, or fixed).
+@derive(Copy)
+pub struct Prop {
+    pub kind: u32
+    pub x: f32
+    pub z: f32
+    pub s: f32
+    pub ry: f32
+    pub y: f32
+    /// Circle radius in metres that stops the player, 0 for walk-through.
+    pub collide: f32
+}
+
+@derive(Copy)
+pub struct Collider { pub x: f32, pub z: f32, pub r: f32 }
+
+pub struct Layout {
+    pub props: Vec<Prop>
+    pub colliders: Vec<Collider>
+    pub bubbles: Vec<kit.Vec3>
+    pub dock_x: f32
+    pub dock_z: f32
+    pub dock_ry: f32
+    pub sarc_x: f32
+    pub sarc_z: f32
+    pub brachio_x: f32
+    pub brachio_z: f32
+}
+
+// ---------- the ground ----------
+fn h01(t: f32) -> f32 { if t < 0.0 { 0.0 } else if t > 1.0 { 1.0 } else { t } }
+
+/// Smooth 0..1 ramp between e0 and e1 (e0 may be larger than e1).
+pub fn smooth_ramp(e0: f32, e1: f32, x: f32) -> f32 {
+    let t = h01((x - e0) / (e1 - e0))
+    t * t * (3.0 - 2.0 * t)
+}
+
+fn lerp_f(a: f32, b: f32, t: f32) -> f32 { a + (b - a) * t }
+
+/// Normalised elliptical distance from the lake centre (less than 1 is inside the lake bowl).
+pub fn lake_d(x: f32, z: f32) -> f32 {
+    let dx = (x - LAKE_X) / LAKE_RX
+    let dz = (z - LAKE_Z) / LAKE_RZ
+    let d = (dx * dx + dz * dz).sqrt()
+    let a = std.f32.atan2(dz, dx)
+    let wob = 0.05 * (a * 3.0 + 0.7).sin() + 0.03 * (a * 5.0 - 1.1).sin()
+    d + wob * smooth_ramp(0.25, 0.9, d)
+}
+
+/// Ground height in metres at world (x, z).
+pub fn ground_h(x: f32, z: f32) -> f32 {
+    let rolling = 0.55 * (x * 0.085 + 1.7).sin() * (z * 0.07 - 0.6).cos()
+        + 0.4 * ((x + z) * 0.06 + 0.3).sin()
+        + 0.22 * ((x * 0.5 - z) * 0.1).cos()
+    let h = 1.9 + rolling
+    // Soft mound under the forest grove and a gentler rise under the meadow.
+    let fx = x - FOREST_X
+    let fz = z - FOREST_Z
+    let fd = (fx * fx + fz * fz).sqrt()
+    h += 0.9 * smooth_ramp(FOREST_R + 3.0, FOREST_R - 9.0, fd)
+    // Lake bowl: under water level in the middle, sloping shore all around.
+    let d = lake_d(x, z)
+    h -= 6.8 * smooth_ramp(1.14, 0.32, d)
+    // Ring of grassy hills around the valley rim, then a tall closed wall.
+    let r = (x * x + z * z).sqrt()
+    let ang = std.f32.atan2(z, x)
+    let rim = 11.5 * (0.82 + 0.18 * (ang * 5.0 + 0.4).sin())
+    h += rim * smooth_ramp(56.0, 76.0, r)
+    h += 9.0 * smooth_ramp(71.0, 78.0, r)
+    h
+}
+
+pub fn water_depth_at(x: f32, z: f32) -> f32 { WATER_Y - ground_h(x, z) }
+
+fn seg_dist(px: f32, pz: f32, ax: f32, az: f32, bx: f32, bz: f32) -> f32 {
+    let abx = bx - ax
+    let abz = bz - az
+    let len2 = abx * abx + abz * abz
+    let t = if len2 > 0.0001 { h01(((px - ax) * abx + (pz - az) * abz) / len2) } else { 0.0 }
+    let dx = px - (ax + abx * t)
+    let dz = pz - (az + abz * t)
+    (dx * dx + dz * dz).sqrt()
+}
+
+/// The meadow footpaths as segments (x0, z0, x1, z1).
+const PATH_SEGS: [[f32; 4]; 8] = [
+    [2.0, 17.5, 4.2, 11.8], [4.2, 11.8, 10.5, 5.2], [10.5, 5.2, 16.2, -1.8], [16.2, -1.8, 21.5, -8.5],
+    [21.5, -8.5, 26.5, -13.5], [4.2, 11.8, -1.4, 8.6], [-1.4, 8.6, -6.5, 5.2], [2.0, 17.5, 4.2, 11.8],
+]
+
+/// Distance in metres to the winding meadow footpath network.
+pub fn path_dist(x: f32, z: f32) -> f32 {
+    let d = 99.0
+    for i in 0..PATH_SEGS.len() {
+        let s = PATH_SEGS[i]
+        d = d.min(seg_dist(x, z, s[0], s[1], s[2], s[3]))
+    }
+    d
+}
+
+/// Friendly place at (x, z), as the Dino Book's photo captions name it: ALBUM_PLACES index.
+pub fn place_code(x: f32, z: f32) -> u32 {
+    let d = lake_d(x, z)
+    if d < 1.02 && water_depth_at(x, z) > 0.9 { return 0 }
+    if d < 1.2 { return 1 }
+    let fdx = x - FOREST_X
+    let fdz = z - FOREST_Z
+    if (fdx * fdx + fdz * fdz).sqrt() < FOREST_R + 5.0 { return 2 }
+    let r = (x * x + z * z).sqrt()
+    if r > 50.0 { return 3 }
+    4
+}
+
+/// Walks outward from the lake centre along an angle until ground reaches targetH.
+fn find_shore(angle: f32, target_h: f32) -> (f32, f32) {
+    let cx = angle.cos()
+    let cz = angle.sin()
+    let t: f32 = 0.0
+    while t < 40.0 {
+        let x = LAKE_X + cx * t
+        let z = LAKE_Z + cz * t
+        if ground_h(x, z) >= target_h { return (x, z) }
+        t += 0.25
+    }
+    (LAKE_X + cx * 24.0, LAKE_Z + cz * 24.0)
+}
+
+/// An ORC yaw that turns ahead (-z) toward (dx, dz).
+pub fn yaw_to(dx: f32, dz: f32) -> f32 {
+    if dx.abs() + dz.abs() < 0.00001 { return 0.0 }
+    std.f32.atan2(-dx, -dz)
+}
+
+// ---------- fixed-seed dice ----------
+struct Rng { seed: u64 }
+
+fn rnd(mut r: Rng) -> f32 {
+    r.seed = (r.seed * 1664525u64 + 1013904223u64) % 4294967296u64
+    r.seed.to_f32() / 4294967296.0
+}
+fn rr(mut r: Rng, a: f32, b: f32) -> f32 { a + (b - a) * rnd(mut r) }
+
+fn gap_to(props: Vec<Prop>, kinds: [u32], x: f32, z: f32) -> f32 {
+    let best = 1000000.0
+    for p in props {
+        for k in kinds {
+            if p.kind == k {
+                let dx = p.x - x
+                let dz = p.z - z
+                let d = (dx * dx + dz * dz).sqrt()
+                if d < best { best = d }
+            }
+        }
+    }
+    best
+}
+
+fn land_ok(x: f32, z: f32, margin: f32) -> bool {
+    ground_h(x, z) > WATER_Y + margin && (x * x + z * z).sqrt() < WORLD_R - 8.0 && lake_d(x, z) > 1.03
+}
+
+struct Builder {
+    props: Vec<Prop> = []
+    colliders: Vec<Collider> = []
+}
+
+fn add_prop(mut b: Builder, kind: u32, x: f32, z: f32, s: f32, ry: f32, fixed: bool, y: f32, collide: f32) {
+    let at_y = if fixed { y } else { ground_h(x, z) - 0.03 }
+    b.props.push(Prop { kind, x, z, s, ry, y: at_y, collide })
+    if collide > 0.0 { b.colliders.push(Collider { x, z, r: collide * s }) }
+}
+
+const TREE_KINDS: [u32; 4] = [0, 1, 2, 3]
+const FLOWER_KINDS: [u32; 3] = [13, 14, 15]
+
+fn place_trees(mut b: Builder, mut r: Rng, kind: u32, count: u32, cx: f32, cz: f32, r_min: f32, r_max: f32, s_min: f32, s_max: f32, gap: f32, margin: f32, collide: f32) {
+    let placed = 0u32
+    let tries = 0u32
+    while placed < count && tries < count * 45u32 {
+        tries += 1
+        let a = rnd(mut r) * std.f32.TAU
+        let rad = rr(mut r, r_min * r_min, r_max * r_max).sqrt()
+        let x = cx + a.cos() * rad
+        let z = cz + a.sin() * rad
+        if !land_ok(x, z, margin) { continue }
+        if path_dist(x, z) < 2.8 { continue }
+        let dsp = ((x - SPAWN_X) * (x - SPAWN_X) + (z - SPAWN_Z) * (z - SPAWN_Z)).sqrt()
+        if dsp < 8.5 { continue }
+        if gap_to(b.props, TREE_KINDS, x, z) < gap { continue }
+        if ((x - TRIKE_HOME_X) * (x - TRIKE_HOME_X) + (z - TRIKE_HOME_Z) * (z - TRIKE_HOME_Z)).sqrt() < 5.0 { continue }
+        if ((x - STEG_HOME_X) * (x - STEG_HOME_X) + (z - STEG_HOME_Z) * (z - STEG_HOME_Z)).sqrt() < 5.0 { continue }
+        if ((x - TREX_HOME_X) * (x - TREX_HOME_X) + (z - TREX_HOME_Z) * (z - TREX_HOME_Z)).sqrt() < 4.5 { continue }
+        if ((x - 26.5) * (x - 26.5) + (z + 13.5) * (z + 13.5)).sqrt() < 4.6 { continue }
+        let dock_x = find_shore(1.16, WATER_Y - 0.12)
+        if ((x - dock_x.0) * (x - dock_x.0) + (z - dock_x.1) * (z - dock_x.1)).sqrt() < 4.6 { continue }
+        let ss = rr(mut r, s_min, s_max)
+        let ry = rnd(mut r) * std.f32.TAU
+        add_prop(mut b, kind, x, z, ss, ry, false, 0.0, collide)
+        placed += 1
+    }
+}
+
+const ROCK_SPOTS: [[f32; 3]; 14] = [
+    [13.5, 9.5, 1.0], [-15.0, 12.0, 0.85], [7.5, -1.5, 0.8], [-2.5, 26.0, 0.9], [23.0, 9.0, 0.8], [-24.0, 24.0, 1.0], [8.0, 30.0, 0.85],
+    [5.5, -10.5, 0.9], [-6.0, -36.0, 0.9], [-33.0, -2.0, 0.95], [34.0, 4.0, 0.9], [-12.0, -42.0, 0.85], [30.0, -40.0, 0.95], [42.0, -14.0, 0.85],
+]
+const BIG_ROCKS: [[f32; 3]; 5] = [[-26.0, 8.0, 1.0], [16.0, 24.0, 0.85], [36.0, -8.0, 0.95], [-4.0, -34.0, 0.9], [-34.0, -30.0, 0.9]]
+const LOG_SPOTS: [[f32; 4]; 3] = [[13.2, -1.6, 0.92, 0.55], [-17.5, 20.5, 0.9, 2.3], [6.5, -23.5, 0.85, 4.0]]
+const STEP_SPOTS: [[f32; 4]; 7] = [
+    [-0.2, 9.2, 0.85, 0.4], [-2.5, 7.8, 0.9, 1.2], [-4.8, 6.2, 0.88, 2.1], [-6.2, 4.8, 0.92, 0.7],
+    [5.8, 9.8, 0.82, 1.9], [8.5, 7.2, 0.86, 0.3], [12.4, 2.8, 0.84, 2.6],
+]
+const WELCOME_FLOWERS: [[f32; 3]; 10] = [
+    [0.1, 14.8, 0.88], [5.1, 14.6, 0.92], [5.8, 13.7, 0.82], [-0.9, 15.8, 0.86], [-2.6, 14.7, 0.94],
+    [6.6, 13.0, 0.84], [-0.4, 12.3, 0.9], [-3.4, 12.2, 0.84], [1.6, 11.4, 0.86], [7.8, 14.0, 0.9],
+]
+const WELCOME_GRASS: [[f32; 3]; 11] = [
+    [0.6, 15.8, 1.2], [5.4, 15.8, 1.25], [-1.5, 14.0, 1.2], [6.4, 14.5, 1.1], [-3.0, 15.6, 1.15], [0.2, 11.1, 1.1],
+    [6.8, 12.2, 1.2], [4.9, 16.4, 1.05], [-0.7, 17.2, 1.1], [-4.2, 12.6, 1.15], [8.1, 11.6, 1.15],
+]
+
+/// Where fluttering butterflies circle, and how wide.
+pub const BUTTERFLY_SPOTS: [[f32; 3]; 10] = [
+    [1.5, 13.5, 2.2], [-1.8, 12.5, 2.0], [6.2, 13.2, 2.1], [8.8, 5.0, 2.8], [15.5, -2.0, 2.6],
+    [-6.0, 7.5, 2.4], [-12.0, 11.0, 2.6], [22.0, -11.0, 2.5], [3.0, -4.0, 2.8], [12.0, 14.0, 2.4],
+]
+
+/// Lays out the whole valley, exactly as the Clay game's ground.ts did (same seed, same order).
+pub fn lay_out() -> Layout {
+    let b = Builder {}
+    let r = Rng { seed: 20260611u64 }
+    let bubbles: Vec<kit.Vec3> = []
+
+    // ---- hero landmarks ----
+    add_prop(mut b, P_TREE_ROUND, HERO_TREE_X, HERO_TREE_Z, 1.32, 0.6, false, 0.0, 0.82)
+    let dshore = find_shore(1.16, WATER_Y - 0.12)
+    let (dock_x, dock_z) = dshore
+    let dlx = LAKE_X - dock_x
+    let dlz = LAKE_Z - dock_z
+    let dl = (dlx * dlx + dlz * dlz).sqrt()
+    let fwd_x = dlx / dl
+    let fwd_z = dlz / dl
+    let dock_ry = yaw_to(fwd_x, fwd_z)
+    add_prop(mut b, P_DOCK, dock_x, dock_z, 1.0, dock_ry, true, WATER_Y - 0.05, 0.0)
+    // The two front mooring posts are solid so players walk beside or jump cleanly off the shore.
+    b.colliders.push(Collider { x: dock_x + fwd_x * 2.3 + fwd_z * 1.08, z: dock_z + fwd_z * 2.3 - fwd_x * 1.08, r: 0.28 })
+    b.colliders.push(Collider { x: dock_x + fwd_x * 2.3 - fwd_z * 1.08, z: dock_z + fwd_z * 2.3 + fwd_x * 1.08, r: 0.28 })
+    add_prop(mut b, P_SIGNPOST, 5.8, 12.6, 0.96, -0.55, false, 0.0, 0.28)
+    add_prop(mut b, P_STONE_ARCH, ARCH_X, ARCH_Z, 1.05, ARCH_RY, false, 0.0, 0.0)
+    let arch_x = ARCH_RY.cos()
+    let arch_z = -ARCH_RY.sin()
+    b.colliders.push(Collider { x: ARCH_X - arch_x * 2.15, z: ARCH_Z - arch_z * 2.15, r: 0.88 })
+    b.colliders.push(Collider { x: ARCH_X + arch_x * 2.15, z: ARCH_Z + arch_z * 2.15, r: 0.88 })
+
+    // ---- trees: the forest grove, the scattered meadow trees, the rim silhouettes ----
+    place_trees(mut b, mut r, P_TREE_ROUND, 10, FOREST_X, FOREST_Z, 2.0, FOREST_R, 1.05, 1.48, 3.4, 0.35, 0.62)
+    place_trees(mut b, mut r, P_TREE_PINE, 9, FOREST_X, FOREST_Z, 2.0, FOREST_R, 1.0, 1.45, 3.0, 0.35, 0.5)
+    place_trees(mut b, mut r, P_TREE_BIRCH, 7, FOREST_X, FOREST_Z, 2.5, FOREST_R, 1.0, 1.3, 3.0, 0.35, 0.42)
+    place_trees(mut b, mut r, P_TREE_BLOSSOM, 4, FOREST_X, FOREST_Z, 3.0, FOREST_R + 2.5, 0.95, 1.25, 4.0, 0.35, 0.5)
+    place_trees(mut b, mut r, P_TREE_ROUND, 5, 0.0, 0.0, 12.0, 46.0, 0.95, 1.3, 7.2, 0.45, 0.62)
+    place_trees(mut b, mut r, P_TREE_BIRCH, 4, 0.0, 0.0, 10.0, 44.0, 0.95, 1.2, 6.8, 0.45, 0.42)
+    place_trees(mut b, mut r, P_TREE_BLOSSOM, 4, LAKE_X, LAKE_Z, LAKE_RX + 1.0, LAKE_RX + 7.0, 0.92, 1.22, 6.2, 0.55, 0.5)
+    place_trees(mut b, mut r, P_TREE_PINE, 8, 0.0, 0.0, 40.0, 56.0, 1.05, 1.5, 5.2, 0.5, 0.5)
+    for i in 0..42u32 {
+        let a = i.to_f32() / 42.0 * std.f32.TAU + rr(mut r, -0.06, 0.06)
+        let rad = if i % 2u32 == 0 { rr(mut r, 50.0, 57.0) } else { rr(mut r, 56.0, 63.0) }
+        let x = a.cos() * rad
+        let z = a.sin() * rad
+        if lake_d(x, z) < 1.16 { continue }
+        let pick = i % 5u32
+        let kind = if pick == 0 || pick == 2 { P_TREE_PINE } else if pick == 1 || pick == 3 { P_TREE_ROUND } else { P_TREE_BLOSSOM }
+        add_prop(mut b, kind, x, z, rr(mut r, 1.35, 2.05), rnd(mut r) * std.f32.TAU, false, 0.0, 0.0)
+    }
+    for i in 0..16u32 {
+        let a = i.to_f32() / 16.0 * std.f32.TAU + rr(mut r, -0.14, 0.14)
+        let rad = rr(mut r, 52.0, 62.0)
+        let x = a.cos() * rad
+        let z = a.sin() * rad
+        if lake_d(x, z) < 1.14 { continue }
+        add_prop(mut b, P_ROCK_BIG, x, z, rr(mut r, 1.25, 1.95), rnd(mut r) * std.f32.TAU, false, 0.0, 0.0)
+    }
+
+    // ---- bushes, ferns and mushrooms ----
+    for i in 0..30u32 {
+        let t = 0u32
+        while t < 30u32 {
+            t += 1
+            let near_forest = i < 14u32
+            let a = rnd(mut r) * std.f32.TAU
+            let cx = if near_forest { FOREST_X } else { 0.0 }
+            let cz = if near_forest { FOREST_Z } else { 0.0 }
+            let rad = if near_forest { rr(mut r, FOREST_R - 5.0, FOREST_R + 4.0) } else { rr(mut r, 8.0, 46.0) }
+            let x = cx + a.cos() * rad
+            let z = cz + a.sin() * rad
+            if !land_ok(x, z, 0.35) || path_dist(x, z) < 2.2 || gap_to(b.props, [4, 5], x, z) < 2.3 || gap_to(b.props, TREE_KINDS, x, z) < 1.5 { continue }
+            if ((x - TREX_HOME_X) * (x - TREX_HOME_X) + (z - TREX_HOME_Z) * (z - TREX_HOME_Z)).sqrt() < 3.6 { continue }
+            let kind = if i % 3u32 == 0 { P_BUSH_BERRY } else { P_BUSH }
+            add_prop(mut b, kind, x, z, rr(mut r, 0.85, 1.35), rnd(mut r) * std.f32.TAU, false, 0.0, 0.5)
+            break
+        }
+    }
+    for i in 0..44u32 {
+        let a = rnd(mut r) * std.f32.TAU
+        let rad = rnd(mut r).sqrt() * (FOREST_R + 2.5)
+        let x = FOREST_X + a.cos() * rad
+        let z = FOREST_Z + a.sin() * rad
+        if !land_ok(x, z, 0.3) || path_dist(x, z) < 1.6 { continue }
+        if i < 22u32 {
+            if gap_to(b.props, TREE_KINDS, x, z) > 0.95 {
+                add_prop(mut b, P_FERN, x, z, rr(mut r, 0.85, 1.3), rnd(mut r) * std.f32.TAU, false, 0.0, 0.0)
+            }
+        } else if gap_to(b.props, TREE_KINDS, x, z) < 2.6 {
+            add_prop(mut b, P_MUSHROOM, x, z, rr(mut r, 0.75, 1.15), rnd(mut r) * std.f32.TAU, false, 0.0, 0.0)
+        }
+    }
+    add_prop(mut b, P_MUSHROOM, HERO_TREE_X - 1.25, HERO_TREE_Z + 0.9, 0.95, 0.5, false, 0.0, 0.0)
+    add_prop(mut b, P_FERN, HERO_TREE_X + 1.3, HERO_TREE_Z - 1.1, 1.1, 1.8, false, 0.0, 0.0)
+    add_prop(mut b, P_MUSHROOM, ARCH_X - 2.6, ARCH_Z + 1.5, 1.05, 2.2, false, 0.0, 0.0)
+    add_prop(mut b, P_MUSHROOM, ARCH_X + 2.5, ARCH_Z - 1.4, 0.9, 0.9, false, 0.0, 0.0)
+    add_prop(mut b, P_FERN, ARCH_X - 3.1, ARCH_Z + 0.4, 1.15, 0.4, false, 0.0, 0.0)
+    add_prop(mut b, P_FERN, ARCH_X + 3.0, ARCH_Z - 0.5, 1.1, 2.7, false, 0.0, 0.0)
+
+    // ---- rocks, logs, stepping stones and shore pebbles ----
+    for i in 0..ROCK_SPOTS.len() {
+        let sp = ROCK_SPOTS[i]
+        let (x, z) = (sp[0], sp[1])
+        if land_ok(x, z, 0.1) && path_dist(x, z) > 2.0 {
+            add_prop(mut b, P_ROCK_A, x, z, sp[2], rnd(mut r) * std.f32.TAU, false, 0.0, 0.62)
+        }
+    }
+    for i in 0..BIG_ROCKS.len() {
+        let sp = BIG_ROCKS[i]
+        add_prop(mut b, P_ROCK_BIG, sp[0], sp[1], sp[2], rnd(mut r) * std.f32.TAU, false, 0.0, 1.05)
+    }
+    for i in 0..LOG_SPOTS.len() {
+        let sp = LOG_SPOTS[i]
+        let (x, z, sc, ry) = (sp[0], sp[1], sp[2], sp[3])
+        add_prop(mut b, P_LOG, x, z, sc, ry, true, ground_h(x, z) + 0.01 * sc, 0.0)
+        let dx = ry.cos()
+        let dz = -ry.sin()
+        for k in -1..=1i32 {
+            let kf = k.to_f32()
+            b.colliders.push(Collider { x: x + dx * kf * 0.85 * sc, z: z + dz * kf * 0.85 * sc, r: 0.36 * sc })
+        }
+    }
+    for i in 0..STEP_SPOTS.len() {
+        let sp = STEP_SPOTS[i]
+        add_prop(mut b, P_STEPPING_STONE, sp[0], sp[1], sp[2], sp[3], false, 0.0, 0.0)
+    }
+    for i in 0..24u32 {
+        let a = i.to_f32() / 24.0 * std.f32.TAU + rr(mut r, -0.1, 0.1)
+        let sh = find_shore(a, WATER_Y + rr(mut r, -0.35, 0.35))
+        add_prop(mut b, P_PEBBLE_CLUSTER, sh.0, sh.1, rr(mut r, 0.75, 1.25), rnd(mut r) * std.f32.TAU, false, 0.0, 0.0)
+    }
+
+    // ---- lake flora and the underwater reef ----
+    for i in 0..30u32 {
+        let a = i.to_f32() / 30.0 * std.f32.TAU + rr(mut r, -0.08, 0.08)
+        let dir_x = a.cos()
+        let dir_z = a.sin()
+        let step: f32 = 12.0
+        while step < 34.0 {
+            let x = LAKE_X + dir_x * step
+            let z = LAKE_Z + dir_z * step
+            let h = ground_h(x, z)
+            let d = lake_d(x, z)
+            if d < 1.08 && d > 0.86 && h > WATER_Y - 0.55 && h < WATER_Y + 0.45 {
+                if ((x - dock_x) * (x - dock_x) + (z - dock_z) * (z - dock_z)).sqrt() > 3.2 {
+                    add_prop(mut b, P_REED, x, z, rr(mut r, 0.85, 1.25), rnd(mut r) * std.f32.TAU, false, 0.0, 0.0)
+                }
+                break
+            }
+            step += 0.2
+        }
+    }
+    for i in 0..24u32 {
+        let a = rr(mut r, 0.0, std.f32.TAU)
+        let d = rr(mut r, 0.56, 0.86)
+        let x = LAKE_X + a.cos() * LAKE_RX * d
+        let z = LAKE_Z + a.sin() * LAKE_RZ * d
+        let wd = water_depth_at(x, z)
+        if wd > 0.35 && wd < 2.2 {
+            if ((x - dock_x) * (x - dock_x) + (z - dock_z) * (z - dock_z)).sqrt() > 3.2 {
+                add_prop(mut b, P_LILY_PAD, x, z, rr(mut r, 0.85, 1.35), rnd(mut r) * std.f32.TAU, true, WATER_Y + 0.015, 0.0)
+            }
+        }
+    }
+    for i in 0..12u32 {
+        let a = i.to_f32() / 12.0 * std.f32.TAU + rr(mut r, -0.18, 0.18)
+        let d = rr(mut r, 0.28, 0.72)
+        let x = LAKE_X + a.cos() * LAKE_RX * d
+        let z = LAKE_Z + a.sin() * LAKE_RZ * d
+        if water_depth_at(x, z) > 1.8 {
+            add_prop(mut b, P_CORAL_ROCK, x, z, rr(mut r, 0.85, 1.45), rnd(mut r) * std.f32.TAU, false, 0.0, 0.0)
+            if i % 2u32 == 0 { bubbles.push(kit.vec3(x, ground_h(x, z) + 0.8, z)) }
+        }
+    }
+    for i in 0..28u32 {
+        let a = rr(mut r, 0.0, std.f32.TAU)
+        let d = rr(mut r, 0.2, 0.82)
+        let x = LAKE_X + a.cos() * LAKE_RX * d
+        let z = LAKE_Z + a.sin() * LAKE_RZ * d
+        if water_depth_at(x, z) > 1.45 {
+            add_prop(mut b, P_SEAWEED, x, z, rr(mut r, 0.75, 1.35), rnd(mut r) * std.f32.TAU, false, 0.0, 0.0)
+        }
+    }
+
+    // ---- wildflowers and meadow grass ----
+    for i in 0..76u32 {
+        let a = rnd(mut r) * std.f32.TAU
+        let rad = rr(mut r, 5.5, 46.0)
+        let x = a.cos() * rad
+        let z = a.sin() * rad
+        if !land_ok(x, z, 0.4) || path_dist(x, z) < 1.85 { continue }
+        if gap_to(b.props, TREE_KINDS, x, z) < 1.25 || gap_to(b.props, FLOWER_KINDS, x, z) < 0.45 { continue }
+        if ((x - SPAWN_X) * (x - SPAWN_X) + (z - SPAWN_Z) * (z - SPAWN_Z)).sqrt() < 4.5 { continue }
+        add_prop(mut b, FLOWER_KINDS[(i % 3u32).to_u64()], x, z, rr(mut r, 0.72, 1.08), rnd(mut r) * std.f32.TAU, false, 0.0, 0.0)
+    }
+    for i in 0..190u32 {
+        let a = rnd(mut r) * std.f32.TAU
+        let rad = rnd(mut r).sqrt() * 56.0
+        let x = a.cos() * rad
+        let z = a.sin() * rad
+        if !land_ok(x, z, 0.22) || path_dist(x, z) < 1.65 { continue }
+        if gap_to(b.props, [7], x, z) < 0.72 { continue }
+        add_prop(mut b, P_GRASS, x, z, rr(mut r, 0.85, 1.45), rnd(mut r) * std.f32.TAU, false, 0.0, 0.0)
+    }
+
+    // ---- puffy clouds drifting across the morning sky ----
+    for i in 0..11u32 {
+        let a = i.to_f32() / 11.0 * std.f32.TAU + rr(mut r, -0.22, 0.22)
+        let rad = rr(mut r, 18.0, 66.0)
+        add_prop(mut b, P_CLOUD, a.cos() * rad, a.sin() * rad, rr(mut r, 2.2, 3.6), rnd(mut r) * std.f32.TAU, true, rr(mut r, 26.0, 40.0), 0.0)
+    }
+
+    // ---- the welcome cluster framing the spawn view toward path, dock, lake and forest ----
+    add_prop(mut b, P_TREE_BLOSSOM, -2.4, 10.6, 1.12, 0.4, false, 0.0, 0.62)
+    add_prop(mut b, P_TREE_BIRCH, 9.0, 12.6, 1.14, 1.9, false, 0.0, 0.6)
+    add_prop(mut b, P_BUSH, 6.8, 10.8, 0.96, 0.8, false, 0.0, 0.45)
+    add_prop(mut b, P_BUSH_BERRY, -4.8, 13.8, 0.96, 2.1, false, 0.0, 0.4)
+    add_prop(mut b, P_ROCK_A, 7.6, 15.2, 1.12, 0.7, false, 0.0, 0.62 * 1.12)
+    for i in 0..WELCOME_FLOWERS.len() {
+        let f = WELCOME_FLOWERS[i]
+        add_prop(mut b, FLOWER_KINDS[(i % 3u64)], f[0], f[1], f[2], i.to_f32() * 1.37, false, 0.0, 0.0)
+    }
+    for i in 0..WELCOME_GRASS.len() {
+        let g = WELCOME_GRASS[i]
+        add_prop(mut b, P_GRASS, g[0], g[1], g[2], i.to_f32() * 0.91, false, 0.0, 0.0)
+    }
+
+    let sarc = find_shore(0.9, WATER_Y + 0.18)
+    let brach = find_shore(3.25, 2.1)
+    Layout {
+        props: b.props
+        colliders: b.colliders
+        bubbles
+        dock_x
+        dock_z
+        dock_ry
+        sarc_x: sarc.0
+        sarc_z: sarc.1
+        brachio_x: brach.0
+        brachio_z: brach.1
+    }
+}
+
+/// Pushes a circle at (x, z) out of tree trunks, rocks and logs, and keeps it inside the valley.
+pub fn resolve_at(layout: Layout, x: f32, z: f32, radius: f32) -> (f32, f32) {
+    let px = x
+    let pz = z
+    for c in layout.colliders {
+        let dx = px - c.x
+        let dz = pz - c.z
+        let min = c.r + radius
+        let d2 = dx * dx + dz * dz
+        if d2 < min * min {
+            let d = d2.sqrt()
+            if d < 0.0001 {
+                px += min
+            } else {
+                let k = min / d
+                px = c.x + dx * k
+                pz = c.z + dz * k
+            }
+        }
+    }
+    let r = (px * px + pz * pz).sqrt()
+    let max_r = WORLD_R - 9.0
+    if r > max_r {
+        let k = max_r / r
+        px *= k
+        pz *= k
+    }
+    (px, pz)
+}

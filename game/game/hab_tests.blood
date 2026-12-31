@@ -1,0 +1,23 @@
+namespace game
+
+test "valley ground, lake and places" {
+    assert ground_h(SPAWN_X, SPAWN_Z) > 1.2
+    assert ground_h(LAKE_X, LAKE_Z) < -3.0
+    assert water_depth_at(LAKE_X, LAKE_Z) > 4.0
+    assert place_code(LAKE_X, LAKE_Z) == 0
+    assert place_code(SPAWN_X, SPAWN_Z) == 4
+    assert lake_d(LAKE_X, LAKE_Z) < 0.2
+    let l = lay_out()
+    assert l.props.len() > 400
+    assert l.colliders.len() > 60
+    let (px, pz) = resolve_at(l, l.dock_x, l.dock_z, 0.42)
+    assert (px * px + pz * pz).sqrt() < 90.0
+}
+
+test "valley door opens once a dino is built" {
+    let r = kit.run<Play>(1, 0)
+    assert built_count(r.game) == 0
+    let r2 = kit.run<Play>(1, 0)
+    r2.game.built = 1
+    assert built_count(r2.game) == 1
+}

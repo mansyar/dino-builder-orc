@@ -18,6 +18,9 @@ const JUMP: u32 = 4
 const RESTART: u32 = 5
 const BEGIN: u32 = 6
 const BOOK: u32 = 7
+const RUN: u32 = 8
+const DIVE: u32 = 9
+const PHOTO: u32 = 10
 
 /// Sound names in about(), in declaration order, for `s.play(.Own(k), ...)`.
 const S_CLICK: u32 = 0
@@ -29,6 +32,15 @@ const S_THUD: u32 = 5
 const S_TICK: u32 = 6
 const S_CLACK: u32 = 7
 const S_STAR: u32 = 8
+const S_STEP: u32 = 9
+const S_HOP: u32 = 10
+const S_SPLASH: u32 = 11
+const S_BUBBLE: u32 = 12
+const S_CHIME: u32 = 13
+const S_DISCOVER: u32 = 14
+const S_PHOTO: u32 = 15
+const S_AMB_WIND: u32 = 16
+const S_AMB_UNDER: u32 = 17
 
 const TURN_AROUND: f32 = 3.1415927
 /// The play mat's top is at y = 0.00.
@@ -179,6 +191,13 @@ pub struct Play {
     /// Which screen the book was opened from, and the page shown.
     album_from: u32 = 0
     album_page: u32 = 0
+    // ----- Dino Valley -----
+    /// The valley's scenery (hab_ground.blood), built when the valley is entered.
+    props: Vec<Prop> = []
+    cols: Vec<Collider> = []
+    /// The dinos in the valley (Phase 5 fills this).
+    mobs: Vec<Creature> = []
+    hab: Hab = Hab {}
 }
 
 fn begins(seed: u64, detail: u32) -> Play {
@@ -232,6 +251,9 @@ impl kit.Game for Play {
             .action("restart", ["KeyR"])
             .action("begin", ["Enter", "Mouse0"])
             .action("book", ["KeyB"])
+            .action("run", ["ShiftLeft", "ShiftRight"])
+            .action("dive", ["KeyC", "ArrowDown"])
+            .action("photo", ["KeyP"])
             .recipe("sfx_click", kit.once(0.08).strike(kit.Strike { of: .Wood, hz: 430.0, ring: 0.04, bright: 0.5, loud: 0.35 }).strike(kit.Strike { at: 0.012, of: .Wood, hz: 690.0, ring: 0.03, bright: 0.55, loud: 0.2 }).air(kit.Air { hz: 1400.0, down: 0.04, narrow: 0.9, loud: 0.45 }))
             .recipe("sfx_pop", kit.once(0.14).slide(kit.Slide { hz: 760.0, to: 240.0, within: 0.05, up: 0.002, down: 0.10, rich: 0.35, loud: 0.7 }).air(kit.Air { hz: 1600.0, down: 0.03, narrow: 1.2, loud: 0.3 }))
             .recipe("sfx_roar", kit.once(0.9).slide(kit.Slide { hz: 185.0, to: 116.0, within: 0.35, up: 0.06, down: 0.5, rich: 0.95, loud: 0.85 }).slide(kit.Slide { at: 0.04, hz: 310.0, to: 190.0, within: 0.3, up: 0.05, down: 0.42, rich: 0.85, loud: 0.6 }).air(kit.Air { at: 0.02, hz: 760.0, to: 360.0, up: 0.06, down: 0.45, narrow: 1.0, loud: 0.55 }).room(0.15))
@@ -241,18 +263,28 @@ impl kit.Game for Play {
             .recipe("sfx_tick", kit.once(0.05).strike(kit.Strike { of: .Metal, hz: 1500.0, ring: 0.02, bright: 0.45, loud: 0.3 }).slide(kit.Slide { hz: 620.0, to: 380.0, down: 0.03, within: 0.03, rich: 0.4, loud: 0.3 }))
             .recipe("sfx_clack", kit.once(0.10).strike(kit.Strike { of: .Wood, hz: 520.0, ring: 0.05, bright: 0.45, loud: 0.6 }).strike(kit.Strike { at: 0.02, of: .Wood, hz: 780.0, ring: 0.03, bright: 0.5, loud: 0.35 }))
             .recipe("sfx_star", kit.once(0.5).slide(kit.Slide { hz: 880.0, to: 1320.0, within: 0.08, up: 0.01, down: 0.35, rich: 0.5, loud: 0.45 }).slide(kit.Slide { at: 0.06, hz: 1318.5, up: 0.01, down: 0.4, rich: 0.25, loud: 0.3 }).room(0.3))
+            .recipe("sfx_step", kit.once(0.09).slide(kit.Slide { hz: 290.0, to: 170.0, within: 0.03, up: 0.002, down: 0.05, rich: 0.4, loud: 0.45 }).air(kit.Air { hz: 1100.0, to: 620.0, up: 0.002, down: 0.045, narrow: 1.0, loud: 0.4 }))
+            .recipe("sfx_hop", kit.once(0.2).air(kit.Air { hz: 480.0, to: 1150.0, up: 0.08, down: 0.1, narrow: 0.9, loud: 0.4 }).slide(kit.Slide { at: 0.01, hz: 300.0, to: 560.0, within: 0.06, up: 0.02, down: 0.08, rich: 0.3, loud: 0.35 }))
+            .recipe("sfx_splash", kit.once(0.55).air(kit.Air { hz: 1900.0, to: 520.0, up: 0.02, down: 0.4, narrow: 0.6, loud: 0.75 }).slide(kit.Slide { hz: 230.0, to: 105.0, within: 0.08, up: 0.004, down: 0.22, rich: 0.6, loud: 0.55 }).air(kit.Air { at: 0.1, hz: 1100.0, to: 2400.0, up: 0.05, down: 0.3, narrow: 1.2, loud: 0.3 }))
+            .recipe("sfx_bubble", kit.once(0.22).slide(kit.Slide { hz: 360.0, to: 820.0, within: 0.09, up: 0.01, down: 0.1, rich: 0.25, loud: 0.45 }).air(kit.Air { hz: 700.0, to: 1500.0, up: 0.05, down: 0.08, narrow: 1.3, loud: 0.2 }))
+            .recipe("sfx_chime", kit.once(0.55).slide(kit.Slide { hz: 1046.5, up: 0.01, down: 0.3, rich: 0.15, loud: 0.35 }).slide(kit.Slide { at: 0.09, hz: 1318.5, up: 0.01, down: 0.34, rich: 0.15, loud: 0.3 }).room(0.25))
+            .recipe("sfx_discover", kit.once(0.8).slide(kit.Slide { hz: 659.25, up: 0.01, down: 0.28, rich: 0.2, loud: 0.4 }).slide(kit.Slide { at: 0.1, hz: 987.77, up: 0.01, down: 0.3, rich: 0.2, loud: 0.35 }).slide(kit.Slide { at: 0.2, hz: 1318.5, up: 0.01, down: 0.42, rich: 0.2, loud: 0.4 }).room(0.3))
+            .recipe("sfx_photo", kit.once(0.16).strike(kit.Strike { of: .Glass, hz: 2400.0, ring: 0.03, bright: 0.6, loud: 0.5 }).air(kit.Air { hz: 3200.0, down: 0.05, narrow: 0.8, loud: 0.3 }).strike(kit.Strike { at: 0.05, of: .Wood, hz: 900.0, ring: 0.02, bright: 0.5, loud: 0.35 }))
+            .recipe("amb_wind", kit.loop_of(8.0).air(kit.Air { hz: 340.0, up: 0.35, down: 3.2, narrow: 0.35, loud: 0.5 }).air(kit.Air { at: 1.5, hz: 210.0, up: 0.5, down: 2.6, narrow: 0.3, loud: 0.35 }).slide(kit.Slide { at: 1.1, hz: 2500.0, to: 3200.0, within: 0.09, up: 0.01, down: 0.12, rich: 0.1, loud: 0.22 }).slide(kit.Slide { at: 2.0, hz: 2900.0, to: 3500.0, within: 0.08, up: 0.01, down: 0.1, rich: 0.1, loud: 0.18 }).slide(kit.Slide { at: 4.4, hz: 2700.0, to: 3400.0, within: 0.09, up: 0.01, down: 0.12, rich: 0.1, loud: 0.2 }))
+            .recipe("amb_under", kit.loop_of(4.0).air(kit.Air { hz: 150.0, up: 0.25, down: 1.3, narrow: 0.25, loud: 0.45 }).air(kit.Air { at: 0.3, hz: 620.0, up: 0.3, down: 1.1, narrow: 0.6, loud: 0.35 }).slide(kit.Slide { at: 0.4, hz: 190.0, to: 150.0, within: 0.6, up: 0.08, down: 0.9, rich: 0.5, loud: 0.35 }))
             .touch()
             .mouse(.Point)
             .even()
             .saves("dino-builder", 1)
     }
 
-    fn meshes(_level: u32) -> Vec<kit.Mesh> { [] }
-    fn scenes() -> Vec<str> { ["album_demo", "album_locked", "built_demo"] }
+    fn meshes(_level: u32) -> Vec<kit.Mesh> { build_valley_meshes() }
+    fn scenes() -> Vec<str> { ["album_demo", "album_locked", "built_demo", "hab_spawn", "hab_lake", "hab_swim", "hab_under", "hab_forest", "hab_arch"] }
     fn scene(mut g: Self, name: str) {
         if name == "album_demo" { album_demo(mut g) }
         else if name == "album_locked" { album_locked(mut g) }
         else if name == "built_demo" { built_demo(mut g) }
+        else { hab_scene(mut g, name) }
     }
     fn start(seed: u64, level: u32) -> Self { begins(seed, level) }
 
@@ -283,6 +315,7 @@ impl kit.Game for Play {
         else if g.mode == MODE_CELEBRATE { celebrate_step(mut g, mut s) }
         else if g.mode == MODE_BUILT { built_step(mut g, i, mut s) }
         else if g.mode == MODE_ALBUM { album_step(mut g, i, mut s) }
+        else if g.mode == MODE_HABITAT { hab_step(mut g, i, mut s) }
         else { takeapart_step(mut g, i, mut s) }
     }
 
@@ -344,9 +377,25 @@ impl kit.Game for Play {
         n.count("stars", count_bits(g.stars).to_i64())
         n.count("snacks", g.snacks.to_i64())
         n.count("photos", g.photo_count.to_i64())
+        n.flag("habitat", g.mode == MODE_HABITAT)
+        n.flag("swim", g.hab.swimming)
+        n.flag("under", g.hab.underwater)
+        n.flag("air", g.hab.grounded)
+        n.number("hx", g.hab.px)
+        n.number("hz", g.hab.pz)
+        n.number("hy", g.hab.cam_y)
+        n.number("h_yaw", g.hab.yaw)
+        n.number("h_pitch", g.hab.pitch)
+        n.number("dive", g.hab.dive)
+        n.count("toast", g.hab.toast.to_i64())
+        n.count("place", place_code(g.hab.px, g.hab.pz).to_i64())
     }
 
     fn draw(g: Self, mut p: kit.Picture) {
+        if g.mode == MODE_HABITAT {
+            draw_habitat(mut p, g)
+            return
+        }
         p.camera = cam_of(g)
         p.time = g.ticks.to_f32() * kit.STEP
         // Soft playroom light: bright sky fill, a warm key from the front left, airy look.
@@ -396,6 +445,10 @@ fn pick_step(mut g: Play, i: kit.Input, mut s: kit.Sound) {
         open_album(mut g, mut s)
         return
     }
+    if press && built_count(g) > 0u32 && tap_bottom(i, explore_x(bw), EX_Y, EX_W, EX_H) {
+        enter_habitat(mut g, mut s)
+        return
+    }
     if i.pressed(LEFT) || (press && tap_bottom(i, B_PREV_X, B_ARROW_Y, B_ARROW_W, B_ARROW_H)) {
         pick_switch(mut g, -1, mut s)
     } else if i.pressed(RIGHT) || (press && tap_bottom(i, -B_PREV_X, B_ARROW_Y, B_ARROW_W, B_ARROW_H)) {
@@ -439,6 +492,9 @@ fn pick_hud(mut p: kit.Picture, g: Play) {
     let bw = if built_bit(g) { B_BUILD_W2 } else { B_BUILD_W }
     let label = if built_bit(g) { "BUILD AGAIN!" } else { "BUILD!" }
     button(mut p, .Bottom, 0.0, B_BUILD_Y, bw, B_BUILD_H, 8.0, 0xFF7AA8, 0xD9547F, label, 7.0, 0xFFFFFF)
+    if built_count(g) > 0u32 {
+        button(mut p, .Bottom, explore_x(bw), EX_Y, EX_W, EX_H, 8.0, 0x7CC98A, 0x56A566, "EXPLORE!", 5.2, 0xFFFFFF)
+    }
     // Name pill at the bottom centre.
     p.words.box(.Bottom, 0.0, 12.0, 52.0, 9.5, 4.75, kit.rgb(PILL))
     p.words.text(.Bottom, 0.0, 12.0 + (9.5 - 5.2) * 0.5, 5.2, kit.rgb(INK), NAMES[g.who])
@@ -471,6 +527,9 @@ fn show_hud(mut p: kit.Picture, g: Play) {
         draw_book_button(mut p)
         button(mut p, .Bottom, BTN_APART_X, BTN_APART_Y, BTN_APART_W, BTN_APART_H, 7.0, 0xFFD23F, 0xD9A626, "TAKE APART", 5.2, INK)
         button(mut p, .Bottom, BTN_DONE_X, BTN_DONE_Y, BTN_DONE_W, BTN_DONE_H, 7.0, 0x7CC98A, 0x56A566, "ALL DONE", 5.2, 0xFFFFFF)
+        if built_count(g) > 0u32 {
+            button(mut p, .Bottom, 0.0, BTN_EXPLORE_Y, BTN_EXPLORE_W, BTN_EXPLORE_H, 6.0, 0x7CC98A, 0x56A566, "EXPLORE!", 5.0, 0xFFFFFF)
+        }
         p.words.box(.Bottom, 0.0, 12.0, 52.0, 9.5, 4.75, kit.rgb(PILL))
         p.words.text(.Bottom, 0.0, 12.0 + (9.5 - 5.2) * 0.5, 5.2, kit.rgb(INK), NAMES[g.who])
         p.words.text(.Bottom, 0.0, 4.0, 3.8, kit.rgb(SOFT_INK), HOMES[g.who])

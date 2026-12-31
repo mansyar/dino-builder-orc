@@ -1,0 +1,19 @@
+# Dino Valley: walk into the lake, swim, dive under, come back up, climb out.
+seed 1
+scene hab_lake
+expect habitat = true
+expect swim = false
+hold ahead 150
+expect swim = true
+hold dive 70
+expect under = true
+expect dived = true
+expect dive > 0.5
+expect toast = 4
+hold jump 60
+expect under = false
+expect dive < 0.6
+hold left 80
+hold ahead 520
+expect swim = false
+expect air = true

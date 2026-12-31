@@ -1,0 +1,596 @@
+/// Dino Valley — the habitat (Phase 4): first-person walk / run / jump, auto swim and dive in the
+/// lake, the valley's look and HUD, and the camera's flash. Port of Clay's src/habitat/habitat.ts.
+namespace game
+
+// ---------- player tuning (same numbers as the Clay game) ----------
+const HAB_FOV: f32 = 62.0
+const HAB_EYE: f32 = 1.18
+const HAB_WALK: f32 = 3.4
+const HAB_RUN: f32 = 5.15
+const HAB_SWIM: f32 = 2.9
+const HAB_TURN: f32 = 2.35
+const HAB_JUMP: f32 = 4.9
+const HAB_GRAVITY: f32 = 13.5
+const HAB_DIVE: f32 = 1.75
+const HAB_RISE: f32 = 2.2
+const HAB_SINK: f32 = 0.34
+const HAB_ENTER_DEPTH: f32 = 1.12
+const HAB_EXIT_DEPTH: f32 = 0.85
+const HAB_PITCH_MAX: f32 = 0.55
+const HAB_LOOK_X: f32 = 1.5
+const HAB_LOOK_Y: f32 = 1.2
+const HAB_PAD_R: f32 = 14.0
+const HAB_PAD_KNOB: f32 = 7.5
+
+// toast codes
+const TOAST_NONE: u32 = 0
+const TOAST_LOOK: u32 = 1
+const TOAST_FOUND: u32 = 2
+const TOAST_PHOTO: u32 = 3
+const TOAST_DIVE: u32 = 4
+
+// HUD buttons (Middle coordinates: right and down from the picture's middle, units of 1/100 of its height)
+const HAB_HOME_X: f32 = -76.0
+const HAB_HOME_Y: f32 = -30.0
+const HAB_CAM_X: f32 = 76.0
+const HAB_CAM_Y: f32 = -30.0
+const HAB_BTN_S: f32 = 11.0
+
+/// The on-screen pad and buttons, in Bottom coordinates (x right from the middle, y up from the bottom).
+const PAD_X: f32 = -72.0
+const PAD_Y: f32 = 18.0
+const JUMP_X: f32 = 58.0
+const JUMP_Y: f32 = 13.0
+const JUMP_S: f32 = 19.0
+const DIVE_X: f32 = 60.0
+const DIVE_Y: f32 = 39.0
+const DIVE_S: f32 = 13.5
+
+// colours
+const HAB_INK: u32 = 0x2A2F3A
+const HAB_PAD_BG: u32 = 0xFFFFFF
+const HAB_PAD_EDGE: u32 = 0xD8DEE6
+const HAB_JUMP_FACE: u32 = 0x7CC98A
+const HAB_JUMP_SHADE: u32 = 0x56A566
+const HAB_CAM_FACE: u32 = 0xFF7AA8
+const HAB_CAM_SHADE: u32 = 0xD9547F
+
+/// A ring on the lake's surface from a splash or a foot.
+@derive(Copy)
+pub struct Ripple { pub x: f32, pub z: f32, pub age: f32, pub size: f32 }
+
+/// A dino in the valley. Phase 4 only places them for photos; Phase 5 gives them their minds.
+@derive(Copy)
+pub struct Creature { pub id: u32, pub at: kit.Vec3 }
+
+/// The valley's player state. Plain numbers so a game can be saved or reset as one value.
+@derive(Copy)
+pub struct Hab {
+    pub px: f32 = SPAWN_X,
+    pub pz: f32 = SPAWN_Z,
+    pub cam_y: f32 = 0.0,
+    pub yaw: f32 = SPAWN_YAW,
+    pub pitch: f32 = -0.05,
+    pub jump_y: f32 = 0.0,
+    pub vy: f32 = 0.0,
+    pub grounded: bool = true,
+    pub swimming: bool = false,
+    pub dive: f32 = 0.0,
+    pub underwater: bool = false,
+    pub bob_t: f32 = 0.0,
+    pub step_t: f32 = 0.0,
+    pub splash_t: f32 = 0.0,
+    pub bubble_t: f32 = 0.0,
+    pub moving: bool = false,
+    pub running: bool = false,
+    pub pad_on: bool = false,
+    pub pad_dx: f32 = 0.0,
+    pub pad_dy: f32 = 0.0,
+    pub press: bool = false,
+    pub pad_id: u32 = 0,
+    pub btn_jump: bool = false,
+    pub btn_dive: bool = false,
+    pub jump_was: bool = false,
+    pub prev_x: f32 = 0.0,
+    pub prev_y: f32 = 0.0,
+    pub flash: f32 = 0.0,
+    pub toast: u32 = TOAST_NONE,
+    pub toast_arg: u32 = 0,
+    pub toast_t: f32 = 0.0,
+    pub hint_t: f32 = 0.0,
+    pub rip: [Ripple; 12] = [Ripple { x: 0.0, z: 0.0, age: 99.0, size: 1.0 }; 12],
+    pub rip_next: u32 = 0,
+    pub ticks: u32 = 0,
+}
+
+pub fn hab_new() -> Hab { Hab {} }
+
+fn hab_eye(g: Play) -> kit.Vec3 { kit.vec3(g.hab.px, g.hab.cam_y, g.hab.pz) }
+
+fn hab_ahead(g: Play) -> kit.Vec3 {
+    let cp = g.hab.pitch.cos()
+    let d = kit.AHEAD.turned(g.hab.yaw)
+    kit.vec3(d.x * cp, g.hab.pitch.sin(), d.z * cp)
+}
+
+/// Pushes a circle at (x, z) out of the valley's colliders and keeps it inside the rim.
+fn resolve_cols(cols: Vec<Collider>, x: f32, z: f32, radius: f32) -> (f32, f32) {
+    let px = x
+    let pz = z
+    for c in cols {
+        let dx = px - c.x
+        let dz = pz - c.z
+        let min = c.r + radius
+        let d2 = dx * dx + dz * dz
+        if d2 < min * min {
+            let d = d2.sqrt()
+            if d < 0.0001 {
+                px += min
+            } else {
+                let k = min / d
+                px = c.x + dx * k
+                pz = c.z + dz * k
+            }
+        }
+    }
+    let r = (px * px + pz * pz).sqrt()
+    let max_r = WORLD_R - 9.0
+    if r > max_r {
+        let k = max_r / r
+        (px * k, pz * k)
+    } else {
+        (px, pz)
+    }
+}
+
+const BTN_EXPLORE_Y: f32 = 46.0
+const BTN_EXPLORE_W: f32 = 40.0
+const BTN_EXPLORE_H: f32 = 12.0
+/// The pick screen's EXPLORE! button sits right of BUILD!, as wide as this.
+const EX_W: f32 = 38.0
+const EX_H: f32 = 16.0
+const EX_Y: f32 = 28.0
+/// Where EXPLORE! starts on the pick screen for a BUILD! button `bw` wide.
+fn explore_x(bw: f32) -> f32 { bw * 0.5 + 5.0 + EX_W * 0.5 }
+
+// ---------- entering and leaving ----------
+pub fn enter_habitat(mut g: Play, mut s: kit.Sound) {
+    let l = lay_out()
+    g.props = l.props
+    g.cols = l.colliders
+    g.mobs = []
+    g.hab = hab_new()
+    g.hab.cam_y = ground_h(SPAWN_X, SPAWN_Z) + HAB_EYE
+    g.mode = MODE_HABITAT
+    g.idle = 0.0
+    g.pick_pop = 1.0
+    g.turn = 0.0
+    g.shout = -1.0
+    s.play(.Own(S_WHOOSH), kit.How { loud: 0.55, pitch: 1.15 })
+    g.hab.toast = TOAST_NONE
+    g.hab.toast_t = 0.0
+}
+
+fn leave_habitat(mut g: Play, mut s: kit.Sound) {
+    enter_pick(mut g, mut s)
+    g.hab.swimming = false
+    g.hab.underwater = false
+    g.hab.pad_on = false
+    g.hab.toast = TOAST_NONE
+    g.hab.toast_t = 0.0
+}
+
+// ---------- little effects ----------
+fn add_ripple(mut g: Play, x: f32, z: f32, size: f32) {
+    let i = g.hab.rip_next
+    g.hab.rip[i] = Ripple { x, z, age: 0.0, size }
+    g.hab.rip_next = (i + 1u32) % 12u32
+}
+
+fn say(mut g: Play, code: u32, arg: u32, time: f32) {
+    g.hab.toast = code
+    g.hab.toast_arg = arg
+    g.hab.toast_t = time
+}
+
+fn mark_dived(mut g: Play) {
+    if !g.dived {
+        g.dived = true
+        say(mut g, TOAST_DIVE, 0u32, 2.2)
+    }
+}
+
+/// Looks at the valley from the player's eyes. Dinos in the middle of the picture become polaroids.
+pub fn capture_photo(mut g: Play, mut s: kit.Sound) {
+    let eye = hab_eye(g)
+    let cam = kit.camera(eye, eye.plus(hab_ahead(g)), HAB_FOV)
+    let best: i64 = -1
+    let best_off: f32 = 99.0
+    for n in 0..g.mobs.len() {
+        let c = g.mobs[n]
+        let mid = c.at.plus(kit.vec3(0.0, 0.45, 0.0))
+        let far = mid.minus(eye).length()
+        if far > 26.0 || far < 0.05 { continue }
+        let dir = mid.minus(eye).times(1.0 / far)
+        if dir.dot(hab_ahead(g)) < 0.5 { continue }
+        if kit.Camera.shows(cam, mid, 1.7778) is .Some(uv) {
+            let off = (uv.0 * uv.0 + uv.1 * uv.1 * 0.72).sqrt()
+            if off > 0.8 { continue }
+            let score = off + far * 0.012
+            if score < best_off {
+                best_off = score
+                best = n.to_i64()
+            }
+        }
+    }
+    if best >= 0 {
+        let who = g.mobs[best.to_u64()].id
+        note_photo(mut g, who, place_code(g.hab.px, g.hab.pz))
+        g.hab.flash = 1.0
+        say(mut g, TOAST_PHOTO, who, 2.3)
+        s.play(.Own(S_PHOTO), kit.How { loud: 0.8, pitch: 1.2 })
+        s.play(.Own(S_CHIME), kit.How { loud: 0.3, pitch: 1.4 })
+    } else {
+        say(mut g, TOAST_LOOK, 0u32, 1.7)
+        s.play(.Own(S_CLICK), kit.How { loud: 0.6, pitch: 1.0 })
+    }
+}
+
+// ---------- the player's frame ----------
+fn hab_hit(x: f32, y: f32, cx: f32, cy: f32, r: f32) -> bool {
+    let dx = x - cx
+    let dy = y - cy
+    dx * dx + dy * dy <= r * r
+}
+
+pub fn hab_step(mut g: Play, i: kit.Input, mut s: kit.Sound) {
+    let dt = kit.STEP
+    g.hab.ticks += 1u32
+    let now = g.hab.ticks.to_f32() * dt
+    g.hab.flash = (g.hab.flash - dt * 2.6).max(0.0)
+    if g.hab.toast_t > 0.0 {
+        g.hab.toast_t -= dt
+        if g.hab.toast_t <= 0.0 { g.hab.toast = TOAST_NONE }
+    }
+    g.hab.hint_t += dt
+    for r in 0..12u32 { g.hab.rip[r] = Ripple { x: g.hab.rip[r].x, z: g.hab.rip[r].z, age: g.hab.rip[r].age + dt, size: g.hab.rip[r].size } }
+
+    // ----- pointer: on-screen pad and buttons, or drag to look -----
+    let mx = i.now.point_x * 50.0
+    let my = -i.now.point_y * 50.0
+    let down = i.holds(BEGIN)
+    let want_home = false
+    let want_photo = false
+    if down {
+        if !g.hab.press {
+            g.hab.press = true
+            g.hab.prev_x = i.now.point_x
+            g.hab.prev_y = i.now.point_y
+            g.hab.pad_id = 0u32
+            // Middle coordinates of the Bottom-anchored pad buttons at the picture's middle height
+            if hab_hit(mx, my, HAB_HOME_X, HAB_HOME_Y, HAB_BTN_S * 0.62) { want_home = true }
+            else if hab_hit(mx, my, HAB_CAM_X, HAB_CAM_Y, HAB_BTN_S * 0.62) { want_photo = true }
+            else {
+                let pad_y = -50.0 + PAD_Y
+                let jump_y = -50.0 + JUMP_Y
+                let dive_y = -50.0 + DIVE_Y
+                if hab_hit(mx, my, PAD_X, pad_y, HAB_PAD_R + 3.0) { g.hab.pad_id = 1u32; g.hab.pad_on = true }
+                else if hab_hit(mx, my, JUMP_X, jump_y, JUMP_S * 0.5 + 1.5) { g.hab.pad_id = 2u32; g.hab.btn_jump = true }
+                else if hab_hit(mx, my, DIVE_X, dive_y, DIVE_S * 0.5 + 1.5) { g.hab.pad_id = 3u32; g.hab.btn_dive = true }
+            }
+            g.hab.pad_dx = 0.0
+            g.hab.pad_dy = 0.0
+        } else if g.hab.pad_id == 1u32 {
+            let y0 = -50.0 + PAD_Y
+            g.hab.pad_dx = ((mx - PAD_X) / HAB_PAD_KNOB).clamp(-1.0, 1.0)
+            g.hab.pad_dy = ((my - y0) / HAB_PAD_KNOB).clamp(-1.0, 1.0)
+        } else if g.hab.pad_id == 0u32 {
+            let dx = i.now.point_x - g.hab.prev_x
+            let dy = i.now.point_y - g.hab.prev_y
+            g.hab.yaw -= dx * HAB_LOOK_X
+            g.hab.pitch = (g.hab.pitch - dy * HAB_LOOK_Y).clamp(-HAB_PITCH_MAX, HAB_PITCH_MAX)
+        }
+        g.hab.prev_x = i.now.point_x
+        g.hab.prev_y = i.now.point_y
+    } else {
+        g.hab.press = false
+        g.hab.pad_id = 0u32
+        g.hab.pad_on = false
+        g.hab.btn_jump = false
+        g.hab.btn_dive = false
+        g.hab.pad_dx = 0.0
+        g.hab.pad_dy = 0.0
+    }
+    if i.pressed(PHOTO) { want_photo = true }
+    if want_home { leave_habitat(mut g, mut s); return }
+    if want_photo {
+        capture_photo(mut g, mut s)
+        return
+    }
+
+    // ----- walking, turning, swimming -----
+    let turn = i.axis(RIGHT, LEFT)
+    let fwd = i.axis(BACK, AHEAD)
+    if g.hab.pad_id == 1u32 {
+        let dz = 0.18
+        turn = if g.hab.pad_dx.abs() > dz { -g.hab.pad_dx } else { 0.0 }
+        fwd = if g.hab.pad_dy.abs() > dz { g.hab.pad_dy } else { 0.0 }
+    }
+    turn = turn.clamp(-1.0, 1.0)
+    fwd = fwd.clamp(-1.0, 1.0)
+    g.hab.yaw += turn * HAB_TURN * dt
+    g.hab.running = i.holds(RUN) && !g.hab.swimming
+    let speed = if g.hab.swimming { HAB_SWIM } else if g.hab.running { HAB_RUN } else { HAB_WALK }
+    let fb = if fwd < 0.0 { fwd * 0.55 } else { fwd }
+    let ahead = kit.AHEAD.turned(g.hab.yaw)
+    let radius = if g.hab.swimming { 0.55 } else { 0.42 }
+    let (nx, nz) = resolve_cols(g.cols, g.hab.px + ahead.x * fb * speed * dt, g.hab.pz + ahead.z * fb * speed * dt, radius)
+    let wd = water_depth_at(nx, nz)
+    if !g.hab.swimming && wd > HAB_ENTER_DEPTH {
+        g.hab.swimming = true
+        g.hab.dive = 0.0
+        g.hab.grounded = true
+        g.hab.jump_y = 0.0
+        g.hab.vy = 0.0
+        add_ripple(mut g, nx, nz, 2.2)
+        s.play(.Own(S_SPLASH), kit.How { loud: 0.7, pitch: 1.0 })
+    } else if g.hab.swimming && wd < HAB_EXIT_DEPTH && g.hab.dive < 0.08 {
+        g.hab.swimming = false
+        s.play(.Own(S_SPLASH), kit.How { loud: 0.35, pitch: 1.35 })
+    }
+    g.hab.px = nx
+    g.hab.pz = nz
+    g.hab.moving = fb.abs() > 0.04 || turn.abs() > 0.08
+
+    let jump_now = i.holds(JUMP) || g.hab.btn_jump
+    let jump_edge = jump_now && !g.hab.jump_was
+    g.hab.jump_was = jump_now
+    let dive_now = i.holds(DIVE) || g.hab.btn_dive
+
+    let ty = 0.0
+    if g.hab.swimming {
+        if dive_now { g.hab.dive += HAB_DIVE * dt }
+        if jump_now { g.hab.dive -= HAB_RISE * dt }
+        let cap = (wd - 0.92).clamp(0.25, 2.5)
+        g.hab.dive = g.hab.dive.clamp(0.0, cap)
+        let bob = (now * 2.1).sin() * 0.035 + (now * 1.3).sin() * 0.02 + (if g.hab.moving { (now * 4.2).sin() * 0.02 } else { 0.0 })
+        ty = WATER_Y + HAB_SINK - g.hab.dive + bob
+        let want_pitch = if g.hab.moving { -0.10 } else { -0.06 }
+        let rate = if g.hab.moving { 1.6 } else { 0.8 }
+        g.hab.pitch += (want_pitch - g.hab.pitch) * (rate * dt).min(1.0)
+        // paddling hands: small rings while moving on the surface
+        g.hab.splash_t -= dt
+        if g.hab.moving && !g.hab.underwater && g.hab.splash_t <= 0.0 {
+            g.hab.splash_t = 0.95
+            add_ripple(mut g, g.hab.px, g.hab.pz, 1.6)
+            s.play(.Own(S_SPLASH), kit.How { loud: 0.22, pitch: 1.5 })
+        }
+    } else {
+        if jump_edge && g.hab.grounded {
+            g.hab.vy = HAB_JUMP
+            g.hab.grounded = false
+            s.play(.Own(S_HOP), kit.How { loud: 0.6, pitch: 1.0 })
+        }
+        if !g.hab.grounded {
+            g.hab.vy -= HAB_GRAVITY * dt
+            g.hab.jump_y += g.hab.vy * dt
+            if g.hab.jump_y <= 0.0 {
+                g.hab.jump_y = 0.0
+                g.hab.vy = 0.0
+                g.hab.grounded = true
+                s.play(.Own(S_STEP), kit.How { loud: 0.7, pitch: 0.8 })
+            }
+        }
+        if g.hab.moving && g.hab.grounded {
+            g.hab.bob_t += dt * (if g.hab.running { 12.5 } else { 9.2 })
+            let rate = if g.hab.moving { 0.9 } else { 0.25 }
+            g.hab.pitch += (0.0 - g.hab.pitch) * (rate * dt).min(1.0)
+            g.hab.step_t -= dt
+            if g.hab.step_t <= 0.0 {
+                g.hab.step_t = if g.hab.running { 0.3 } else { 0.42 }
+                let hd = ground_h(g.hab.px, g.hab.pz)
+                if hd < WATER_Y + 0.35 && hd > WATER_Y - 0.4 {
+                    add_ripple(mut g, g.hab.px, g.hab.pz, 0.9)
+                    s.play(.Own(S_SPLASH), kit.How { loud: 0.25, pitch: 1.6 })
+                } else {
+                    s.play(.Own(S_STEP), kit.How { loud: 0.45, pitch: 0.92 + 0.14 * (g.hab.ticks % 3u32).to_f32() })
+                }
+            }
+        } else {
+            g.hab.pitch += (0.0 - g.hab.pitch) * (0.25 * dt).min(1.0)
+        }
+        let bob = if g.hab.moving && g.hab.grounded { g.hab.bob_t.sin() * 0.038 } else { 0.0 }
+        ty = ground_h(g.hab.px, g.hab.pz) + HAB_EYE + g.hab.jump_y + bob
+    }
+    let rate: f32 = if g.hab.swimming { 5.5 } else { 9.0 }
+    g.hab.cam_y += (ty - g.hab.cam_y) * (rate * dt).min(1.0)
+
+    // under the waterline or above it
+    if !g.hab.underwater && g.hab.cam_y < WATER_Y - 0.06 {
+        g.hab.underwater = true
+        g.hab.bubble_t = 0.2
+        add_ripple(mut g, g.hab.px, g.hab.pz, 2.2)
+        s.play(.Own(S_SPLASH), kit.How { loud: 0.7, pitch: 0.82 })
+        mark_dived(mut g)
+    } else if g.hab.underwater && g.hab.cam_y > WATER_Y + 0.06 {
+        g.hab.underwater = false
+        s.play(.Own(S_SPLASH), kit.How { loud: 0.45, pitch: 1.25 })
+    }
+    if g.hab.underwater {
+        g.hab.bubble_t -= dt
+        if g.hab.bubble_t <= 0.0 {
+            g.hab.bubble_t = 1.25
+            s.play(.Own(S_BUBBLE), kit.How { loud: 0.4, pitch: 0.9 + 0.2 * ((g.hab.ticks / 7u32) % 4u32).to_f32() * 0.25 })
+        }
+    }
+
+    // ----- the valley's air and water in the ears -----
+    let wind = if g.hab.underwater { 0.05 } else if g.hab.swimming { 0.16 } else { 0.2 }
+    s.hold(.Own(S_AMB_WIND), kit.How { loud: wind, pitch: 1.0 })
+    if g.hab.underwater { s.hold(.Own(S_AMB_UNDER), kit.How { loud: 0.55, pitch: 1.0 }) }
+
+    if g.hab.toast_t > 0.0 {
+        // keep the card up while it lasts
+    }
+}
+
+fn toast_text(g: Play) -> str {
+    let t = g.hab.toast
+    if t == TOAST_LOOK { "Look at a dino!" }
+    else if t == TOAST_FOUND { "${NAMES[g.hab.toast_arg]} found!" }
+    else if t == TOAST_PHOTO { "${NAMES[g.hab.toast_arg]} photo!" }
+    else if t == TOAST_DIVE { "Deep dive!" }
+    else { "" }
+}
+
+// ---------- the valley's look ----------
+pub fn draw_habitat(mut p: kit.Picture, g: Play) {
+    let eye = hab_eye(g)
+    p.camera = kit.camera(eye, eye.plus(hab_ahead(g)), HAB_FOV)
+    p.time = g.ticks.to_f32() * kit.STEP
+    p.sun = kit.vec3(-0.42, 0.74, 0.52).unit()
+    p.sun_color = kit.rgb(0xFFF1D2)
+    p.sky = kit.rgb(0x4A86C8)
+    p.horizon = kit.rgb(0xC4E0F0)
+    p.shade = 0.44
+    p.vivid = 0.3
+    p.haze = 190.0
+    p.clouds = 0.36
+    p.exposure = 1.16
+    p.bloom = 0.5
+    p.wind = kit.Wind { way: kit.vec3(0.9, 0.0, -0.4), strong: 0.55 }
+    p.sea = .Some(kit.Sea { level: WATER_Y, color: kit.rgb(0x0E6E9C), waves: 0.34, clear: 2.8, foam: 0.8 })
+    if g.hab.underwater {
+        p.haze = 55.0
+        p.horizon = kit.rgb(0x2C86A8)
+        p.sky = kit.rgb(0x1E6C8E)
+        p.shade = 0.62
+        p.mist = 0.0
+        p.clouds = 0.0
+        p.exposure = 1.08
+        p.vivid = 0.15
+    }
+    p.add(kit.Thing { shape: .Own(M_TERRAIN), at: kit.vec3(0.0, 0.0, 0.0), color: kit.rgb(0xFFFFFF), rough: 0.95, casts: false })
+    p.add(kit.Thing { shape: .Own(M_SOFT), at: kit.vec3(0.0, 0.0, 0.0), color: kit.rgb(0xFFFFFF), rough: 0.86, casts: true })
+    p.add(kit.Thing { shape: .Own(M_HARD), at: kit.vec3(0.0, 0.0, 0.0), color: kit.rgb(0xFFFFFF), rough: 0.8, casts: true })
+    draw_clouds(mut p, g.props, p.time)
+    draw_butterflies(mut p, p.time)
+    // ripples on the lake
+    for r in 0..12u32 {
+        let rp = g.hab.rip[r]
+        if rp.age < 1.15 && !g.hab.underwater {
+            let k = rp.age / 1.15
+            let rad = 0.25 + rp.size * (0.4 + 0.6 * k)
+            let a = (1.0 - k)
+            p.ring(kit.vec3(rp.x, WATER_Y + 0.03, rp.z), kit.turn_about(kit.RIGHT, -1.5708), rad, 0.07, kit.rgb(0xE8FBFF).faded(a * 0.7), 0.5)
+        }
+    }
+    hab_hud(mut p, g)
+}
+
+fn round_mid(mut w: kit.Words, x: f32, y: f32, s: f32, face: u32, edge: u32) {
+    w.box(.Middle, x, y + 0.7, s + 1.2, s + 1.2, (s + 1.2) * 0.5, kit.rgb(edge).faded(0.55))
+    w.box(.Middle, x, y, s, s, s * 0.5, kit.rgb(face).faded(0.93))
+}
+
+fn round_bot(mut w: kit.Words, x: f32, y: f32, s: f32, face: u32, a: f32) {
+    w.box(.Bottom, x, y - s * 0.5, s, s, s * 0.5, kit.rgb(face).faded(a))
+}
+
+fn hab_hud(mut p: kit.Picture, g: Play) {
+    // underwater tint
+    if g.hab.underwater {
+        p.words.box(.Middle, 0.0, 0.0, 420.0, 220.0, 0.0, kit.rgb(0x0B5A85).faded(0.10))
+    }
+    // home
+    round_mid(mut p.words, HAB_HOME_X, HAB_HOME_Y, HAB_BTN_S, 0xFFFFFF, HAB_PAD_EDGE)
+    p.words.image(.Middle, HAB_HOME_X - 3.6, HAB_HOME_Y - 3.6, 7.2, 7.2, "art/ico_home.png", 1.0)
+    // camera
+    round_mid(mut p.words, HAB_CAM_X, HAB_CAM_Y, HAB_BTN_S, HAB_CAM_FACE, HAB_CAM_SHADE)
+    p.words.image(.Middle, HAB_CAM_X - 3.7, HAB_CAM_Y - 3.7, 7.4, 7.4, "art/ico_camera.png", 1.0)
+    // found and stars pills
+    p.words.box(.Top, -40.0, 6.0, 27.0, 7.0, 3.5, kit.rgb(0xFFFFFF).faded(0.88))
+    p.words.image(.Top, -51.0, 7.6, 3.8, 3.8, "art/ico_heart.png", 1.0)
+    p.words.text(.Top, -36.0, 7.7, 3.6, kit.rgb(HAB_INK), "${count_bits(g.found)} / 9")
+    p.words.box(.Top, 39.0, 6.0, 24.0, 7.0, 3.5, kit.rgb(0xFFFFFF).faded(0.88))
+    p.words.image(.Top, 29.5, 7.6, 3.8, 3.8, "art/ico_star.png", 1.0)
+    p.words.text(.Top, 43.0, 7.7, 3.6, kit.rgb(HAB_INK), "${count_bits(g.stars)} / 12")
+
+    // the pad: a soft ring with arrows and a knob that follows the finger
+    round_bot(mut p.words, PAD_X, PAD_Y, 29.0, 0xFFFFFF, 0.38)
+    round_bot(mut p.words, PAD_X, PAD_Y, 22.0, HAB_PAD_EDGE, 0.30)
+    p.words.text(.Bottom, PAD_X, PAD_Y + 7.4, 4.6, kit.rgb(HAB_INK).faded(0.7), "^")
+    p.words.text(.Bottom, PAD_X, PAD_Y - 12.0, 4.6, kit.rgb(HAB_INK).faded(0.7), "v")
+    p.words.text(.Bottom, PAD_X - 10.4, PAD_Y - 2.3, 4.6, kit.rgb(HAB_INK).faded(0.7), "<")
+    p.words.text(.Bottom, PAD_X + 10.4, PAD_Y - 2.3, 4.6, kit.rgb(HAB_INK).faded(0.7), ">")
+    p.words.box(.Bottom, PAD_X + g.hab.pad_dx * HAB_PAD_KNOB, PAD_Y + g.hab.pad_dy * HAB_PAD_KNOB - 5.5, 11.0, 11.0, 5.5, kit.rgb(0xFFFFFF).faded(0.88))
+    // jump and dive
+    round_bot(mut p.words, JUMP_X, JUMP_Y, JUMP_S, HAB_JUMP_FACE, 0.88)
+    p.words.text(.Bottom, JUMP_X, JUMP_Y + 1.4, 3.9, kit.rgb(0xFFFFFF), "JUMP")
+    round_bot(mut p.words, DIVE_X, DIVE_Y, DIVE_S, 0x5BB6E0, 0.85)
+    p.words.text(.Bottom, DIVE_X, DIVE_Y + 0.9, 3.9, kit.rgb(0xFFFFFF), "DIVE")
+
+    // toast
+    if g.hab.toast != TOAST_NONE {
+        let msg = toast_text(g)
+        p.words.box(.Top, 0.0, 18.0, 46.0, 8.4, 4.2, kit.rgb(0x101418).faded(0.62))
+        p.words.text(.Top, 0.0, 20.0, 4.6, kit.rgb(0xFFFFFF), msg)
+    }
+    // first seconds: a gentle hint
+    if g.hab.hint_t < 6.0 && !g.hab.swimming {
+        p.words.text(.Bottom, 0.0, 7.2, 3.6, kit.rgb(HAB_INK).faded(0.72), "Walk with W A S D or the pad  drag to look")
+    } else if g.hab.swimming && !g.hab.underwater && g.hab.hint_t < 12.0 {
+        p.words.text(.Bottom, 0.0, 7.2, 3.6, kit.rgb(HAB_INK).faded(0.72), "Hold DIVE to go under  JUMP or Space to come up")
+    }
+    // the camera's flash
+    if g.hab.flash > 0.0 {
+        p.words.box(.Middle, 0.0, 0.0, 440.0, 240.0, 0.0, kit.rgb(0xFFFFFF).faded((g.hab.flash * 0.75).min(0.8)))
+    }
+}
+
+// ---------- named scenes for `orc see --scene NAME` and plays ----------
+fn hab_put(mut g: Play, x: f32, z: f32, yaw: f32, pitch: f32, dive: f32, under: bool) {
+    let l = lay_out()
+    g.props = l.props
+    g.cols = l.colliders
+    g.mobs = []
+    g.hab = hab_new()
+    g.hab.px = x
+    g.hab.pz = z
+    g.hab.yaw = yaw
+    g.hab.pitch = pitch
+    g.hab.swimming = dive > 0.0 || under
+    g.hab.underwater = under
+    g.hab.dive = dive
+    g.hab.grounded = !(dive > 0.0 || under)
+    g.hab.cam_y = if under {
+        WATER_Y + HAB_SINK - dive
+    } else if dive > 0.0 {
+        WATER_Y + HAB_SINK
+    } else {
+        ground_h(x, z) + HAB_EYE
+    }
+    g.built = 3
+    g.mode = MODE_HABITAT
+    g.pick_pop = 1.0
+    g.shout = -1.0
+    g.hab.hint_t = 0.0
+}
+
+pub fn hab_scene(mut g: Play, name: str) {
+    if name == "hab_lake" {
+        hab_put(mut g, 4.0, -1.0, 0.94, -0.08, 0.0, false)
+    } else if name == "hab_under" {
+        hab_put(mut g, -20.0, -19.0, 0.6, 0.06, 1.9, true)
+    } else if name == "hab_forest" {
+        hab_put(mut g, 20.5, -6.5, -0.5, 0.04, 0.0, false)
+    } else if name == "hab_arch" {
+        hab_put(mut g, 17.5, -9.5, -1.18, 0.02, 0.0, false)
+    } else if name == "hab_swim" {
+        hab_put(mut g, -8.0, -8.0, 0.55, -0.04, 0.0, false)
+    } else if name == "hab_built" {
+        built_demo(mut g)
+    } else {
+        hab_put(mut g, SPAWN_X, SPAWN_Z, SPAWN_YAW, -0.05, 0.0, false)
+    }
+}
