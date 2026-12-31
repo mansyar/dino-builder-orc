@@ -106,6 +106,12 @@ fn save_progress(g: Play, mut s: kit.Save) {
     s.count("fetch", g.fetch.to_i64())
     s.count("photo_count", g.photo_count.to_i64())
     s.counts("photos", photo_codes(g))
+    s.flag("learned_drag", g.learned_drag)
+    s.flag("learned_screw", g.learned_screw)
+    s.flag("learned_build", g.learned_build)
+    s.flag("learned_take", g.learned_take)
+    s.flag("music_on", g.music_on)
+    s.flag("sound_on", g.sound_on)
 }
 
 fn load_progress(mut g: Play, s: kit.Saved) -> bool {
@@ -113,6 +119,12 @@ fn load_progress(mut g: Play, s: kit.Saved) -> bool {
     if s.count("found", 0, 511) is .Some(v) { g.found = v.to_u32() }
     if s.count("pets", 0, 511) is .Some(v) { g.pets = v.to_u32() }
     if s.flag("dived") is .Some(v) { g.dived = v }
+    if s.flag("learned_drag") is .Some(v) { g.learned_drag = v }
+    if s.flag("learned_screw") is .Some(v) { g.learned_screw = v }
+    if s.flag("learned_build") is .Some(v) { g.learned_build = v }
+    if s.flag("learned_take") is .Some(v) { g.learned_take = v }
+    if s.flag("music_on") is .Some(v) { g.music_on = v }
+    if s.flag("sound_on") is .Some(v) { g.sound_on = v }
     if s.count("stars", 0, 4095) is .Some(v) { g.stars = v.to_u32() }
     if s.count("snacks", 0, 99999) is .Some(v) { g.snacks = v.to_u32() }
     if s.count("fetch", 0, 99999) is .Some(v) { g.fetch = v.to_u32() }
@@ -141,6 +153,12 @@ fn copy_progress(mut to: Play, from: Play) {
     to.photo_count = from.photo_count
     to.photo_dino = from.photo_dino
     to.photo_place = from.photo_place
+    to.learned_drag = from.learned_drag
+    to.learned_screw = from.learned_screw
+    to.learned_build = from.learned_build
+    to.learned_take = from.learned_take
+    to.music_on = from.music_on
+    to.sound_on = from.sound_on
 }
 
 /// Test and picture scene: a book with some history behind it (four dinos built, five found, photos...).
@@ -194,6 +212,7 @@ fn open_album(mut g: Play, mut s: kit.Sound) {
     g.pick_pop = 1.0
     g.turn = 0.0
     g.shout = -1.0
+    g.album_anim = 0.0
     s.play(.Own(S_CLICK), kit.How { loud: 0.7, pitch: 1.1 })
 }
 
@@ -204,6 +223,7 @@ fn close_album(mut g: Play, mut s: kit.Sound) {
 
 fn flip_album(mut g: Play, step: i64, mut s: kit.Sound) {
     g.album_page = wrap_dino(g.album_page.to_i64() + step)
+    g.album_anim = 0.0
     s.play(.Own(S_CLICK), kit.How { loud: 0.7, pitch: 1.25 })
 }
 
@@ -224,6 +244,7 @@ fn tap_mid(i: kit.Input, x: f32, y: f32, w: f32, h: f32) -> bool {
 
 fn album_step(mut g: Play, i: kit.Input, mut s: kit.Sound) {
     g.idle += kit.STEP
+    g.album_anim = (g.album_anim + kit.STEP / 0.22).min(1.0)
     if i.pressed(RESTART) || i.pressed(BOOK) {
         close_album(mut g, mut s)
         return
@@ -246,6 +267,9 @@ fn album_step(mut g: Play, i: kit.Input, mut s: kit.Sound) {
 // ---------- drawing the book ----------
 fn round_button_mid(mut p: kit.Picture, g: Play, x: f32, y: f32, size: f32, icon: str, icon_size: f32) {
     let sink = if btn_hit(g, .Middle, x, y, size, size) { 0.8 } else { 0.0 }
+    if ptr_hover(g) && btn_over(g, .Middle, x, y, size, size) {
+        p.words.box(.Middle, x, y + 0.4, size + 2.0, size + 2.0, size * 0.5 + 1.0, kit.rgb(0xFFFFFF).faded(0.6))
+    }
     p.words.box(.Middle, x, y + 0.8 - sink * 0.5, size, size, size * 0.5, kit.rgb(0xD8DEE6))
     p.words.box(.Middle, x, y + sink, size, size, size * 0.5, kit.rgb(if sink > 0.0 { 0xE8ECF1 } else { 0xFFFFFF }))
     p.words.image(.Middle, x, y + sink, icon_size, icon_size, icon, 1.0)
@@ -360,5 +384,10 @@ fn album_hud(mut p: kit.Picture, g: Play) {
         }
         let col: u32 = if page_built(g, i) { 0xFFC436 } else { 0xE4D4B8 }
         p.words.box(.Middle, dx, 39.2, 2.5, 2.5, 1.25, kit.rgb(col))
+    }
+    // Opening the book and turning a page flashes a soft glow over the paper, then clears.
+    if g.album_anim < 1.0 {
+        let a = (1.0 - ease_out_cubic(g.album_anim)) * 0.62
+        p.words.box(.Middle, 0.0, 0.0, ALBUM_W, ALBUM_H, 6.0, kit.rgb(0xFFFFFF).faded(a))
     }
 }

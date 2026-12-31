@@ -1,0 +1,177 @@
+/// Shared UI tokens, desktop hover, tap ripple, white fade, the settings gear and its sheet.
+/// Everything here is drawn in the same kit.Words units the other screens use: hundredths of min(width, height).
+namespace game
+
+// Colour tokens of the interface: one place for the palette every button and pill draws from.
+const U_INK: u32 = 0x2A2F3A
+const U_INK_SOFT: u32 = 0x5B6270
+const U_PILL: u32 = 0xFFFFFF
+const U_EDGE: u32 = 0xD8DEE6
+const U_PINK: u32 = 0xFF7AA8
+const U_PINK_D: u32 = 0xD9547F
+const U_GREEN: u32 = 0x7CC98A
+const U_GREEN_D: u32 = 0x56A566
+const U_YELLOW: u32 = 0xFFD23F
+const U_YELLOW_D: u32 = 0xD9A626
+const U_ORANGE: u32 = 0xFFB23A
+const U_ORANGE_D: u32 = 0xD98A20
+const U_ROSE: u32 = 0xF28CA8
+const U_ROSE_D: u32 = 0xDB708E
+const U_BLUE: u32 = 0x5BB6E0
+const U_BLUE_D: u32 = 0x3E93BC
+const U_GREY: u32 = 0xC9CED6
+const U_GREY_D: u32 = 0xAEB4BD
+
+// The little round gear at the bottom-right of the pick and built screens.
+const GEAR_X: f32 = 66.0
+const GEAR_Y: f32 = 3.0
+const GEAR_S: f32 = 9.5
+
+/// Where the pointer is, in the picture's Middle units (centre 0,0; +y down), on a button rectangle
+/// drawn at (x, y) in the given corner.
+fn btn_over(g: Play, corner: kit.Corner, x: f32, y: f32, w: f32, h: f32) -> bool {
+    let cx = x
+    let cy: f32 = match corner {
+        .Top => y + h * 0.5 - 50.0,
+        .Bottom => 50.0 - (y + h * 0.5),
+        .Middle => y,
+        _ => 999.0
+    }
+    g.ptr_x >= cx - w * 0.5 && g.ptr_x <= cx + w * 0.5 && g.ptr_y >= cy - h * 0.5 && g.ptr_y <= cy + h * 0.5
+}
+
+/// True when a mouse is hovering (recently moved, not held): a mouse only; a resting finger never hovers.
+fn ptr_hover(g: Play) -> bool { g.ptr_move < 2.5 && !g.ptr_down }
+
+fn tap_gear(i: kit.Input) -> bool { kit.over_at(i.now, .Bottom, GEAR_X, GEAR_Y, GEAR_S, GEAR_S) }
+
+/// The round menu button: white disc with three bars, sinks when pressed, glows under a mouse.
+fn draw_gear_button(mut p: kit.Picture, g: Play) {
+    let down = btn_hit(g, .Bottom, GEAR_X, GEAR_Y, GEAR_S, GEAR_S)
+    if ptr_hover(g) && btn_over(g, .Bottom, GEAR_X, GEAR_Y, GEAR_S, GEAR_S) {
+        p.words.box(.Bottom, GEAR_X, GEAR_Y - 1.1, GEAR_S + 2.2, GEAR_S + 2.2, (GEAR_S + 2.2) * 0.5, kit.rgb(U_PILL).faded(0.55))
+    }
+    let dy = if down { -0.8 } else { 0.0 }
+    p.words.box(.Bottom, GEAR_X, GEAR_Y - 0.9 + dy, GEAR_S, GEAR_S, GEAR_S * 0.5, kit.rgb(U_EDGE))
+    p.words.box(.Bottom, GEAR_X, GEAR_Y + dy, GEAR_S, GEAR_S, GEAR_S * 0.5, kit.rgb(if down { 0xE8ECF1 } else { U_PILL }))
+    let c = GEAR_Y + GEAR_S * 0.5 + dy
+    p.words.box(.Bottom, GEAR_X, c - 2.95, 4.6, 1.1, 0.55, kit.rgb(U_INK))
+    p.words.box(.Bottom, GEAR_X, c - 0.55, 4.6, 1.1, 0.55, kit.rgb(U_INK))
+    p.words.box(.Bottom, GEAR_X, c + 1.85, 4.6, 1.1, 0.55, kit.rgb(U_INK))
+}
+
+/// A Middle-anchored button that sinks and darkens while pressed and glows under a mouse.
+fn button_mid_g(mut p: kit.Picture, g: Play, x: f32, y: f32, w: f32, h: f32, r: f32, face: u32, shade: u32, label: str, size: f32, ink: u32) {
+    let down = btn_hit(g, .Middle, x, y, w, h)
+    if ptr_hover(g) && btn_over(g, .Middle, x, y, w, h) {
+        p.words.box(.Middle, x, y + 0.2, w + 2.0, h + 2.0, r + 1.0, kit.rgb(U_PILL).faded(0.62))
+    }
+    if down {
+        let dy: f32 = 0.8
+        let dark: u32 = match face {
+            0xFFFFFF => 0xE8ECF1, 0xFF7AA8 => 0xE85F90, 0x7CC98A => 0x62B173, 0xFFD23F => 0xE8B426, 0xFFB23A => 0xE89A20, 0xF28CA8 => 0xDB708E, 0x5BB6E0 => 0x469EC8, _ => 0xD8DEE6
+        }
+        p.words.box(.Middle, x, y + dy - 0.2, w, h, r, kit.rgb(shade))
+        p.words.box(.Middle, x, y + dy, w, h, r, kit.rgb(dark))
+        p.words.text(.Middle, x, y + dy, size, kit.rgb(ink), label)
+    } else {
+        p.words.box(.Middle, x, y + 0.9, w, h, r, kit.rgb(shade))
+        p.words.box(.Middle, x, y, w, h, r, kit.rgb(face))
+        p.words.text(.Middle, x, y, size, kit.rgb(ink), label)
+    }
+}
+
+// ---------- settings sheet ----------
+fn open_settings(mut g: Play, mut s: kit.Sound) {
+    g.settings_from = g.mode
+    g.mode = MODE_SETTINGS
+    g.settings_page = 0u32
+    g.drag = -1
+    g.hover = -1
+    g.active = -1
+    g.idle = 0.0
+    s.play(.Own(S_CLICK), kit.How { loud: 0.65, pitch: 1.1 })
+}
+
+fn close_settings(mut g: Play, mut s: kit.Sound) {
+    g.mode = g.settings_from
+    s.play(.Own(S_CLICK), kit.How { loud: 0.65, pitch: 0.95 })
+}
+
+fn settings_step(mut g: Play, i: kit.Input, mut s: kit.Sound) {
+    g.idle += kit.STEP
+    if i.pressed(BOOK) {
+        close_settings(mut g, mut s)
+        return
+    }
+    if !i.pressed(BEGIN) { return }
+    if g.settings_page == 0u32 {
+        if tap_mid(i, 0.0, -10.0, 56.0, 12.0) {
+            g.music_on = !g.music_on
+            s.play(.Own(S_CLICK), kit.How { loud: 0.65, pitch: 1.1 })
+        } else if tap_mid(i, 0.0, 3.0, 56.0, 12.0) {
+            g.sound_on = !g.sound_on
+            s.play(.Own(S_CLICK), kit.How { loud: 0.65, pitch: if g.sound_on { 1.1 } else { 0.8 } })
+        } else if tap_mid(i, 0.0, 16.0, 56.0, 12.0) {
+            g.settings_page = 1u32
+            s.play(.Own(S_CLICK), kit.How { loud: 0.65, pitch: 1.15 })
+        } else if tap_mid(i, 0.0, 29.0, 34.0, 10.0) {
+            close_settings(mut g, mut s)
+        }
+    } else {
+        if tap_mid(i, 0.0, 29.0, 34.0, 10.0) {
+            g.settings_page = 0u32
+            s.play(.Own(S_CLICK), kit.How { loud: 0.65, pitch: 1.05 })
+        }
+    }
+}
+
+fn settings_hud(mut p: kit.Picture, g: Play) {
+    p.words.box(.Middle, 0.0, 0.0, 320.0, 220.0, 0.0, kit.rgb(0x101418).faded(0.42))
+    if g.settings_page == 0u32 {
+        p.words.box(.Middle, 0.0, 1.2, 94.0, 64.0, 9.0, kit.rgb(0xE3DAC8))
+        p.words.box(.Middle, 0.0, 0.0, 94.0, 64.0, 9.0, kit.rgb(0xFFF8EA))
+        p.words.text(.Middle, 0.0, -25.0, 7.0, kit.rgb(U_INK), "Settings")
+        if g.music_on {
+            button_mid_g(mut p, g, 0.0, -10.0, 54.0, 11.5, 5.75, U_GREEN, U_GREEN_D, "MUSIC  ON", 4.8, 0xFFFFFF)
+        } else {
+            button_mid_g(mut p, g, 0.0, -10.0, 54.0, 11.5, 5.75, U_GREY, U_GREY_D, "MUSIC  OFF", 4.8, U_INK)
+        }
+        if g.sound_on {
+            button_mid_g(mut p, g, 0.0, 3.0, 54.0, 11.5, 5.75, U_GREEN, U_GREEN_D, "SOUNDS  ON", 4.8, 0xFFFFFF)
+        } else {
+            button_mid_g(mut p, g, 0.0, 3.0, 54.0, 11.5, 5.75, U_GREY, U_GREY_D, "SOUNDS  OFF", 4.8, U_INK)
+        }
+        button_mid_g(mut p, g, 0.0, 16.0, 54.0, 11.5, 5.75, U_PILL, U_EDGE, "HOW TO PLAY", 4.8, U_INK)
+        button_mid_g(mut p, g, 0.0, 29.0, 34.0, 9.5, 4.75, U_PINK, U_PINK_D, "CLOSE", 4.4, 0xFFFFFF)
+    } else {
+        p.words.box(.Middle, 0.0, 1.2, 112.0, 72.0, 9.0, kit.rgb(0xE3DAC8))
+        p.words.box(.Middle, 0.0, 0.0, 112.0, 72.0, 9.0, kit.rgb(0xFFF8EA))
+        p.words.text(.Middle, 0.0, -30.0, 6.6, kit.rgb(U_INK), "How to play")
+        let lines: [str; 7] = [
+            "Pick a dino and tap BUILD!",
+            "Drag its parts from the mat onto its body.",
+            "Hold the tool on a loose screw until it is tight.",
+            "Tighten every screw to earn a sticker!",
+            "TAKE APART unscrews it again.",
+            "EXPLORE takes your built dinos to Dino Valley.",
+            "Phone: Chrome menu, then Add to Home screen.",
+        ]
+        for k in 0..7u32 {
+            p.words.text(.Middle, 0.0, -18.5 + k.to_f32() * 6.0, 3.9, kit.rgb(U_INK_SOFT), lines[k.to_u64()])
+        }
+        button_mid_g(mut p, g, 0.0, 28.5, 34.0, 9.5, 4.75, U_PINK, U_PINK_D, "BACK", 4.4, 0xFFFFFF)
+    }
+}
+
+/// Drawn last on every screen: the small white ripple of a lifted finger, then the fade from white.
+fn ui_overlay(mut p: kit.Picture, g: Play) {
+    if g.pop_t < 1.0 && g.pop_x.abs() < 60.0 && g.pop_y.abs() < 60.0 {
+        let u = g.pop_t
+        let s = 3.0 + 9.0 * u
+        p.words.box(.Middle, g.pop_x, g.pop_y, s, s, s * 0.5, kit.rgb(U_PILL).faded(0.5 * (1.0 - u) * (1.0 - u)))
+    }
+    if g.white > 0.0 {
+        p.words.box(.Middle, 0.0, 0.0, 440.0, 240.0, 0.0, kit.rgb(U_PILL).faded(ease_out_cubic(clamp01(g.white)) * 0.92))
+    }
+}

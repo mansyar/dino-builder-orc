@@ -71,3 +71,20 @@ test "the book opens from pick and built, flips, and closes back where it came f
     r.step(kit.Moves { held: kit.holding([BOOK]) })
     assert r.game.mode == MODE_BUILT && r.game.who == 1u32
 }
+
+test "settings and learned hints survive a save and load" {
+    let r = kit.run<Play>(7, 0)
+    r.game.learned_drag = true
+    r.game.learned_screw = true
+    r.game.learned_build = true
+    r.game.learned_take = true
+    r.game.music_on = false
+    r.game.sound_on = false
+    let text = r.save()
+    let again = kit.run<Play>(7, 0)
+    assert again.load(std.bytes.of_str(text))
+    assert again.game.learned_drag && again.game.learned_screw && again.game.learned_build && again.game.learned_take
+    assert !again.game.music_on && !again.game.sound_on
+    let fresh = kit.run<Play>(7, 0)
+    assert fresh.game.music_on && fresh.game.sound_on && !fresh.game.learned_drag
+}

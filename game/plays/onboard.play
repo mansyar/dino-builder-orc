@@ -1,0 +1,23 @@
+# First-time onboarding: the EXPLORE! nudge while nothing is built, and the drag hint
+# retiring the moment the first part snaps home.
+seed 1
+wait 2 point 0.8 -0.83
+hold begin 1
+wait 2
+expect nudge = true
+expect built = 0
+expect mode = 0
+wait 130
+expect nudge = false
+# open the build table and drag the head into its slot
+wait 2 point 0.0 -0.28
+hold begin 1
+wait 40
+expect mode = 1
+expect learned_drag = false
+wait 1 point -0.876 0.124
+hold begin 4 point -0.876 0.124
+hold begin 10 point 0.047 0.267
+wait 40
+expect placed = 1
+expect learned_drag = true

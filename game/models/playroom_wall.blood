@@ -1,0 +1,93 @@
+/// Dino Builder playroom wall: striped wallpaper with little stars, white beadboard wainscot,
+/// a beaded rail and a baseboard. Origin at the floor centre of the wall, +y up, front at +z.
+namespace models
+
+@derive(Copy)
+pub struct PlayroomWall {}
+
+priv fn star_mask(dx: f32, dy: f32, r: f32) -> f32 {
+    // 1 inside a rounded five-point star of outer radius r.
+    let ang = std.f32.atan2(dy, dx)
+    let edge = r * (0.52 + 0.48 * (ang * 5.0 + 1.5708).cos())
+    carve.ramp(edge, edge - 0.02, (dx * dx + dy * dy).sqrt())
+}
+
+impl carve.Shape for PlayroomWall {
+    fn room(f: Self) -> (carve.V3, carve.V3) { (carve.at3(-18.1, -0.02, -0.12), carve.at3(18.1, 9.25, 0.26)) }
+    fn grain(f: Self) -> f32 { 0.045 }
+
+    fn body(f: Self, p: carve.V3) -> f32 {
+        // Backing board: x +-18, y 0..9.2, z -0.10..0.04.
+        let board = carve.sdf_round_box(p.sub(carve.at3(0.0, 4.6, -0.03)), carve.at3(18.0, 4.6, 0.07), 0.02)
+        // Wainscot panel stand proud: y 0..1.10, z -0.05..0.08.
+        let wains = carve.sdf_round_box(p.sub(carve.at3(0.0, 0.55, 0.015)), carve.at3(18.0, 0.55, 0.065), 0.02)
+        // Beaded rail at y 1.16.
+        let rail = carve.sdf_capsule(p, carve.at3(-17.9, 1.16, 0.10), carve.at3(17.9, 1.16, 0.10), 0.065)
+        // Baseboard.
+        let base = carve.sdf_round_box(p.sub(carve.at3(0.0, 0.09, 0.07)), carve.at3(18.0, 0.09, 0.04), 0.02)
+        carve.low(carve.low(carve.sdf_smin_cubic(board, wains, 0.015), rail), base)
+    }
+
+    fn dist(f: Self, p: carve.V3) -> f32 {
+        let d = f.body(p)
+        let n = carve.Noise { seed: 21 }
+        // Beadboard grooves on the wainscot.
+        if p.y < 1.10 && p.y > 0.0 && p.z > 0.005 {
+            let g = ((p.x * 2.4).sin()).abs()
+            return d + 0.0022 * (1.0 - carve.ramp(0.02, 0.10, g)) + 0.0003 * n.perlin3(p.x * 40.0, p.y * 40.0, 1.0).value
+        }
+        if p.y < 1.24 && p.y > 1.09 {
+            // Reeded rail.
+            return d + 0.0012 * (p.x * 34.0).sin() + 0.0003 * n.perlin3(p.x * 40.0, p.y * 40.0, 2.0).value
+        }
+        // Wallpaper: paper tooth and slightly raised stars/dots.
+        let cell_x = ((p.x + 0.55) / 1.1).floor()
+        let cell_y = ((p.y - 0.9) / 1.1).floor()
+        let lx = p.x - (cell_x * 1.1 + 0.55)
+        let ly = p.y - (cell_y * 1.1 + 0.9)
+        let odd = ((cell_x + cell_y).abs() - (((cell_x + cell_y).abs() / 2.0).floor() * 2.0))
+        let st = if odd > 0.5 { star_mask(lx, ly, 0.11) } else { carve.ramp(0.045, 0.035, (lx * lx + ly * ly).sqrt()) }
+        d - 0.0006 * st + 0.0003 * n.perlin3(p.x * 60.0, p.y * 60.0, p.z * 60.0).value
+    }
+
+    fn paint(f: Self, at: carve.Place) -> carve.Paint {
+        let p = at.p
+        let n = at.n
+        if p.y < 1.05 {
+            // Wainscot and baseboard: warm white paint.
+            let white = carve.V3.srgb(251u8, 245u8, 232u8)
+            let shade = carve.V3.srgb(224u8, 214u8, 196u8)
+            let g = ((p.x * 2.4).sin()).abs()
+            let groove = 1.0 - carve.ramp(0.02, 0.10, g)
+            let c = carve.blend(carve.blend(white, shade, 0.35 * groove + 0.25 * (1.0 - carve.ramp(0.0, 0.5, at.open))), white, 0.25 * carve.ramp(0.55, 1.0, n.y))
+            return carve.Paint { color: c, rough: 0.46 }
+        }
+        if p.y < 1.24 {
+            let white = carve.V3.srgb(248u8, 240u8, 224u8)
+            let k = 0.5 + 0.5 * (p.x * 34.0).sin()
+            let c = carve.blend(white, carve.V3.srgb(214u8, 202u8, 182u8), 0.25 + 0.22 * k + 0.2 * (1.0 - carve.ramp(0.0, 0.6, at.open)))
+            return carve.Paint { color: c, rough: 0.44 }
+        }
+        // Wallpaper.
+        let paper = carve.V3.srgb(228u8, 240u8, 247u8)
+        let stripe = carve.V3.srgb(206u8, 226u8, 238u8)
+        let motif = carve.V3.srgb(252u8, 250u8, 240u8)
+        let soft_y = carve.V3.srgb(242u8, 246u8, 248u8)
+        // Wide soft stripes every 1.9 m.
+        let sx = ((p.x + 0.95) / 1.9).floor()
+        let u = (p.x - (sx * 1.9 + 0.95)).abs()
+        let band = carve.ramp(0.26, 0.20, u)
+        let base = carve.blend(carve.blend(paper, stripe, 0.55 * band), soft_y, 0.35 * carve.ramp(2.0, 8.5, p.y))
+        let c = carve.blend(base, stripe, 0.22 * (1.0 - carve.ramp(0.0, 0.5, at.open)))
+        // Stars and dots.
+        let cell_x = ((p.x + 0.55) / 1.1).floor()
+        let cell_y = ((p.y - 0.9) / 1.1).floor()
+        let lx = p.x - (cell_x * 1.1 + 0.55)
+        let ly = p.y - (cell_y * 1.1 + 0.9)
+        let odd = ((cell_x + cell_y).abs() - (((cell_x + cell_y).abs() / 2.0).floor() * 2.0))
+        let st = if odd > 0.5 { star_mask(lx, ly, 0.11) } else { carve.ramp(0.045, 0.035, (lx * lx + ly * ly).sqrt()) }
+        let star_c = if odd > 0.5 { motif } else { carve.V3.srgb(246u8, 206u8, 120u8) }
+        let c2 = carve.blend(c, star_c, 0.85 * st)
+        carve.Paint { color: c2, rough: 0.72 }
+    }
+}

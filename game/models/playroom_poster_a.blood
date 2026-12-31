@@ -1,0 +1,102 @@
+/// Dino Builder playroom poster A: a white-framed sunny hills picture with a little green dino.
+/// Origin at the poster centre, facing +z.
+namespace models
+
+@derive(Copy)
+pub struct PlayroomPosterA {}
+
+priv fn post_a_frame(p: carve.V3) -> f32 {
+    let outer = carve.sdf_round_box(p.sub(carve.at3(0.0, 0.0, 0.0)), carve.at3(0.97, 1.16, 0.030), 0.03)
+    let paper = carve.sdf_round_box(p.sub(carve.at3(0.0, 0.0, 0.032)), carve.at3(0.83, 1.01, 0.014), 0.01)
+    carve.low(outer, paper)
+}
+
+priv fn post_a_in(p: carve.V3) -> bool { p.x.abs() < 0.84 && p.y.abs() < 1.02 }
+
+priv fn post_a_sun(p: carve.V3) -> f32 {
+    let dx = p.x + 0.40
+    let dy = p.y - 0.48
+    let d = (dx * dx + dy * dy).sqrt()
+    if d < 0.20 { return 1.0 }
+    let a = std.f32.atan2(dy, dx)
+    let ray = (a * 12.0).sin()
+    if d < 0.31 && ray > 0.25 { 0.8 } else { 0.0 }
+}
+
+priv fn post_a_cloud(p: carve.V3, cx: f32, cy: f32) -> f32 {
+    let dx = p.x - cx
+    let dy = p.y - cy
+    let a = (dx * dx / 0.30 + dy * dy / 0.13).sqrt()
+    let b = ((dx - 0.17) * (dx - 0.17) / 0.20 + (dy + 0.04) * (dy + 0.04) / 0.12).sqrt()
+    let c = ((dx + 0.16) * (dx + 0.16) / 0.18 + (dy + 0.05) * (dy + 0.05) / 0.10).sqrt()
+    carve.ramp(1.02, 0.92, a.min(b).min(c))
+}
+
+priv fn post_a_hills(p: carve.V3) -> f32 {
+    // 0 = sky, 1 = back hill, 2 = front hill.
+    let h1 = ((p.x - 0.22) * (p.x - 0.22) / 0.95 + (p.y + 0.82) * (p.y + 0.82) / 0.42).sqrt()
+    let h2 = ((p.x + 0.38) * (p.x + 0.38) / 0.85 + (p.y + 0.96) * (p.y + 0.96) / 0.40).sqrt()
+    if h2 < 1.0 { 2.0 } else if h1 < 1.0 { 1.0 } else { 0.0 }
+}
+
+priv fn post_a_dino(p: carve.V3) -> f32 {
+    let body = ((p.x - 0.30) * (p.x - 0.30) / 0.050 + (p.y + 0.30) * (p.y + 0.30) / 0.011).sqrt()
+    let head = ((p.x - 0.49) * (p.x - 0.49) / 0.012 + (p.y + 0.20) * (p.y + 0.20) / 0.012).sqrt()
+    let leg1 = ((p.x - 0.23) * (p.x - 0.23) / 0.004 + (p.y + 0.41) * (p.y + 0.41) / 0.014).sqrt()
+    let leg2 = ((p.x - 0.38) * (p.x - 0.38) / 0.004 + (p.y + 0.41) * (p.y + 0.41) / 0.014).sqrt()
+    let tail = ((p.x - 0.12) * (p.x - 0.12) / 0.016 + (p.y + 0.30) * (p.y + 0.30) / 0.004).sqrt()
+    if body < 1.0 || head < 1.0 || leg1 < 1.0 || leg2 < 1.0 || tail < 1.0 { 1.0 } else { 0.0 }
+}
+
+priv fn post_a_plates(p: carve.V3) -> f32 {
+    let pl1 = ((p.x - 0.28) * (p.x - 0.28) / 0.004 + (p.y + 0.225) * (p.y + 0.225) / 0.005).sqrt()
+    let pl2 = ((p.x - 0.33) * (p.x - 0.33) / 0.004 + (p.y + 0.245) * (p.y + 0.245) / 0.004).sqrt()
+    let pl3 = ((p.x - 0.23) * (p.x - 0.23) / 0.004 + (p.y + 0.255) * (p.y + 0.255) / 0.004).sqrt()
+    if pl1 < 1.0 || pl2 < 1.0 || pl3 < 1.0 { 1.0 } else { 0.0 }
+}
+
+impl carve.Shape for PlayroomPosterA {
+    fn room(f: Self) -> (carve.V3, carve.V3) { (carve.at3(-1.0, -1.2, -0.05), carve.at3(1.0, 1.2, 0.07)) }
+    fn grain(f: Self) -> f32 { 0.005 }
+    fn body(f: Self, p: carve.V3) -> f32 { post_a_frame(p) }
+
+    fn dist(f: Self, p: carve.V3) -> f32 {
+        let d = post_a_frame(p)
+        if post_a_in(p) && p.z > 0.038 {
+            let s = post_a_sun(p)
+            let c = post_a_cloud(p, 0.34, 0.55) + post_a_cloud(p, -0.10, 0.80)
+            let dn = post_a_dino(p)
+            let pl = post_a_plates(p)
+            return d - 0.0018 * s - 0.0012 * c.min(1.0) - 0.0012 * dn - 0.0012 * pl + 0.0004 * carve.Noise { seed: 12 }.perlin3(p.x * 80.0, p.y * 80.0, 1.0).value
+        }
+        d + 0.0004 * carve.Noise { seed: 12 }.perlin3(p.x * 80.0, p.y * 80.0, p.z * 80.0).value
+    }
+
+    fn paint(f: Self, at: carve.Place) -> carve.Paint {
+        let p = at.p
+        if !post_a_in(p) {
+            let white = carve.V3.srgb(250u8, 246u8, 238u8)
+            let grey = carve.V3.srgb(206u8, 196u8, 180u8)
+            let lip = 1.0 - carve.ramp(0.0, 0.035, (p.x.abs() - 0.84).max(p.y.abs() - 1.02))
+            let c = carve.blend(white, grey, 0.45 * lip + 0.22 * (1.0 - carve.ramp(0.0, 0.5, at.open)))
+            return carve.Paint { color: c, rough: 0.48 }
+        }
+        let sky_hi = carve.V3.srgb(232u8, 247u8, 253u8)
+        let sky_lo = carve.V3.srgb(178u8, 226u8, 246u8)
+        let s0 = carve.blend(sky_lo, sky_hi, carve.ramp(-0.2, 0.9, p.y))
+        let h = post_a_hills(p)
+        let s1 = if h == 2.0 { carve.V3.srgb(108u8, 190u8, 128u8) } else if h == 1.0 { carve.V3.srgb(150u8, 208u8, 146u8) } else { s0 }
+        let sun = post_a_sun(p)
+        let s2 = carve.blend(s1, carve.V3.srgb(255u8, 211u8, 92u8), sun)
+        let cl = (post_a_cloud(p, 0.34, 0.55) + post_a_cloud(p, -0.10, 0.80)).min(1.0)
+        let s3 = carve.blend(s2, carve.V3.srgb(255u8, 255u8, 252u8), cl)
+        let s4 = carve.blend(s3, carve.V3.srgb(250u8, 180u8, 92u8), post_a_plates(p))
+        let s5 = carve.blend(s4, carve.V3.srgb(46u8, 132u8, 96u8), post_a_dino(p))
+        // Eye dot on the head.
+        let ed = ((p.x - 0.51) * (p.x - 0.51) + (p.y + 0.185) * (p.y + 0.185)).sqrt()
+        let s6 = if ed < 0.022 && post_a_dino(p) > 0.5 { carve.V3.srgb(250u8, 250u8, 245u8) } else { s5 }
+        let tex = carve.Noise { seed: 14 }.perlin3(p.x * 70.0, p.y * 70.0, 3.0).value
+        let c8 = carve.blend(s6, carve.V3.srgb(120u8, 140u8, 150u8), 0.06 * carve.ramp(0.0, 0.6, tex) + 0.12 * (1.0 - carve.ramp(0.0, 0.4, at.open)))
+        carve.Paint { color: c8, rough: 0.58 + 0.12 * carve.ramp(0.0, 0.5, tex) }
+    }
+}

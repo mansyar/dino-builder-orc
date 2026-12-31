@@ -1,0 +1,89 @@
+/// Dino Builder playroom bunting: a sagging cream cord with seven coloured triangular flags.
+/// Origin at the cord's centre, x left-right, +y up, facing +z.
+namespace models
+
+@derive(Copy)
+pub struct PlayroomBunting {}
+
+priv fn flag_dist(p: carve.V3, cx: f32, top: f32, w: f32, l: f32) -> f32 {
+    let dx = p.x - cx
+    let dy = p.y - top
+    let len = (l * l + w * w * 0.25).sqrt()
+    let d_top = p.y - top
+    let d_left = 0.0 - ((w * 0.5) * dy + l * (dx + w * 0.5)) / len
+    let d_right = 0.0 - ((w * 0.5) * dy + l * (0.5 * w - dx)) / len
+    d_top.max(d_left.max(d_right))
+}
+
+priv fn cord_y(x: f32) -> f32 {
+    0.30 - 0.14 * (1.0 - (x / 3.4) * (x / 3.4)).max(0.0)
+}
+
+impl carve.Shape for PlayroomBunting {
+    fn room(f: Self) -> (carve.V3, carve.V3) { (carve.at3(-3.5, -0.45, -0.10), carve.at3(3.5, 0.42, 0.06)) }
+    fn grain(f: Self) -> f32 { 0.0075 }
+
+    fn body(f: Self, p: carve.V3) -> f32 {
+        // Cord: three shallow segments.
+        let c1 = carve.sdf_capsule(p, carve.at3(-3.4, cord_y(-3.4), -0.02), carve.at3(-1.15, cord_y(-1.15), -0.02), 0.018)
+        let c2 = carve.sdf_capsule(p, carve.at3(-1.15, cord_y(-1.15), -0.02), carve.at3(1.15, cord_y(1.15), -0.02), 0.018)
+        let c3 = carve.sdf_capsule(p, carve.at3(1.15, cord_y(1.15), -0.02), carve.at3(3.4, cord_y(3.4), -0.02), 0.018)
+        let mut_acc = carve.sdf_smin_cubic(c1, c2, 0.012)
+        mut_acc = carve.sdf_smin_cubic(mut_acc, c3, 0.012)
+        let mut_i: u32 = 0
+        while mut_i < 7u32 {
+            let cx = -2.4 + mut_i.to_f32() * 0.8
+            let top = cord_y(cx) - 0.005
+            let tri = flag_dist(p, cx, top, 0.44, 0.52).max((p.z - 0.0).abs() - 0.020)
+            mut_acc = carve.low(mut_acc, tri)
+            mut_i += 1u32
+        }
+        mut_acc
+    }
+
+    fn dist(f: Self, p: carve.V3) -> f32 {
+        let d = f.body(p)
+        let _ = p
+        d
+    }
+
+    fn paint(f: Self, at: carve.Place) -> carve.Paint {
+        let p = at.p
+        let dx = p.x + 2.4
+        let idx = ((dx + 0.4) / 0.8).floor()
+        if idx < 0.0 || idx > 6.0 || p.y > cord_y(p.x) + 0.02 {
+            let cream = carve.V3.srgb(238u8, 226u8, 200u8)
+            let dark = carve.V3.srgb(196u8, 180u8, 150u8)
+            let c = carve.blend(cream, dark, 0.3 * (1.0 - carve.ramp(0.0, 0.5, at.open)))
+            return carve.Paint { color: c, rough: 0.78 }
+        }
+        let i = idx.to_u32() % 7u32
+        let cols: [carve.V3; 4] = [carve.V3.srgb(242u8, 140u8, 168u8), carve.V3.srgb(246u8, 200u8, 92u8), carve.V3.srgb(66u8, 182u8, 212u8), carve.V3.srgb(124u8, 201u8, 138u8)]
+        let base = cols[(i % 4u32).to_u64()]
+        let cx = -2.4 + i.to_f32() * 0.8
+        let top = cord_y(cx) - 0.005
+        // Each flag carries a simple painted pattern: dots, stripes or a centre dot.
+        let u = (p.x - cx) / 0.44 + 0.5
+        let v = (top - p.y) / 0.52
+        let mut_k: f32 = 0.0
+        let mut_i = i % 3u32
+        if mut_i == 0u32 {
+            // polka dots
+            let gx = ((u * 3.0 + 0.5) - ((u * 3.0 + 0.5).floor()))
+            let gy = ((v * 3.0 + 0.5) - ((v * 3.0 + 0.5).floor()))
+            if gx < 0.45 && gy < 0.45 { mut_k = 0.85 }
+        } else if mut_i == 1u32 {
+            // two white stripes
+            if ((v * 7.0).sin()) > 0.35 { mut_k = 0.8 }
+        } else {
+            // dot near the bottom
+            let rx = (p.x - cx) / 0.10
+            let ry = (p.y - (top - 0.32)) / 0.10
+            if rx * rx + ry * ry < 1.0 { mut_k = 0.85 }
+        }
+        let light = carve.V3.srgb(252u8, 248u8, 236u8)
+        let dark = carve.blend(base, carve.V3.srgb(40u8, 40u8, 60u8), 0.30)
+        let c = carve.blend(carve.blend(base, dark, 0.35 * (1.0 - carve.ramp(0.0, 0.45, at.open)) + 0.2 * carve.ramp(0.3, 0.0, at.n.y)), light, 0.85 * mut_k)
+        carve.Paint { color: c, rough: 0.62 }
+    }
+}

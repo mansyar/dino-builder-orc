@@ -307,7 +307,15 @@ function emit(relFile, glb, stats, extra) {
 }
 
 const Q0 = qYaw(YAW_DEG);
-const PROPS = ['screw.glb', 'screwdriver.glb', 'wrench.glb', 'playroom_mat.glb', 'playroom_plant.glb', 'playroom_cup.glb', 'playroom_pencil.glb'];
+const PROPS = [
+  'screw.glb', 'screwdriver.glb', 'wrench.glb',
+  'playroom_mat.glb', 'playroom_plant.glb', 'playroom_cup.glb', 'playroom_pencil.glb',
+  // seen on the first pick screen: eager
+  'playroom_wall.glb', 'playroom_table.glb', 'playroom_poster_a.glb', 'playroom_poster_b.glb', 'playroom_bunting.glb',
+  // only seen at the build table: later
+  'playroom_blocks.glb', 'playroom_block_low.glb', 'playroom_toolpad.glb',
+];
+const EAGER_PROPS = 12;
 const partModelOf = []; // [dino * 7 + part]
 const partAt = [];
 const screws = [];
@@ -414,7 +422,15 @@ src += `pub const TOOL_WRENCH: u32 = ${models.findIndex((m) => m.file === 'wrenc
 src += `pub const MODEL_MAT: u32 = ${models.findIndex((m) => m.file === 'playroom_mat.glb')}\n`;
 src += `pub const MODEL_PLANT: u32 = ${models.findIndex((m) => m.file === 'playroom_plant.glb')}\n`;
 src += `pub const MODEL_CUP: u32 = ${models.findIndex((m) => m.file === 'playroom_cup.glb')}\n`;
-src += `pub const MODEL_PENCIL: u32 = ${models.findIndex((m) => m.file === 'playroom_pencil.glb')}\n\n`;
+src += `pub const MODEL_PENCIL: u32 = ${models.findIndex((m) => m.file === 'playroom_pencil.glb')}\n`;
+src += `pub const MODEL_WALL: u32 = ${models.findIndex((m) => m.file === 'playroom_wall.glb')}\n`;
+src += `pub const MODEL_TABLE: u32 = ${models.findIndex((m) => m.file === 'playroom_table.glb')}\n`;
+src += `pub const MODEL_POSTER_A: u32 = ${models.findIndex((m) => m.file === 'playroom_poster_a.glb')}\n`;
+src += `pub const MODEL_POSTER_B: u32 = ${models.findIndex((m) => m.file === 'playroom_poster_b.glb')}\n`;
+src += `pub const MODEL_BUNTING: u32 = ${models.findIndex((m) => m.file === 'playroom_bunting.glb')}\n`;
+src += `pub const MODEL_BLOCKS: u32 = ${models.findIndex((m) => m.file === 'playroom_blocks.glb')}\n`;
+src += `pub const MODEL_BLOCK_LOW: u32 = ${models.findIndex((m) => m.file === 'playroom_block_low.glb')}\n`;
+src += `pub const MODEL_TOOLPAD: u32 = ${models.findIndex((m) => m.file === 'playroom_toolpad.glb')}\n\n`;
 src += '@derive(Copy)\npub struct ScrewDef {\n    pub key: u32,\n    pub tool: u32,\n    pub seat: kit.Vec3,\n    pub axis: kit.Vec3,\n    pub tilt: kit.Vec3,\n    pub quat: kit.Turn,\n}\n\n';
 src += '// [dino * 7 + part], part 0..6 = Body, Head, Tail, LegFL, LegFR, LegBL, LegBR\n';
 src += `pub const DINO_PART_MODEL: [u32; ${partModelOf.length}] = [${partModelOf.join(', ')}]\n`;
@@ -446,10 +462,10 @@ for (let i = 0; i < allModels.length; i++) {
 }
 src += '    a = a.later(MAY_COME_LATER)\n';
 src += '    a\n}\n\n';
-const EAGER = 7 + PROPS.length;
+const EAGER = 7 + EAGER_PROPS;
 const eager = models.slice(0, EAGER).map((m) => m.file);
 const laterFiles = models.slice(EAGER).map((m) => m.file);
-src += '// The models that may arrive while one plays: every dino after Triceratops (Trike parts, screw, tools and playroom props are eager).\n';
+src += '// The models that may arrive while one plays: every dino after Triceratops and the build-table props (Trike parts, screw, tools, pick-screen playroom props are eager).\n';
 src += `pub const MAY_COME_LATER: [str; ${laterFiles.length}] = [${laterFiles.map((x) => JSON.stringify(x)).join(', ')}]\n`;
 fs.mkdirSync(path.dirname(DATA), { recursive: true });
 writeFile(DATA, src);
@@ -461,10 +477,9 @@ const credits = `# Credits of game
 The Dino Builder project. This is the ORC BLOOD rewrite of Dino Builder, a toy-dino build-and-explore game for a
 four-year-old. The nine toy dinos are the Clay-authored Dino Builder models (Clay Engine 0.5.10), split into
 moving parts and converted to ORC BLOOD standard (front to -Z, one file per part) by \`tools/assets/clay-dinos.mjs\`.
-The screw, the two tools and the playroom's mat, topiary, crayon cup and pencil are made with ORC BLOOD's own \`orc make\` from \`game/models/screw.blood\`,
-\`screwdriver.blood\`, \`wrench.blood\`, \`playroom_mat.blood\`, \`playroom_plant.blood\`, \`playroom_cup.blood\` and \`playroom_pencil.blood\`. The rest of the playroom is built from kit shapes in \`game/game/game.blood\`,
+The screw, the two tools and the playroom's mat, topiary, crayon cup, pencil, wall, table, two posters, bunting, toy blocks and tool pad are made with ORC BLOOD's own \`orc make\` from \`game/models/*.blood\` (screw, screwdriver, wrench and the \`playroom_*\` formulas). Only the floor and the far room behind the wall stay kit shapes in \`game/game/game.blood\`,
 the sounds are kit recipes and the music is four kit tones played on \`kit.tempo\` in the same file. The Dino Book's 2D portraits, icons and badges are the Clay
-Dino Builder's own SVG illustrations, rasterized to PNG by \`tools/assets/render-album-art.mjs\`.
+Dino Builder's own SVG illustrations, rasterized to PNG by \`tools/assets/render-album-art.mjs\`. The interface letters are the Fredoka variable font (OFL-1.1).
 
 ## What is by others
 - assets/dinos/: the nine toy dinos, converted from the Clay-authored Dino Builder models by tools/assets/clay-dinos.mjs, Dino Builder project, MIT OR Apache-2.0
@@ -476,6 +491,16 @@ Dino Builder's own SVG illustrations, rasterized to PNG by \`tools/assets/render
 - assets/playroom_plant.glb: made for Dino Builder with orc make from game/models/playroom_plant.blood, this project, MIT OR Apache-2.0
 - assets/playroom_cup.glb: made for Dino Builder with orc make from game/models/playroom_cup.blood, this project, MIT OR Apache-2.0
 - assets/playroom_pencil.glb: made for Dino Builder with orc make from game/models/playroom_pencil.blood, this project, MIT OR Apache-2.0
+- assets/playroom_wall.glb: made for Dino Builder with orc make from game/models/playroom_wall.blood, this project, MIT OR Apache-2.0
+- assets/playroom_table.glb: made for Dino Builder with orc make from game/models/playroom_table.blood, this project, MIT OR Apache-2.0
+- assets/playroom_poster_a.glb: made for Dino Builder with orc make from game/models/playroom_poster_a.blood, this project, MIT OR Apache-2.0
+- assets/playroom_poster_b.glb: made for Dino Builder with orc make from game/models/playroom_poster_b.blood, this project, MIT OR Apache-2.0
+- assets/playroom_bunting.glb: made for Dino Builder with orc make from game/models/playroom_bunting.blood, this project, MIT OR Apache-2.0
+- assets/playroom_blocks.glb: made for Dino Builder with orc make from game/models/playroom_blocks.blood, this project, MIT OR Apache-2.0
+- assets/playroom_block_low.glb: made for Dino Builder with orc make from game/models/playroom_block_low.blood, this project, MIT OR Apache-2.0
+- assets/playroom_toolpad.glb: made for Dino Builder with orc make from game/models/playroom_toolpad.blood, this project, MIT OR Apache-2.0
+- assets/fonts/Fredoka.ttf: Fredoka variable font, Milena Brandão and Hafontia, Google Fonts, OFL-1.1
+- assets/fonts/OFL.txt: SIL Open Font License 1.1 text for Fredoka, Google Fonts, OFL-1.1
 What the game runs on is ORC BLOOD and Blood, under the engine's own licences in its notices.
 
 ## What it began from

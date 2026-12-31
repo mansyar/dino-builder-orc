@@ -1,0 +1,104 @@
+/// Dino Builder playroom poster B: a white-framed rainbow picture with clouds, hearts and stars.
+/// Origin at the poster centre, facing +z.
+namespace models
+
+@derive(Copy)
+pub struct PlayroomPosterB {}
+
+priv fn post_b_frame(p: carve.V3) -> f32 {
+    let outer = carve.sdf_round_box(p.sub(carve.at3(0.0, 0.0, 0.0)), carve.at3(0.97, 1.16, 0.030), 0.03)
+    let paper = carve.sdf_round_box(p.sub(carve.at3(0.0, 0.0, 0.032)), carve.at3(0.83, 1.01, 0.014), 0.01)
+    carve.low(outer, paper)
+}
+
+priv fn post_b_in(p: carve.V3) -> bool { p.x.abs() < 0.84 && p.y.abs() < 1.02 }
+
+priv fn post_b_heart(x: f32, y: f32) -> f32 {
+    let ax = x.abs()
+    let d1 = ((ax - 0.042) * (ax - 0.042) + (y - 0.028) * (y - 0.028)).sqrt() - 0.052
+    let d2 = (ax * 0.72 + (0.055 - y) * 0.72) - 0.058
+    d1.min(d2)
+}
+
+priv fn post_b_star(x: f32, y: f32, r: f32) -> f32 {
+    let ang = std.f32.atan2(y, x)
+    let edge = r * (0.50 + 0.50 * (ang * 5.0 + 1.5708).cos())
+    (x * x + y * y).sqrt() - edge
+}
+
+priv fn post_b_cloud(p: carve.V3, cx: f32, cy: f32) -> f32 {
+    let dx = p.x - cx
+    let dy = p.y - cy
+    let a = (dx * dx / 0.24 + dy * dy / 0.10).sqrt()
+    let b = ((dx - 0.13) * (dx - 0.13) / 0.16 + (dy + 0.04) * (dy + 0.04) / 0.10).sqrt()
+    let c = ((dx + 0.13) * (dx + 0.13) / 0.16 + (dy + 0.04) * (dy + 0.04) / 0.10).sqrt()
+    carve.ramp(1.02, 0.92, a.min(b).min(c))
+}
+
+priv fn post_b_relief(p: carve.V3) -> f32 {
+    let rc = -0.32 - p.y
+    let rd = (p.x * p.x + rc * rc).sqrt()
+    let arc = carve.ramp(0.86, 0.84, rd) * carve.ramp(0.46, 0.48, rd) * carve.ramp(-0.35, -0.30, p.y)
+    let h = post_b_heart(p.x + 0.50, p.y - 0.52).min(post_b_heart(p.x - 0.52, p.y - 0.62))
+    let hk = carve.ramp(0.02, -0.02, h)
+    let s1 = carve.ramp(0.02, -0.02, post_b_star(p.x - 0.44, p.y - 0.74, 0.09))
+    let s2 = carve.ramp(0.02, -0.02, post_b_star(p.x + 0.56, p.y - 0.16, 0.07))
+    let s3 = carve.ramp(0.02, -0.02, post_b_star(p.x + 0.05, p.y - 0.86, 0.06))
+    let c = post_b_cloud(p, -0.52, -0.48) + post_b_cloud(p, 0.52, -0.48)
+    (arc + hk + s1 + s2 + s3 + c).min(1.0)
+}
+
+impl carve.Shape for PlayroomPosterB {
+    fn room(f: Self) -> (carve.V3, carve.V3) { (carve.at3(-1.0, -1.2, -0.05), carve.at3(1.0, 1.2, 0.07)) }
+    fn grain(f: Self) -> f32 { 0.005 }
+    fn body(f: Self, p: carve.V3) -> f32 { post_b_frame(p) }
+
+    fn dist(f: Self, p: carve.V3) -> f32 {
+        let d = post_b_frame(p)
+        if post_b_in(p) && p.z > 0.038 {
+            return d - 0.0014 * post_b_relief(p) + 0.0004 * carve.Noise { seed: 16 }.perlin3(p.x * 80.0, p.y * 80.0, 1.0).value
+        }
+        d + 0.0004 * carve.Noise { seed: 16 }.perlin3(p.x * 80.0, p.y * 80.0, p.z * 80.0).value
+    }
+
+    fn paint(f: Self, at: carve.Place) -> carve.Paint {
+        let p = at.p
+        if !post_b_in(p) {
+            let white = carve.V3.srgb(250u8, 246u8, 238u8)
+            let grey = carve.V3.srgb(206u8, 196u8, 180u8)
+            let lip = 1.0 - carve.ramp(0.0, 0.035, (p.x.abs() - 0.84).max(p.y.abs() - 1.02))
+            let c = carve.blend(white, grey, 0.45 * lip + 0.22 * (1.0 - carve.ramp(0.0, 0.5, at.open)))
+            return carve.Paint { color: c, rough: 0.48 }
+        }
+        let top = carve.V3.srgb(228u8, 243u8, 252u8)
+        let low = carve.V3.srgb(246u8, 236u8, 248u8)
+        let s0 = carve.blend(low, top, carve.ramp(-0.8, 0.9, p.y))
+        // Rainbow bands.
+        let rc = -0.32 - p.y
+        let rd = (p.x * p.x + rc * rc).sqrt()
+        let bands: [carve.V3; 6] = [carve.V3.srgb(242u8, 107u8, 107u8), carve.V3.srgb(246u8, 166u8, 92u8), carve.V3.srgb(255u8, 211u8, 92u8), carve.V3.srgb(124u8, 201u8, 138u8), carve.V3.srgb(107u8, 184u8, 232u8), carve.V3.srgb(181u8, 140u8, 224u8)]
+        let mut_c = s0
+        let mut_i: u32 = 0
+        let mut_r: f32 = 0.47
+        while mut_r < 0.84 {
+            if rd > mut_r && rd < mut_r + 0.062 && p.y < -0.30 {
+                mut_c = bands[(mut_i % 6u32).to_u64()]
+            }
+            mut_r += 0.062
+            mut_i += 1u32
+        }
+        let cl = (post_b_cloud(p, -0.52, -0.48) + post_b_cloud(p, 0.52, -0.48)).min(1.0)
+        let s2 = carve.blend(mut_c, carve.V3.srgb(255u8, 255u8, 252u8), cl)
+        let h = post_b_heart(p.x + 0.50, p.y - 0.52).min(post_b_heart(p.x - 0.52, p.y - 0.62))
+        let hk = carve.ramp(0.015, -0.015, h)
+        let s3 = carve.blend(s2, carve.V3.srgb(242u8, 126u8, 158u8), hk)
+        let s1 = carve.ramp(0.015, -0.015, post_b_star(p.x - 0.44, p.y - 0.74, 0.09))
+        let s2b = carve.ramp(0.015, -0.015, post_b_star(p.x + 0.56, p.y - 0.16, 0.07))
+        let s3b = carve.ramp(0.015, -0.015, post_b_star(p.x + 0.05, p.y - 0.86, 0.06))
+        let sk = (s1 + s2b + s3b).min(1.0)
+        let s4 = carve.blend(s3, carve.V3.srgb(255u8, 211u8, 92u8), sk)
+        let tex = carve.Noise { seed: 18 }.perlin3(p.x * 70.0, p.y * 70.0, 3.0).value
+        let s5 = carve.blend(s4, carve.V3.srgb(120u8, 140u8, 150u8), 0.06 * carve.ramp(0.0, 0.6, tex) + 0.12 * (1.0 - carve.ramp(0.0, 0.4, at.open)))
+        carve.Paint { color: s5, rough: 0.58 + 0.12 * carve.ramp(0.0, 0.5, tex) }
+    }
+}

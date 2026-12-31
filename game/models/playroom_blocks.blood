@@ -1,0 +1,74 @@
+/// Dino Builder toy blocks: a big rounded block with a smaller one stacked on top.
+/// Painted near-white so Thing.color tints the pair; origin at the base centre, +y up, front +z.
+namespace models
+
+@derive(Copy)
+pub struct PlayroomBlocks {}
+
+impl carve.Shape for PlayroomBlocks {
+    fn room(f: Self) -> (carve.V3, carve.V3) { (carve.at3(-0.28, -0.01, -0.28), carve.at3(0.30, 0.70, 0.28)) }
+    fn grain(f: Self) -> f32 { 0.004 }
+
+    fn body(f: Self, p: carve.V3) -> f32 {
+        let a = carve.sdf_round_box(p.sub(carve.at3(0.0, 0.21, 0.0)), carve.at3(0.21, 0.21, 0.21), 0.045)
+        let b = carve.sdf_round_box(p.sub(carve.at3(0.025, 0.51, 0.015)), carve.at3(0.155, 0.13, 0.155), 0.035)
+        carve.low(a, b)
+    }
+
+    fn dist(f: Self, p: carve.V3) -> f32 {
+        let d = f.body(p)
+        // Front face of the big block: ring mark and raise it slightly.
+        let mut_e = d
+        if p.z > 0.17 && p.y < 0.42 && p.y > 0.0 && p.x.abs() < 0.21 {
+            let dx = p.x
+            let dy = p.y - 0.21
+            let r = (dx * dx + dy * dy).sqrt()
+            let ring = carve.ramp(0.015, 0.0, (r - 0.095).abs()) + carve.ramp(0.045, 0.030, r)
+            mut_e = d - 0.004 * ring.min(1.0)
+        }
+        // Top face of the small block: a raised star.
+        if p.y > 0.62 && p.z.abs() < 0.15 && p.x.abs() < 0.16 {
+            let dx = p.x - 0.025
+            let dy = p.z - 0.015
+            let ang = std.f32.atan2(dy, dx)
+            let edge = 0.075 * (0.52 + 0.48 * (ang * 5.0 + 1.5708).cos())
+            let r = (dx * dx + dy * dy).sqrt()
+            mut_e = mut_e - 0.004 * carve.ramp(0.012, -0.008, r - edge)
+        }
+        // Side of the big block (x = +0.21): two stripes.
+        if p.x > 0.18 && p.y < 0.42 && p.y > 0.0 && p.z.abs() < 0.19 {
+            let s = (p.z * 22.0).sin()
+            mut_e = mut_e - 0.003 * carve.ramp(0.2, 0.7, s)
+        }
+        mut_e + 0.0004 * carve.Noise { seed: 41 }.perlin3(p.x * 150.0, p.y * 150.0, p.z * 150.0).value
+    }
+
+    fn paint(f: Self, at: carve.Place) -> carve.Paint {
+        let p = at.p
+        let n = at.n
+        let base = carve.V3.srgb(252u8, 250u8, 244u8)
+        let shade = carve.V3.srgb(206u8, 204u8, 200u8)
+        let mark = carve.V3.srgb(176u8, 172u8, 166u8)
+        let mut_k: f32 = 0.0
+        if p.z > 0.17 && p.y < 0.42 && p.y > 0.0 && p.x.abs() < 0.21 {
+            let dx = p.x
+            let dy = p.y - 0.21
+            let r = (dx * dx + dy * dy).sqrt()
+            if (r - 0.095).abs() < 0.022 || r < 0.040 { mut_k = 1.0 }
+        }
+        if p.y > 0.62 && p.z.abs() < 0.15 && p.x.abs() < 0.16 {
+            let dx = p.x - 0.025
+            let dy = p.z - 0.015
+            let ang = std.f32.atan2(dy, dx)
+            let edge = 0.075 * (0.52 + 0.48 * (ang * 5.0 + 1.5708).cos())
+            let r = (dx * dx + dy * dy).sqrt()
+            if r < edge { mut_k = 1.0 }
+        }
+        if p.x > 0.18 && p.y < 0.42 && p.y > 0.0 && p.z.abs() < 0.19 {
+            if (p.z * 22.0).sin() > 0.35 { mut_k = 1.0 }
+        }
+        let hollow = 1.0 - carve.ramp(0.0, 0.5, at.open)
+        let c = carve.blend(carve.blend(carve.blend(base, shade, 0.55 * hollow + 0.22 * carve.ramp(0.2, -0.6, n.y)), mark, 0.72 * mut_k), base, 0.2 * carve.ramp(0.6, 1.0, n.y))
+        carve.Paint { color: c, rough: 0.34 }
+    }
+}

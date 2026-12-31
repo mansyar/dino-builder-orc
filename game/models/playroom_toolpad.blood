@@ -1,0 +1,80 @@
+/// Dino Builder tool pad: a stitched canvas tray with a raised rim and painted screwdriver and wrench.
+/// Origin at the base centre, +y up, 1.30 m along x and 0.50 m along z; top at y = 0.042.
+namespace models
+
+@derive(Copy)
+pub struct PlayroomToolpad {}
+
+impl carve.Shape for PlayroomToolpad {
+    fn room(f: Self) -> (carve.V3, carve.V3) { (carve.at3(-0.70, -0.01, -0.30), carve.at3(0.70, 0.065, 0.30)) }
+    fn grain(f: Self) -> f32 { 0.006 }
+
+    fn body(f: Self, p: carve.V3) -> f32 {
+        let base = carve.sdf_round_box(p.sub(carve.at3(0.0, 0.018, 0.0)), carve.at3(0.65, 0.022, 0.25), 0.022)
+        let inner = carve.sdf_round_box(p.sub(carve.at3(0.0, 0.06, 0.0)), carve.at3(0.58, 0.032, 0.18), 0.026)
+        // Tray: the base with its middle scooped down, leaving a raised rim.
+        carve.sdf_smax_cubic(base, 0.0 - inner, 0.018)
+    }
+
+    fn dist(f: Self, p: carve.V3) -> f32 {
+        let d = f.body(p)
+        let weave = (p.x * 260.0).sin() * (p.z * 260.0).sin()
+        let n = carve.Noise { seed: 51 }.perlin3(p.x * 60.0, p.y * 60.0, p.z * 60.0).value
+        d + 0.0007 * weave + 0.0005 * n
+    }
+
+    fn paint(f: Self, at: carve.Place) -> carve.Paint {
+        let p = at.p
+        let n = at.n
+        let canvas = carve.V3.srgb(226u8, 203u8, 160u8)
+        let field = carve.V3.srgb(237u8, 217u8, 180u8)
+        let dark = carve.V3.srgb(186u8, 156u8, 110u8)
+        let stitch = carve.V3.srgb(250u8, 244u8, 226u8)
+        // Inner field vs rim.
+        let in_x = p.x.abs() < 0.585
+        let in_z = p.z.abs() < 0.185
+        let on_top = n.y > 0.35
+        let mut_c = if in_x && in_z && on_top { field } else { canvas }
+        // Painted tools on the inner field: a yellow screwdriver on the left, a red wrench on the right.
+        if in_x && in_z && on_top && p.y > 0.03 {
+            // Screwdriver: handle blob + shaft, lying along x at z = -0.03.
+            let hx = p.x + 0.34
+            let hz = p.z + 0.03
+            let handle = (hx * hx / 0.0050 + hz * hz / 0.0016).sqrt()
+            let shaft: f32 = if hx > -0.01 && hx < 0.36 && hz.abs() < 0.014 { 1.0 } else { 9.0 }
+            let tip: f32 = if hx > 0.34 && hx < 0.42 && hz.abs() < 0.026 { 1.0 } else { 9.0 }
+            if handle < 1.0 || shaft < 1.0 || tip < 1.0 {
+                let y = carve.V3.srgb(246u8, 196u8, 76u8)
+                let d = carve.V3.srgb(196u8, 140u8, 48u8)
+                let k = carve.ramp(-0.03, 0.03, p.z + 0.03)
+                mut_c = carve.blend(y, d, 0.35 * k)
+            }
+            // Wrench: flat bar with a ring head and an open jaw, at z = +0.04.
+            let wx = p.x - 0.24
+            let wz = p.z - 0.05
+            let ring = ((wx + 0.26) * (wx + 0.26) + wz * wz).sqrt()
+            let hole = ((wx + 0.26) * (wx + 0.26) + wz * wz).sqrt()
+            let bar: f32 = if wx > -0.24 && wx < 0.20 && wz.abs() < 0.03 { 1.0 } else { 9.0 }
+            let head: f32 = if ring < 0.075 && hole > 0.036 { 1.0 } else { 9.0 }
+            let jaw: f32 = if wx > 0.19 && wx < 0.30 && (wz.abs() > 0.018) && wz.abs() < 0.070 { 1.0 } else { 9.0 }
+            if bar < 1.0 || head < 1.0 || jaw < 1.0 {
+                let red = carve.V3.srgb(226u8, 84u8, 76u8)
+                let deep = carve.V3.srgb(170u8, 56u8, 52u8)
+                let k = carve.ramp(-0.03, 0.03, wz)
+                mut_c = carve.blend(red, deep, 0.4 * k)
+            }
+        }
+        // Stitched border around the inner field edge.
+        let sx = p.x.abs()
+        let sz = p.z.abs()
+        let near_x = (sx - 0.62).abs() < 0.016
+        let near_z = (sz - 0.215).abs() < 0.016
+        if on_top && (near_x && sz < 0.24 || near_z && sx < 0.66) {
+            let dash = ((p.x + p.z) * 110.0).sin()
+            if dash > 0.1 { mut_c = stitch }
+        }
+        let hollow = 1.0 - carve.ramp(0.0, 0.5, at.open)
+        let c = carve.blend(mut_c, dark, 0.35 * hollow + 0.25 * carve.ramp(0.2, -0.5, n.y))
+        carve.Paint { color: c, rough: 0.86 }
+    }
+}

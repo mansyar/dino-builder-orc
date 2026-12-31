@@ -193,10 +193,10 @@ const BTN_EXPLORE_W: f32 = 40.0
 const BTN_EXPLORE_H: f32 = 12.0
 /// The pick screen's EXPLORE! button sits right of BUILD!, as wide as this.
 const EX_W: f32 = 38.0
-const EX_H: f32 = 16.0
-const EX_Y: f32 = 28.0
-/// Where EXPLORE! starts on the pick screen for a BUILD! button `bw` wide.
-fn explore_x(bw: f32) -> f32 { bw * 0.5 + 5.0 + EX_W * 0.5 }
+const EX_H: f32 = 11.0
+const EX_Y: f32 = 3.0
+/// Where EXPLORE! sits on the pick screen: bottom-right, clear of the ">" arrow above and the menu button beside it.
+fn explore_x(bw: f32) -> f32 { 40.0 }
 
 // ---------- entering and leaving ----------
 pub fn enter_habitat(mut g: Play, mut s: kit.Sound) {
@@ -220,10 +220,12 @@ pub fn enter_habitat(mut g: Play, mut s: kit.Sound) {
     s.play(.Own(S_WHOOSH), kit.How { loud: 0.55, pitch: 1.15 })
     g.hab.toast = TOAST_NONE
     g.hab.toast_t = 0.0
+    g.white = 1.0
 }
 
 fn leave_habitat(mut g: Play, mut s: kit.Sound) {
     enter_pick(mut g, mut s)
+    g.white = 1.0
     g.hab.swimming = false
     g.hab.underwater = false
     g.hab.pad_on = false
@@ -542,18 +544,19 @@ fn toast_text(g: Play) -> str {
 // ---------- the valley's look ----------
 pub fn draw_habitat(mut p: kit.Picture, g: Play) {
     let eye = hab_eye(g)
-    p.camera = kit.camera(eye, eye.plus(hab_ahead(g)), HAB_FOV)
+    let fwd = hab_ahead(g)
+    p.camera = kit.camera(eye, eye.plus(fwd), HAB_FOV)
     p.time = g.ticks.to_f32() * kit.STEP
     p.sun = kit.vec3(-0.42, 0.74, 0.52).unit()
     p.sun_color = kit.rgb(0xFFF1D2)
     p.sky = kit.rgb(0x4A86C8)
     p.horizon = kit.rgb(0xC4E0F0)
-    p.shade = 0.44
-    p.vivid = 0.3
+    p.shade = 0.48
+    p.vivid = 0.25
     p.haze = 190.0
     p.clouds = 0.36
-    p.exposure = 1.16
-    p.bloom = 0.5
+    p.exposure = 1.18
+    p.bloom = 0.45
     p.wind = kit.Wind { way: kit.vec3(0.9, 0.0, -0.4), strong: 0.55 }
     p.sea = .Some(kit.Sea { level: WATER_Y, color: kit.rgb(0x0E6E9C), waves: 0.34, clear: 2.8, foam: 0.8 })
     if g.hab.underwater {
@@ -565,6 +568,13 @@ pub fn draw_habitat(mut p: kit.Picture, g: Play) {
         p.clouds = 0.0
         p.exposure = 1.08
         p.vivid = 0.15
+    } else {
+        // Drifting cloud shadows across the valley, and pollen hanging in the sunlit air.
+        p.cloud_shade = .Some(kit.CloudShade { much: 0.30, dark: 0.5 })
+        p.motes(g.seed, "pollen", eye.plus(fwd.times(9.0)), kit.vec3(22.0, 7.0, 22.0), 42, kit.rgb(0xFFF4D2), 0.55)
+    }
+    if g.hab.underwater {
+        p.motes(g.seed, "plankton", eye, kit.vec3(14.0, 8.0, 14.0), 36, kit.rgb(0xCFEFFF), 0.6)
     }
     p.add(kit.Thing { shape: .Own(M_TERRAIN), at: kit.vec3(0.0, 0.0, 0.0), color: kit.rgb(0xFFFFFF), rough: 0.95, casts: false })
     p.add(kit.Thing { shape: .Own(M_SOFT), at: kit.vec3(0.0, 0.0, 0.0), color: kit.rgb(0xFFFFFF), rough: 0.86, casts: true })
@@ -585,9 +595,14 @@ pub fn draw_habitat(mut p: kit.Picture, g: Play) {
     hab_hud(mut p, g)
 }
 
-fn round_mid(mut w: kit.Words, x: f32, y: f32, s: f32, face: u32, edge: u32) {
-    w.box(.Middle, x, y + 0.7, s + 1.2, s + 1.2, (s + 1.2) * 0.5, kit.rgb(edge).faded(0.55))
-    w.box(.Middle, x, y, s, s, s * 0.5, kit.rgb(face).faded(0.93))
+fn round_mid(mut w: kit.Words, g: Play, x: f32, y: f32, s: f32, face: u32, edge: u32) {
+    let down = btn_hit(g, .Middle, x, y, s, s)
+    let dy = if down { 0.8 } else { 0.0 }
+    if ptr_hover(g) && btn_over(g, .Middle, x, y, s, s) {
+        w.box(.Middle, x, y + 0.4, s + 2.2, s + 2.2, s * 0.5 + 1.1, kit.rgb(0xFFFFFF).faded(0.6))
+    }
+    w.box(.Middle, x, y + 0.7 + dy * 0.4, s + 1.2, s + 1.2, (s + 1.2) * 0.5, kit.rgb(edge).faded(0.55))
+    w.box(.Middle, x, y + dy, s, s, s * 0.5, kit.rgb(if down { 0xE8ECF1 } else { face }).faded(0.93))
 }
 
 fn round_bot(mut w: kit.Words, x: f32, y: f32, s: f32, face: u32, a: f32) {
@@ -598,6 +613,9 @@ fn round_bot(mut w: kit.Words, x: f32, y: f32, s: f32, face: u32, a: f32) {
 fn disc_bot(mut w: kit.Words, g: Play, x: f32, y: f32, s: f32, face: u32, a: f32) {
     let down = a > 0.8 && btn_hit(g, .Bottom, x, y - s * 0.5, s, s)
     let dy = if down { -0.8 } else { 0.0 }
+    if a > 0.8 && ptr_hover(g) && btn_over(g, .Bottom, x, y - s * 0.5, s, s) {
+        w.box(.Bottom, x, y - s * 0.5 - 1.2, s + 2.4, s + 2.4, (s + 2.4) * 0.5, kit.rgb(0xFFFFFF).faded(0.55 * a))
+    }
     let col: u32 = if down {
         match face { 0x7CC98A => 0x64B276, 0x5BB6E0 => 0x469EC8, 0xF28CA8 => 0xDB708E, 0xFFB23A => 0xE89A20, _ => 0xD8DEE6 }
     } else { face }
@@ -615,11 +633,11 @@ fn hab_hud(mut p: kit.Picture, g: Play) {
         p.words.box(.Middle, 0.0, 0.0, 420.0, 220.0, 0.0, kit.rgb(0x0B5A85).faded(0.10))
     }
     // home
-    round_mid(mut p.words, HAB_HOME_X, HAB_HOME_Y, HAB_BTN_S, 0xFFFFFF, HAB_PAD_EDGE)
-    p.words.image(.Middle, HAB_HOME_X - 3.6, HAB_HOME_Y - 3.6, 7.2, 7.2, "art/ico_home.png", 1.0)
+    round_mid(mut p.words, g, HAB_HOME_X, HAB_HOME_Y, HAB_BTN_S, 0xFFFFFF, HAB_PAD_EDGE)
+    p.words.image(.Middle, HAB_HOME_X, HAB_HOME_Y, 7.2, 7.2, "art/ico_home.png", 1.0)
     // camera
-    round_mid(mut p.words, HAB_CAM_X, HAB_CAM_Y, HAB_BTN_S, HAB_CAM_FACE, HAB_CAM_SHADE)
-    p.words.image(.Middle, HAB_CAM_X - 3.7, HAB_CAM_Y - 3.7, 7.4, 7.4, "art/ico_camera.png", 1.0)
+    round_mid(mut p.words, g, HAB_CAM_X, HAB_CAM_Y, HAB_BTN_S, HAB_CAM_FACE, HAB_CAM_SHADE)
+    p.words.image(.Middle, HAB_CAM_X, HAB_CAM_Y, 7.4, 7.4, "art/ico_camera.png", 1.0)
     // found and stars pills
     p.words.box(.Top, -40.0, 6.0, 27.0, 7.0, 3.5, kit.rgb(0xFFFFFF).faded(0.88))
     p.words.image(.Top, -51.0, 7.6, 3.8, 3.8, "art/ico_heart.png", 1.0)

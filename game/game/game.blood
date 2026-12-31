@@ -229,6 +229,35 @@ pub struct Play {
     ptr_x: f32 = 0.0
     ptr_y: f32 = 0.0
     ptr_down: bool = false
+    ptr_down_prev: bool = false
+    /// Seconds since the pointer last moved; above 2.5 s it rests and no button glows.
+    ptr_move: f32 = 99.0
+    // ----- polish: motion, onboarding and settings (ui.blood) -----
+    /// 0..1 slide of the new dino onto the pick mat after switching; pick_dir is the side it comes from.
+    pick_slide: f32 = 1.0
+    pick_dir: f32 = 1.0
+    /// Tap ripple at (pop_x, pop_y) in Middle units, pop_t 0..1.
+    pop_x: f32 = 999.0
+    pop_y: f32 = 999.0
+    pop_t: f32 = 1.0
+    /// The screw pip that just changed, and its 1..0 pop.
+    pip_pulse: f32 = 0.0
+    pip_idx: u32 = 0
+    /// 0..1 page-turn glow of the Dino Book.
+    album_anim: f32 = 1.0
+    /// 1..0 white fade used when entering and leaving Dino Valley.
+    white: f32 = 0.0
+    /// Seconds left of the "Build a dino first!" nudge on the pick screen.
+    nudge_t: f32 = 0.0
+    /// First-time hints that have already been learned (saved).
+    learned_drag: bool = false
+    learned_screw: bool = false
+    learned_build: bool = false
+    learned_take: bool = false
+    music_on: bool = true
+    sound_on: bool = true
+    settings_from: u32 = 0
+    settings_page: u32 = 0
 }
 
 fn begins(seed: u64, detail: u32) -> Play {
@@ -328,6 +357,7 @@ impl kit.Game for Play {
             .preload("m_pluck")
             .preload("m_bell")
             .preload("m_shaker")
+            .font("fonts/Fredoka.ttf")
             .touch()
             .mouse(.Point)
             .even()
@@ -354,9 +384,31 @@ impl kit.Game for Play {
 
     fn step(mut g: Self, i: kit.Input, mut s: kit.Sound) {
         g.ticks += 1
+        let was_ptr = g.ptr_down_prev
+        let was_x = g.ptr_x
+        let was_y = g.ptr_y
         g.ptr_x = i.now.point_x * 50.0
         g.ptr_y = -i.now.point_y * 50.0
         g.ptr_down = i.holds(BEGIN)
+        if (g.ptr_x - was_x).abs() + (g.ptr_y - was_y).abs() > 0.02 {
+            g.ptr_move = 0.0
+        } else {
+            g.ptr_move = (g.ptr_move + kit.STEP).min(99.0)
+        }
+        if was_ptr && !g.ptr_down && g.ptr_x.abs() < 50.0 && g.ptr_y.abs() < 50.0 {
+            g.pop_x = g.ptr_x
+            g.pop_y = g.ptr_y
+            g.pop_t = 0.0
+        }
+        g.ptr_down_prev = g.ptr_down
+        g.pop_t = (g.pop_t + kit.STEP / 0.24).min(1.0)
+        g.white = (g.white - kit.STEP / 0.5).max(0.0)
+        g.pip_pulse = (g.pip_pulse - kit.STEP / 0.28).max(0.0)
+        g.nudge_t = (g.nudge_t - kit.STEP).max(0.0)
+        g.pick_slide = (g.pick_slide + kit.STEP / 0.28).min(1.0)
+        g.album_anim = (g.album_anim + kit.STEP / 0.22).min(1.0)
+        s.mix(.Sfx, if g.sound_on { 1.0 } else { 0.0 })
+        s.mix(.Ambient, if g.sound_on { 1.0 } else { 0.0 })
         if i.pressed(RESTART) {
             let next = begins(g.seed, g.detail)
             next.begun = g.begun
@@ -374,6 +426,7 @@ impl kit.Game for Play {
         else if g.mode == MODE_CELEBRATE { celebrate_step(mut g, mut s) }
         else if g.mode == MODE_BUILT { built_step(mut g, i, mut s) }
         else if g.mode == MODE_ALBUM { album_step(mut g, i, mut s) }
+        else if g.mode == MODE_SETTINGS { settings_step(mut g, i, mut s) }
         else if g.mode == MODE_HABITAT { hab_step(mut g, i, mut s) }
         else { takeapart_step(mut g, i, mut s) }
         music_step(mut g, mut s)
@@ -438,6 +491,17 @@ impl kit.Game for Play {
         n.count("snacks", g.snacks.to_i64())
         n.count("photos", g.photo_count.to_i64())
         n.flag("habitat", g.mode == MODE_HABITAT)
+        // polish pass: settings, onboarding hints and motion
+        n.flag("settings", g.mode == MODE_SETTINGS)
+        n.count("settings_page", g.settings_page.to_i64())
+        n.flag("music", g.music_on)
+        n.flag("sounds", g.sound_on)
+        n.flag("learned_drag", g.learned_drag)
+        n.flag("learned_screw", g.learned_screw)
+        n.flag("learned_build", g.learned_build)
+        n.flag("learned_take", g.learned_take)
+        n.flag("sliding", g.pick_slide < 1.0)
+        n.flag("nudge", g.nudge_t > 0.0)
         n.flag("swim", g.hab.swimming)
         n.flag("under", g.hab.underwater)
         n.flag("air", g.hab.grounded)
@@ -473,11 +537,12 @@ impl kit.Game for Play {
     fn draw(g: Self, mut p: kit.Picture) {
         if g.mode == MODE_HABITAT {
             draw_habitat(mut p, g)
+            ui_overlay(mut p, g)
             return
         }
         p.camera = cam_of(g)
         p.time = g.ticks.to_f32() * kit.STEP
-        // Studio light: warm key sun, pale sky fill, two soft lamps and a contact shadow under the toy.
+        // Studio light: warm key sun, pale sky fill, two soft lamps, a cool rim lamp and contact shadows.
         p.sun = kit.vec3(-0.50, 0.72, 0.48)
         p.sun_color = kit.rgb(SUN)
         p.sky = kit.rgb(SKY)
@@ -486,10 +551,17 @@ impl kit.Game for Play {
         p.vivid = 0.06
         p.haze = 0.0
         p.clouds = 0.0
-        p.exposure = 1.12
-        p.bloom = 0.52
+        p.exposure = 1.14
+        p.bloom = 0.5
+        if g.mode == MODE_BUILD || g.mode == MODE_TAKEAPART {
+            p.exposure = 1.10
+            p.bloom = 0.42
+        } else if g.mode == MODE_CELEBRATE {
+            p.bloom = 0.58
+        }
         p.lamp(kit.vec3(-3.5, 3.2, 2.6), kit.rgb(0xFFF1DC), 10.0, 0.45)
         p.lamp(kit.vec3(2.8, 2.6, 3.0), kit.rgb(0xE8F4FF), 9.0, 0.30)
+        p.lamp(kit.vec3(4.2, 3.8, -2.4), kit.rgb(0xD2EBFF), 9.0, 0.20)
         room(mut p, g)
         if g.mode == MODE_BUILD || g.mode == MODE_TAKEAPART {
             draw_table(mut p, g)
@@ -501,10 +573,14 @@ impl kit.Game for Play {
                 pick_hud(mut p, g)
             } else if g.mode == MODE_ALBUM {
                 album_hud(mut p, g)
+            } else if g.mode == MODE_SETTINGS {
+                if g.settings_from == MODE_PICK { pick_hud(mut p, g) } else { show_hud(mut p, g) }
+                settings_hud(mut p, g)
             } else {
                 show_hud(mut p, g)
             }
         }
+        ui_overlay(mut p, g)
     }
 }
 
@@ -513,8 +589,9 @@ impl kit.Game for Play {
 /// Every screen hears it, quieter under water. Deterministic: same seed, same music, every time.
 fn music_step(mut g: Play, mut s: kit.Sound) {
     let quiet = g.mode == MODE_HABITAT && g.hab.underwater
-    s.mix(.Music, if quiet { 0.45 } else { 0.85 })
+    s.mix(.Music, if !g.music_on { 0.0 } else if quiet { 0.45 } else { 0.85 })
     if g.tempo.step() is .Some(t) {
+        if !g.music_on { return }
         let bar = t.bar % 8u64
         let root = TUNE_ROOT[bar]
         if t.part == 0u64 {
@@ -543,6 +620,8 @@ fn pick_switch(mut g: Play, step: i64, mut s: kit.Sound) {
     g.turn = 0.0
     g.shout = -1.0
     g.pick_pop = 0.0
+    g.pick_slide = 0.0
+    g.pick_dir = step.to_f32()
     s.play(.Own(S_WHOOSH), kit.How { loud: 0.5, pitch: 1.25 })
 }
 
@@ -554,8 +633,17 @@ fn pick_step(mut g: Play, i: kit.Input, mut s: kit.Sound) {
         open_album(mut g, mut s)
         return
     }
+    if press && tap_gear(i) {
+        open_settings(mut g, mut s)
+        return
+    }
     if press && built_count(g) > 0u32 && tap_bottom(i, explore_x(bw), EX_Y, EX_W, EX_H) {
         enter_habitat(mut g, mut s)
+        return
+    }
+    if press && built_count(g) == 0u32 && tap_bottom(i, explore_x(bw), EX_Y, EX_W, EX_H) {
+        g.nudge_t = 1.9
+        s.play(.Own(S_CLICK), kit.How { loud: 0.6, pitch: 0.9 })
         return
     }
     if i.pressed(LEFT) || (press && tap_bottom(i, B_PREV_X, B_ARROW_Y, B_ARROW_W, B_ARROW_H)) {
@@ -603,20 +691,28 @@ fn pick_hud(mut p: kit.Picture, g: Play) {
     let label = if built_bit(g) { "BUILD AGAIN!" } else { "BUILD!" }
     button_g(mut p, g, .Bottom, 0.0, B_BUILD_Y, bw, B_BUILD_H, 8.0, 0xFF7AA8, 0xD9547F, label, 7.0, 0xFFFFFF)
     if built_count(g) > 0u32 {
-        button_g(mut p, g, .Bottom, explore_x(bw), EX_Y, EX_W, EX_H, 8.0, 0x7CC98A, 0x56A566, "EXPLORE!", 5.2, 0xFFFFFF)
+        button_g(mut p, g, .Bottom, explore_x(bw), EX_Y, EX_W, EX_H, 5.5, U_GREEN, U_GREEN_D, "EXPLORE!", 4.8, 0xFFFFFF)
+    } else {
+        button_g(mut p, g, .Bottom, explore_x(bw), EX_Y, EX_W, EX_H, 5.5, U_GREY, U_GREY_D, "EXPLORE!", 4.8, 0xF4F6F8)
     }
     // Name pill at the bottom centre.
     p.words.box(.Bottom, 0.0, 12.0, 52.0, 9.5, 4.75, kit.rgb(PILL))
     p.words.text(.Bottom, 0.0, 12.0 + (9.5 - 5.2) * 0.5, 5.2, kit.rgb(INK), NAMES[g.who])
     p.words.text(.Bottom, 0.0, 4.0, 3.8, kit.rgb(SOFT_INK), HOMES[g.who])
     draw_book_button(mut p, g)
+    draw_gear_button(mut p, g)
     if g.shout >= 0.0 && g.shout < 1.1 {
         let pop = (g.shout / 0.16).min(1.0)
         let sz = 12.0 * (0.55 + 0.45 * ease_out_back(pop))
         p.words.text(.Top, 0.0, 22.0 + (12.0 - sz) * 0.5, sz, kit.rgb(0xF2708F), "RAWR!")
     }
-    if !g.begun {
-        p.words.text(.Top, 0.0, 15.0, 3.8, kit.rgb(SOFT_INK), "Tap BUILD! to start")
+    if g.nudge_t > 0.0 {
+        let na = (g.nudge_t / 0.3).min(1.0)
+        p.words.box(.Top, 0.0, 13.6, 82.0, 9.6, 4.8, kit.rgb(0xFFF3D6).faded(0.94 * na))
+        p.words.text(.Top, 0.0, 16.1, 4.2, kit.rgb(INK).faded(na), "Build a dino first! Then explore the valley.")
+    } else if !g.begun {
+        p.words.box(.Top, 0.0, 14.0, 46.0, 9.0, 4.5, kit.rgb(PILL).faded(0.86))
+        p.words.text(.Top, 0.0, 16.3, 4.0, kit.rgb(SOFT_INK), "Tap BUILD! to start")
     }
 }
 
@@ -645,6 +741,7 @@ fn show_hud(mut p: kit.Picture, g: Play) {
         }
     } else {
         draw_book_button(mut p, g)
+        draw_gear_button(mut p, g)
         button_g(mut p, g, .Bottom, BTN_APART_X, BTN_APART_Y, BTN_APART_W, BTN_APART_H, 7.0, 0xFFD23F, 0xD9A626, "TAKE APART", 5.2, INK)
         button_g(mut p, g, .Bottom, BTN_DONE_X, BTN_DONE_Y, BTN_DONE_W, BTN_DONE_H, 7.0, 0x7CC98A, 0x56A566, "ALL DONE", 5.2, 0xFFFFFF)
         if built_count(g) > 0u32 {
@@ -749,11 +846,14 @@ fn show_dino(mut p: kit.Picture, g: Play) {
     }
     let turning = if mode == MODE_PICK { g.turn } else { 0.0 }
     let dt = along_y(TURN_AROUND + DINO_REST + turning + yaw_sway).then(along_z(roll))
-    let base = kit.vec3(STAGE_X, MAT_Y + lift, STAGE_Z)
+    // A newly chosen dino glides in from the side it was picked from.
+    let slide_x = if mode == MODE_PICK && g.pick_slide < 1.0 { g.pick_dir * 1.5 * (1.0 - ease_out_cubic(g.pick_slide)) } else { 0.0 }
+    let base = kit.vec3(STAGE_X + slide_x, MAT_Y + lift, STAGE_Z)
     let sz = kit.vec3(scale, scale, scale)
-    // A soft contact shadow on the mat keeps the toy planted when it hops.
+    // A soft two-part contact shadow on the mat keeps the toy planted when it hops.
     let flat_k = (1.0 - lift * 0.55).clamp(0.45, 1.0)
-    p.add(kit.Thing { shape: .Ball, at: kit.vec3(STAGE_X, MAT_Y + 0.006, STAGE_Z + 0.06), size: kit.vec3(1.30 * scale * flat_k, 0.006, 0.98 * scale * flat_k), color: kit.rgb(0xEBD9BA), casts: false, shaded: false })
+    p.add(kit.Thing { shape: .Ball, at: kit.vec3(STAGE_X + slide_x, MAT_Y + 0.004, STAGE_Z + 0.05), size: kit.vec3(1.72 * scale * flat_k, 0.004, 1.32 * scale * flat_k), color: kit.rgb(0xE6D2B0), casts: false, shaded: false })
+    p.add(kit.Thing { shape: .Ball, at: kit.vec3(STAGE_X + slide_x, MAT_Y + 0.006, STAGE_Z + 0.06), size: kit.vec3(1.30 * scale * flat_k, 0.006, 0.98 * scale * flat_k), color: kit.rgb(0xEBD9BA), casts: false, shaded: false })
     let bp = g.who * PART_COUNT
     for part in 0..PART_COUNT {
         let local = if part == 1 {
@@ -773,51 +873,25 @@ fn show_dino(mut p: kit.Picture, g: Play) {
     }
 }
 
-/// The playroom, built from kit boxes: floor, wooden table, mat, striped wall with posters and bunting,
-/// blocks, a topiary pot and the tool pad.
+/// The playroom: a kit floor and the `orc make` stage set (oak table, wall with wainscot, two posters,
+/// bunting, woven mat, topiary, pencil, crayon cup, and at the build table toy blocks and the tool pad).
 fn room(mut p: kit.Picture, g: Play) {
-    // floor and table top
     crate(mut p, kit.vec3(0.0, -1.85, 0.3), kit.vec3(60.0, 0.1, 48.0), FLOOR)
-    crate(mut p, kit.vec3(0.0, -0.27, 0.3), kit.vec3(34.0, 0.5, 17.0), 0xD9A86A)
-    crate(mut p, kit.vec3(0.0, -0.60, 0.3), kit.vec3(32.0, 0.2, 15.5), 0xC28F55)
-    // play mat: authored with orc make (dashed stitching, rings and dots painted in)
+    p.add(kit.Thing { shape: .Model(MODEL_TABLE), at: kit.vec3(0.0, 0.0, 0.3) })
+    p.add(kit.Thing { shape: .Model(MODEL_WALL), at: kit.vec3(0.0, 0.0, -4.44) })
+    p.add(kit.Thing { shape: .Model(MODEL_POSTER_A), at: kit.vec3(-5.6, 2.25, -4.32) })
+    p.add(kit.Thing { shape: .Model(MODEL_POSTER_B), at: kit.vec3(2.0, 2.03, -4.32) })
+    p.add(kit.Thing { shape: .Model(MODEL_BUNTING), at: kit.vec3(0.0, 3.78, -4.33) })
     p.add(kit.Thing { shape: .Model(MODEL_MAT), at: kit.vec3(0.0, -0.003, 0.42), casts: false })
-    // wall: upper paper, wainscot, rail, soft stripes
-    crate(mut p, kit.vec3(0.0, 4.6, -4.5), kit.vec3(36.0, 9.2, 0.2), 0xE6F0F6)
-    crate(mut p, kit.vec3(0.0, 0.55, -4.42), kit.vec3(36.0, 1.1, 0.12), 0xFBF5E8)
-    crate(mut p, kit.vec3(0.0, 1.16, -4.40), kit.vec3(36.0, 0.12, 0.18), 0xE9DFCB)
-    crate(mut p, kit.vec3(-9.0, 4.9, -4.39), kit.vec3(1.5, 7.4, 0.04), 0xD4E5EF)
-    crate(mut p, kit.vec3(-3.0, 4.9, -4.39), kit.vec3(1.5, 7.4, 0.04), 0xD4E5EF)
-    crate(mut p, kit.vec3(3.0, 4.9, -4.39), kit.vec3(1.5, 7.4, 0.04), 0xD4E5EF)
-    crate(mut p, kit.vec3(9.0, 4.9, -4.39), kit.vec3(1.5, 7.4, 0.04), 0xD4E5EF)
-    // posters: pale frame, coloured picture, little paper corner
-    crate(mut p, kit.vec3(-5.6, 2.25, -4.34), kit.vec3(1.94, 2.32, 0.05), 0xFFFFFF)
-    crate(mut p, kit.vec3(-5.6, 2.25, -4.31), kit.vec3(1.66, 2.02, 0.05), 0xF6C85C)
-    crate(mut p, kit.vec3(-5.85, 2.62, -4.28), kit.vec3(0.55, 0.55, 0.03), 0xFFFFFF)
-    crate(mut p, kit.vec3(2.0, 2.03, -4.34), kit.vec3(1.94, 2.32, 0.05), 0xFFFFFF)
-    crate(mut p, kit.vec3(2.0, 2.03, -4.31), kit.vec3(1.66, 2.02, 0.05), 0xF28CA8)
-    crate(mut p, kit.vec3(1.75, 2.40, -4.28), kit.vec3(0.55, 0.55, 0.03), 0xFFFFFF)
-    // bunting: small flags along the wall
-    crate(mut p, kit.vec3(-2.4, 3.95, -4.30), kit.vec3(0.42, 0.42, 0.05), 0xF28CA8)
-    crate(mut p, kit.vec3(-1.6, 3.86, -4.30), kit.vec3(0.42, 0.42, 0.05), 0xF6C85C)
-    crate(mut p, kit.vec3(-0.8, 3.78, -4.30), kit.vec3(0.42, 0.42, 0.05), 0x42B6D4)
-    crate(mut p, kit.vec3(0.0, 3.74, -4.30), kit.vec3(0.42, 0.42, 0.05), 0x7CC98A)
-    crate(mut p, kit.vec3(0.8, 3.78, -4.30), kit.vec3(0.42, 0.42, 0.05), 0xF28CA8)
-    crate(mut p, kit.vec3(1.6, 3.86, -4.30), kit.vec3(0.42, 0.42, 0.05), 0xF6C85C)
-    crate(mut p, kit.vec3(2.4, 3.95, -4.30), kit.vec3(0.42, 0.42, 0.05), 0x42B6D4)
-    // building blocks left and right of the mat
-    crate(mut p, kit.vec3(-4.55, 0.19, -1.48), kit.vec3(0.42, 0.42, 0.42), 0xEE7FA2)
-    crate(mut p, kit.vec3(-4.52, 0.53, -1.48), kit.vec3(0.32, 0.26, 0.32), 0xF6C85C)
-    crate(mut p, kit.vec3(-4.90, 0.14, -0.96), kit.vec3(0.42, 0.32, 0.42), 0x7CC98A)
-    crate(mut p, kit.vec3(4.56, 0.14, -1.44), kit.vec3(0.42, 0.32, 0.42), 0x42B6D4)
-    crate(mut p, kit.vec3(4.54, 0.42, -1.44), kit.vec3(0.28, 0.24, 0.28), 0xEE7FA2)
-    crate(mut p, kit.vec3(4.86, 0.06, -1.00), kit.vec3(0.30, 0.18, 0.30), 0xF6C85C)
-    // topiary pot by the wall, a pencil and a crayon cup on the table: all authored with orc make
     p.add(kit.Thing { shape: .Model(MODEL_PLANT), at: kit.vec3(-4.8, -0.02, -3.3) })
     p.add(kit.Thing { shape: .Model(MODEL_PENCIL), at: kit.vec3(1.75, -0.02, -2.72) })
     p.add(kit.Thing { shape: .Model(MODEL_CUP), at: kit.vec3(3.2, -0.02, -3.4) })
-    // tool pad right of the mat (top at y = 0.04)
-    crate(mut p, kit.vec3(2.15, 0.02, 2.08), kit.vec3(1.26, 0.04, 0.44), 0xE2CBA0)
-    crate(mut p, kit.vec3(2.15, 0.03, 2.08), kit.vec3(1.10, 0.04, 0.30), 0xEDD9B4)
-    let _ = g
+    // Build-table props wait until the table is shown, so the first pick picture does not wait for them.
+    if g.mode == MODE_BUILD || g.mode == MODE_TAKEAPART {
+        p.add(kit.Thing { shape: .Model(MODEL_BLOCKS), at: kit.vec3(-4.55, -0.02, -1.48), turn: along_y(0.12), color: kit.rgb(0xEE7FA2) })
+        p.add(kit.Thing { shape: .Model(MODEL_BLOCK_LOW), at: kit.vec3(-4.90, -0.02, -0.96), turn: along_y(-0.30), color: kit.rgb(0x7CC98A) })
+        p.add(kit.Thing { shape: .Model(MODEL_BLOCKS), at: kit.vec3(4.56, -0.02, -1.44), turn: along_y(-0.10), color: kit.rgb(0x42B6D4) })
+        p.add(kit.Thing { shape: .Model(MODEL_BLOCK_LOW), at: kit.vec3(4.86, -0.02, -1.00), turn: along_y(0.35), color: kit.rgb(0xF6C85C) })
+        p.add(kit.Thing { shape: .Model(MODEL_TOOLPAD), at: kit.vec3(2.15, -0.016, 2.08), casts: false })
+    }
 }

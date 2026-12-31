@@ -11,6 +11,7 @@ const MODE_BUILT: u32 = 3
 const MODE_TAKEAPART: u32 = 4
 const MODE_ALBUM: u32 = 5
 const MODE_HABITAT: u32 = 6
+const MODE_SETTINGS: u32 = 7
 
 const PS_TRAY: u32 = 0
 const PS_DRAG: u32 = 1
@@ -145,9 +146,16 @@ fn pose_lens(pose: u32) -> f32 {
 }
 fn cam_of(g: Play) -> kit.Camera {
     let e = smooth01(g.cam_k)
-    let eye = g.cam_eye.mix(pose_eye(g.pose), e)
+    let mut_eye = g.cam_eye.mix(pose_eye(g.pose), e)
     let look = g.cam_look.mix(pose_look(g.pose), e)
     let lens = g.cam_lens + (pose_lens(g.pose) - g.cam_lens) * e
+    // The cheer leans in a little: the camera glides toward the toy while RAWR builds.
+    let mut_k: f32 = 0.0
+    if g.mode == MODE_CELEBRATE {
+        let lean = smooth01(g.cel_t / 0.7) * (1.0 - smooth01((g.cel_t - 3.9) / 0.8))
+        mut_k = 0.09 * lean
+    }
+    let eye = look.plus(mut_eye.minus(look).times(1.0 - mut_k))
     kit.camera(eye, look, lens)
 }
 fn set_pose(mut g: Play, pose: u32) {
@@ -347,6 +355,7 @@ fn begin_celebrate(mut g: Play, mut s: kit.Sound) {
     g.hover = -1
     g.spinning = false
     g.yaw = 0.0
+    g.learned_build = true
     set_pose(mut g, POSE_PICK)
     s.play(.Own(S_TADA), kit.How { loud: 0.85 })
 }
@@ -505,6 +514,7 @@ fn land(mut g: Play, k: u32, mut s: kit.Sound) {
         g.sp[j] = 0.0
         g.sspin[j] = 0.0
         g.spin_wait = 0.0
+        g.learned_drag = true
         return
     }
     if st == PS_RETURN {
@@ -559,6 +569,9 @@ fn complete_tighten(mut g: Play, j: u32, mut s: kit.Sound) {
     g.sspin[j] = 0.0
     g.sstate[j] = SS_TIGHT
     g.active = -1
+    g.learned_screw = true
+    g.pip_idx = j
+    g.pip_pulse = 1.0
     s.play(.Own(S_CLACK), kit.How { loud: 0.95 })
     let head = screw_seat_w(g, j).plus(screw_axis_w(g, j).times(0.07))
     sparkle(mut g, head, 0xFFE46B)
@@ -575,6 +588,9 @@ fn complete_loosen(mut g: Play, j: u32, mut s: kit.Sound) {
     g.sspin[j] = 0.0
     g.sstate[j] = SS_BLOCKED
     g.active = -1
+    g.learned_take = true
+    g.pip_idx = j
+    g.pip_pulse = 1.0
     s.play(.Own(S_POP), kit.How { loud: 0.9 })
     if j == 0 { return }
     let k = j - 1
@@ -680,6 +696,8 @@ fn celebrate_step(mut g: Play, mut s: kit.Sound) {
         s.play(.Own(S_STAR), kit.How { loud: 0.9 })
         g.built = g.built | (1u32 << g.who)
         confetti(mut g, kit.vec3(0.0, 1.25, 0.15), 1.15)
+        sparkle(mut g, kit.vec3(0.0, 0.95, STAGE_Z), 0xFFE46B)
+        ring_pulse(mut g, kit.vec3(0.0, 0.03, STAGE_Z), kit.UP, 0xFFE066, 1.5)
     }
     if !g.cel_d && t >= 2.42 {
         g.cel_d = true
@@ -692,6 +710,10 @@ fn built_step(mut g: Play, i: kit.Input, mut s: kit.Sound) {
     g.idle += kit.STEP
     if i.pressed(BOOK) || tap_book(i) {
         open_album(mut g, mut s)
+        return
+    }
+    if i.pressed(BEGIN) && tap_gear(i) {
+        open_settings(mut g, mut s)
         return
     }
     if i.pressed(BEGIN) && built_count(g) > 0u32 && tap_bottom(i, 0.0, BTN_EXPLORE_Y, BTN_EXPLORE_W, BTN_EXPLORE_H) {
@@ -799,10 +821,10 @@ fn draw_tools_table(mut p: kit.Picture, g: Play) {
     let driver_on = a >= 0 && DINO_SCREW[g.who * SCREW_ALL + a.to_u32()].tool == 0
     let wrench_on = a >= 0 && DINO_SCREW[g.who * SCREW_ALL + a.to_u32()].tool == 1
     if driver_on { draw_tool_on(mut p, g, a.to_u32()) } else {
-        p.add(kit.Thing { shape: .Model(TOOL_DRIVER), at: kit.vec3(2.42, 0.05, 2.14), turn: along_y(-0.4), casts: true })
+        p.add(kit.Thing { shape: .Model(TOOL_DRIVER), at: kit.vec3(2.42, 0.03, 2.14), turn: along_y(-0.4), casts: true })
     }
     if wrench_on { draw_tool_on(mut p, g, a.to_u32()) } else {
-        p.add(kit.Thing { shape: .Model(TOOL_WRENCH), at: kit.vec3(1.86, 0.05, 2.08), turn: along_y(0.5), casts: true })
+        p.add(kit.Thing { shape: .Model(TOOL_WRENCH), at: kit.vec3(1.86, 0.03, 2.08), turn: along_y(0.5), casts: true })
     }
 }
 
@@ -834,7 +856,8 @@ fn draw_table(mut p: kit.Picture, g: Play) {
     let clock = fx_now(g)
     let base = base_of(g)
     let tt = table_turn(g)
-    // Contact shadow under the waiting body.
+    // Contact shadow under the waiting body: a wide pale pool and a tighter darker one inside it.
+    p.add(kit.Thing { shape: .Ball, at: kit.vec3(base.x, base.y + 0.004, base.z + 0.05), size: kit.vec3(1.70, 0.004, 1.30), color: kit.rgb(0xE6D2B0), casts: false, shaded: false })
     p.add(kit.Thing { shape: .Ball, at: kit.vec3(base.x, base.y + 0.006, base.z + 0.05), size: kit.vec3(1.28, 0.006, 0.96), color: kit.rgb(0xEBD9BA), casts: false, shaded: false })
     // The body is always there, waiting for its parts.
     let body_at = base.plus(tt.apply(part_at(g, 0)))
@@ -900,7 +923,8 @@ fn btn_hit(g: Play, corner: kit.Corner, x: f32, y: f32, w: f32, h: f32) -> bool 
     g.ptr_x >= cx - w * 0.5 && g.ptr_x <= cx + w * 0.5 && g.ptr_y >= cy - h * 0.5 && g.ptr_y <= cy + h * 0.5
 }
 
-/// A button that presses in when held: sinks 0.7 units, darker face, no drop.
+/// A button that presses in when held: sinks 0.7 units, darker face, no drop. A mouse hovering
+/// (the pointer moved recently and nothing is held) lights a soft white halo behind it.
 fn button_g(mut p: kit.Picture, g: Play, corner: kit.Corner, x: f32, y: f32, w: f32, h: f32, r: f32, face: u32, shade: u32, label: str, size: f32, ink: u32) {
     if btn_hit(g, corner, x, y, w, h) {
         let dy: f32 = match corner { .Bottom => -0.8, _ => 0.8 }
@@ -911,19 +935,40 @@ fn button_g(mut p: kit.Picture, g: Play, corner: kit.Corner, x: f32, y: f32, w: 
         p.words.box(corner, x, y + dy, w, h, r, kit.rgb(dark))
         p.words.text(corner, x, y + dy + (h - size) * 0.5, size, kit.rgb(ink), label)
     } else {
+        if ptr_hover(g) && btn_over(g, corner, x, y, w, h) {
+            p.words.box(corner, x, y - 1.5, w + 2.2, h + 2.6, r + 1.1, kit.rgb(0xFFFFFF).faded(0.58))
+        }
         button(mut p, corner, x, y, w, h, r, face, shade, label, size, ink)
     }
 }
 
 fn table_hud(mut p: kit.Picture, g: Play) {
     button_g(mut p, g, .Top, BTN_BACK_X, BTN_BACK_Y, BTN_BACK_W, BTN_BACK_H, 5.25, 0xFFFFFF, 0xD8DEE6, "< DINOS", 4.0, INK)
-    // Seven screw pips: gold tight, yellow loose, pale blocked.
+    // Seven screw pips: gold tight, yellow loose, pale blocked. The one just changed pops.
     for j in 0..SCREW_ALL {
         let col: u32 = if g.sstate[j] == SS_TIGHT { 0xFFB13B } else if g.sstate[j] == SS_LOOSE { 0xFFE066 } else { 0xE3E7EC }
-        p.words.box(.Top, 10.0 + j.to_f32() * 7.2, 6.6, 5.6, 5.6, 2.8, kit.rgb(col))
+        let grow = if j == g.pip_idx { 0.55 * ease_out_cubic(g.pip_pulse) } else { 0.0 }
+        let ps = 5.6 * (1.0 + grow)
+        p.words.box(.Top, 10.0 + j.to_f32() * 7.2, 9.4 - ps * 0.5, ps, ps, ps * 0.5, kit.rgb(col))
     }
-    let hint = if g.mode == MODE_BUILD { "Drag a part onto your dino. Hold a screw to tighten it." } else { "Hold a screw to take the part off." }
-    p.words.text(.Top, 0.0, 18.0, 4.0, kit.rgb(SOFT_INK), hint)
+    // One-time hints: what to do first, then the full sentence once each step has been learned.
+    let hint = if g.mode == MODE_BUILD {
+        if g.drag >= 0 {
+            "Drop it on a glowing spot!"
+        } else if !g.learned_drag {
+            "Drag a part from the mat onto your dino."
+        } else if !g.learned_screw {
+            "Hold a tool on a wiggly screw until it stops wiggling."
+        } else if !g.learned_build {
+            "Tighten every screw! TURN shows the other side."
+        } else {
+            "Drag a part onto your dinos. Hold a screw to tighten it."
+        }
+    } else {
+        if !g.learned_take { "Hold a tool on a screw to take the part off." } else { "Hold a screw to take the part off." }
+    }
+    p.words.box(.Top, 0.0, 15.2, 90.0, 7.6, 3.8, kit.rgb(0xFFFFFF).faded(0.78))
+    p.words.text(.Top, 0.0, 16.9, 4.0, kit.rgb(SOFT_INK), hint)
     if !g.spinning {
         button_g(mut p, g, .Top, BTN_TURN_X, BTN_TURN_Y, BTN_TURN_W, BTN_TURN_H, 5.5, 0xFFFFFF, 0xD8DEE6, "TURN", 3.8, INK)
     }

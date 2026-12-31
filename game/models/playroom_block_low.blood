@@ -1,0 +1,51 @@
+/// Dino Builder toy block lying flat: one rounded block, painted near-white so Thing.color tints it.
+/// Origin at the base centre, +y up, front +z.
+namespace models
+
+@derive(Copy)
+pub struct PlayroomBlockLow {}
+
+impl carve.Shape for PlayroomBlockLow {
+    fn room(f: Self) -> (carve.V3, carve.V3) { (carve.at3(-0.28, -0.01, -0.28), carve.at3(0.28, 0.38, 0.28)) }
+    fn grain(f: Self) -> f32 { 0.004 }
+
+    fn body(f: Self, p: carve.V3) -> f32 {
+        carve.sdf_round_box(p.sub(carve.at3(0.0, 0.16, 0.0)), carve.at3(0.21, 0.16, 0.21), 0.04)
+    }
+
+    fn dist(f: Self, p: carve.V3) -> f32 {
+        let d = f.body(p)
+        let mut_e = d
+        // Top face: raised ring with a centre dot.
+        if p.y > 0.29 && p.x.abs() < 0.19 && p.z.abs() < 0.19 {
+            let r = (p.x * p.x + p.z * p.z).sqrt()
+            let ring = carve.ramp(0.015, 0.0, (r - 0.10).abs()) + carve.ramp(0.045, 0.030, r)
+            mut_e = d - 0.003 * ring.min(1.0)
+        }
+        // Front face: wavy stripe.
+        if p.z > 0.17 && p.x.abs() < 0.19 && p.y < 0.35 && p.y > 0.0 {
+            let s = (p.x * 20.0 + 1.2).sin()
+            mut_e = mut_e - 0.003 * carve.ramp(0.25, 0.7, s)
+        }
+        mut_e + 0.0004 * carve.Noise { seed: 43 }.perlin3(p.x * 150.0, p.y * 150.0, p.z * 150.0).value
+    }
+
+    fn paint(f: Self, at: carve.Place) -> carve.Paint {
+        let p = at.p
+        let n = at.n
+        let base = carve.V3.srgb(252u8, 250u8, 244u8)
+        let shade = carve.V3.srgb(202u8, 200u8, 196u8)
+        let mark = carve.V3.srgb(172u8, 168u8, 162u8)
+        let mut_k: f32 = 0.0
+        if p.y > 0.29 && p.x.abs() < 0.19 && p.z.abs() < 0.19 {
+            let r = (p.x * p.x + p.z * p.z).sqrt()
+            if (r - 0.10).abs() < 0.024 || r < 0.042 { mut_k = 1.0 }
+        }
+        if p.z > 0.17 && p.x.abs() < 0.19 && p.y < 0.35 && p.y > 0.0 {
+            if (p.x * 20.0 + 1.2).sin() > 0.35 { mut_k = 1.0 }
+        }
+        let hollow = 1.0 - carve.ramp(0.0, 0.5, at.open)
+        let c = carve.blend(carve.blend(carve.blend(base, shade, 0.55 * hollow + 0.22 * carve.ramp(0.2, -0.6, n.y)), mark, 0.72 * mut_k), base, 0.2 * carve.ramp(0.6, 1.0, n.y))
+        carve.Paint { color: c, rough: 0.34 }
+    }
+}

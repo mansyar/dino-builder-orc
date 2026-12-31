@@ -1,0 +1,37 @@
+# Settings sheet: open it from the gear on the built screen, switch music and sounds off,
+# read How to play and come back, then close to the same screen.
+seed 1
+scene built_demo
+wait 2 point 1.32 -0.845
+hold begin 1
+wait 2
+expect settings = true
+expect mode = 7
+expect music = true
+expect sounds = true
+# MUSIC toggle
+wait 2 point 0.0 0.2
+hold begin 1
+wait 2
+expect music = false
+# SOUNDS toggle
+wait 2 point 0.0 -0.06
+hold begin 1
+wait 2
+expect sounds = false
+# HOW TO PLAY
+wait 2 point 0.0 -0.32
+hold begin 1
+wait 2
+expect settings_page = 1
+# BACK to the settings
+wait 2 point 0.0 -0.57
+hold begin 1
+wait 2
+expect settings_page = 0
+# CLOSE returns to the built screen
+wait 2 point 0.0 -0.58
+hold begin 1
+wait 2
+expect settings = false
+expect mode = 3

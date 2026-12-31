@@ -41,6 +41,14 @@ function budget(name) {
   if (name === 'playroom_plant') return { triangles: '4000', size: '512' }
   if (name === 'playroom_cup') return { triangles: '3000', size: '512' }
   if (name === 'playroom_pencil') return { triangles: '2500', size: '512' }
+  if (name === 'playroom_table') return { triangles: '12000', size: '1024' }
+  if (name === 'playroom_wall') return { triangles: '10000', size: '1024' }
+  if (name === 'playroom_poster_a') return { triangles: '2500', size: '512' }
+  if (name === 'playroom_poster_b') return { triangles: '2500', size: '512' }
+  if (name === 'playroom_bunting') return { triangles: '2000', size: '512' }
+  if (name === 'playroom_blocks') return { triangles: '3500', size: '512' }
+  if (name === 'playroom_block_low') return { triangles: '1500', size: '512' }
+  if (name === 'playroom_toolpad') return { triangles: '3000', size: '512' }
   return { triangles: '6000', size: '512' }
 }
 
