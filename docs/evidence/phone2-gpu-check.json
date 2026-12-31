@@ -1,0 +1,25 @@
+{
+  "when": "2026-12-31T03:59:03.340Z",
+  "href": "https://mansyar.github.io/dino-builder-orc/gpu-check.html",
+  "rows": [
+    ["Secure context", "https: — yes"],
+    ["Browser", "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36"],
+    ["Chrome version", "159.0.0.0"],
+    ["Phone model / Android", "ASUS_I003DD · Android · 12.0.0"],
+    ["WebGPU API (navigator.gpu)", "present"],
+    ["requestAdapter() default", "adapter: vendor=qualcomm  architecture=adreno-6xx"],
+    ["requestAdapter({ powerPreference: \"high-performance\" })", "adapter: vendor=qualcomm  architecture=adreno-6xx"],
+    ["requestAdapter({ powerPreference: \"low-power\" })", "adapter: vendor=qualcomm  architecture=adreno-6xx"],
+    ["requestAdapter({ forceFallbackAdapter: true })", "NULL (no adapter)"],
+    ["webgl2 renderer", "Google Inc. (Qualcomm) — ANGLE (Qualcomm, Adreno (TM) 650, OpenGL ES 3.2)"],
+    ["webgl renderer", "Google Inc. (Qualcomm) — ANGLE (Qualcomm, Adreno (TM) 650, OpenGL ES 3.2)"]
+  ],
+  "checks": {
+    "hasGpu": true,
+    "requestAdapter() default": { "vendor": "qualcomm", "architecture": "adreno-6xx", "device": "", "description": "" },
+    "requestAdapter({ powerPreference: \"high-performance\" })": { "vendor": "qualcomm", "architecture": "adreno-6xx", "device": "", "description": "" },
+    "requestAdapter({ powerPreference: \"low-power\" })": { "vendor": "qualcomm", "architecture": "adreno-6xx", "device": "", "description": "" },
+    "requestAdapter({ forceFallbackAdapter: true })": null,
+    "defaultAdapter": true
+  }
+}
