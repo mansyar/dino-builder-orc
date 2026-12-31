@@ -1,0 +1,504 @@
+{
+ "ok": true,
+ "modelCount": 70,
+ "dinoPartFiles": 63,
+ "dinoTriangles": 517886,
+ "dinoBytes": 15667992,
+ "propFiles": 7,
+ "propBytes": 1266924,
+ "eager": 14,
+ "later": 56,
+ "dataFile": "game/game/rig_data.blood",
+ "models": [
+  {
+   "file": "dinos/trike/body.glb",
+   "role": "part",
+   "bytes": 225248,
+   "triangles": 7552,
+   "sha256": "d1d2e9ae17d3c316ba48a256c83bc2b255ee2eb24377cd7da383c2bffc66ee33"
+  },
+  {
+   "file": "dinos/trike/head.glb",
+   "role": "part",
+   "bytes": 518128,
+   "triangles": 17096,
+   "sha256": "3a6816429350ae3237b30e2ffe74364eb0939b242a889637898db6d9fa79222a"
+  },
+  {
+   "file": "dinos/trike/tail.glb",
+   "role": "part",
+   "bytes": 169228,
+   "triangles": 5632,
+   "sha256": "7c3e8e87df46364ce04e81e37b3934a09d027937d193f8263b28980edebf9f6e"
+  },
+  {
+   "file": "dinos/trike/leg_fl.glb",
+   "role": "part",
+   "bytes": 150932,
+   "triangles": 4872,
+   "sha256": "e8413163b03933b955331d1bde9236ce45d4a21fd3d5cb8710631bc778d9c450"
+  },
+  {
+   "file": "dinos/trike/leg_fr.glb",
+   "role": "part",
+   "bytes": 150932,
+   "triangles": 4872,
+   "sha256": "15593861bb53e7f3ab7343d679c8611470c3f6e2ff8666fcaaa3b7765efb2efa"
+  },
+  {
+   "file": "dinos/trike/leg_bl.glb",
+   "role": "part",
+   "bytes": 150940,
+   "triangles": 4872,
+   "sha256": "04705c304eff88a55ec7c35857a5f09acb21a81ca7da53a2bd6b5423a1ea2860"
+  },
+  {
+   "file": "dinos/trike/leg_br.glb",
+   "role": "part",
+   "bytes": 150940,
+   "triangles": 4872,
+   "sha256": "4140b90f51748b0ab5258571d453a7b4e47cec5ea680b54d8a63a23ac5aa2c8f"
+  },
+  {
+   "file": "screw.glb",
+   "role": "prop",
+   "bytes": 83356,
+   "triangles": null,
+   "sha256": null
+  },
+  {
+   "file": "screwdriver.glb",
+   "role": "prop",
+   "bytes": 151204,
+   "triangles": null,
+   "sha256": null
+  },
+  {
+   "file": "wrench.glb",
+   "role": "prop",
+   "bytes": 156412,
+   "triangles": null,
+   "sha256": null
+  },
+  {
+   "file": "playroom_mat.glb",
+   "role": "prop",
+   "bytes": 444496,
+   "triangles": null,
+   "sha256": null
+  },
+  {
+   "file": "playroom_plant.glb",
+   "role": "prop",
+   "bytes": 210324,
+   "triangles": null,
+   "sha256": null
+  },
+  {
+   "file": "playroom_cup.glb",
+   "role": "prop",
+   "bytes": 145576,
+   "triangles": null,
+   "sha256": null
+  },
+  {
+   "file": "playroom_pencil.glb",
+   "role": "prop",
+   "bytes": 75556,
+   "triangles": null,
+   "sha256": null
+  },
+  {
+   "file": "dinos/trex/body.glb",
+   "role": "part",
+   "bytes": 224640,
+   "triangles": 7552,
+   "sha256": "9b254de84393bd4158eb23f64d102f416049c6d0762585e7bb93659cecae7ae7"
+  },
+  {
+   "file": "dinos/trex/head.glb",
+   "role": "part",
+   "bytes": 496104,
+   "triangles": 15592,
+   "sha256": "a670680c14983cf9aab337a696b45e818db76fb6ce36794fbf67f8cb9eadffb9"
+  },
+  {
+   "file": "dinos/trex/tail.glb",
+   "role": "part",
+   "bytes": 169752,
+   "triangles": 5634,
+   "sha256": "794d39f609b7eab2f4e03e5ba58549b4d2fcc883b93e949e141f248a224c94da"
+  },
+  {
+   "file": "dinos/trex/leg_fl.glb",
+   "role": "part",
+   "bytes": 136600,
+   "triangles": 4384,
+   "sha256": "514f743ea117af971752e9df267c51ad56a1174e87e27629c04a04064932c040"
+  },
+  {
+   "file": "dinos/trex/leg_fr.glb",
+   "role": "part",
+   "bytes": 136604,
+   "triangles": 4384,
+   "sha256": "ed2f16a69e1fabfbfc72c0c1cda44176e246778889c053185900c1312a54bdf5"
+  },
+  {
+   "file": "dinos/trex/leg_bl.glb",
+   "role": "part",
+   "bytes": 149928,
+   "triangles": 4860,
+   "sha256": "213210420c63554cde7422a3456d82c9d6346b587b499fb7cdc8083b17672d35"
+  },
+  {
+   "file": "dinos/trex/leg_br.glb",
+   "role": "part",
+   "bytes": 149928,
+   "triangles": 4860,
+   "sha256": "e3434bfb776f5e45e66307a40c9e5cfaf4569cdf2597db915c2aad1a9d9cd0e5"
+  },
+  {
+   "file": "dinos/brachio/body.glb",
+   "role": "part",
+   "bytes": 223240,
+   "triangles": 7512,
+   "sha256": "09546bb0e9ab0dda59ad7150ddac65159196d706ffa5c21c9acbf1fdd5b3bdac"
+  },
+  {
+   "file": "dinos/brachio/head.glb",
+   "role": "part",
+   "bytes": 320976,
+   "triangles": 10430,
+   "sha256": "f2eaf07f3cbdbf5d4ac957348ad0c799e7522a62d7c03609cfbc430559b5656c"
+  },
+  {
+   "file": "dinos/brachio/tail.glb",
+   "role": "part",
+   "bytes": 208640,
+   "triangles": 6952,
+   "sha256": "eee3fce1525acdcfe7d833d5bc439b3eeca88e3a12ffe908df96d26229571c13"
+  },
+  {
+   "file": "dinos/brachio/leg_fl.glb",
+   "role": "part",
+   "bytes": 150180,
+   "triangles": 4864,
+   "sha256": "9c63c642d209078abd1a4edc06e3d06cbbd637e2537370660ce461bd3ef301b9"
+  },
+  {
+   "file": "dinos/brachio/leg_fr.glb",
+   "role": "part",
+   "bytes": 150180,
+   "triangles": 4864,
+   "sha256": "66399de5d230f47793fa1932fd83f864abe2ac836337da3d1ef1274899d8f786"
+  },
+  {
+   "file": "dinos/brachio/leg_bl.glb",
+   "role": "part",
+   "bytes": 150184,
+   "triangles": 4864,
+   "sha256": "79ad0e029fe4a564db73ff29f96e91fe40992e539741b322e8e42e439a014992"
+  },
+  {
+   "file": "dinos/brachio/leg_br.glb",
+   "role": "part",
+   "bytes": 150192,
+   "triangles": 4864,
+   "sha256": "3487f75d6ddd67e08105b8679c3e0036c7e8230fc2dc6613fd544fd489b683cf"
+  },
+  {
+   "file": "dinos/steg/body.glb",
+   "role": "part",
+   "bytes": 500544,
+   "triangles": 17408,
+   "sha256": "fb30d09cd6ed96ee2dffaa3c7249da8f5e3a30d05096eb6ba751f6f7ed2bf2a1"
+  },
+  {
+   "file": "dinos/steg/head.glb",
+   "role": "part",
+   "bytes": 367568,
+   "triangles": 12144,
+   "sha256": "1c163f2139594351a76a2169ec4e208c4df26a82639beab8acb19a300adc4d95"
+  },
+  {
+   "file": "dinos/steg/tail.glb",
+   "role": "part",
+   "bytes": 381808,
+   "triangles": 13016,
+   "sha256": "5711b75427ade95a3df0bf98071d0cfd999ea61f3fdbd9eba725ef0e1d294dce"
+  },
+  {
+   "file": "dinos/steg/leg_fl.glb",
+   "role": "part",
+   "bytes": 149792,
+   "triangles": 4864,
+   "sha256": "0a785c7da71257ba3b1e4ca907bb80ac74c71ec3cbce4e09379c13ec584e398b"
+  },
+  {
+   "file": "dinos/steg/leg_fr.glb",
+   "role": "part",
+   "bytes": 149800,
+   "triangles": 4864,
+   "sha256": "02e154ff262a9cc1cef56ebbd28a7f17ea57875aece39e7cfaf3dc58790f9588"
+  },
+  {
+   "file": "dinos/steg/leg_bl.glb",
+   "role": "part",
+   "bytes": 150080,
+   "triangles": 4860,
+   "sha256": "26ddf6399dce94cc06ca8c52716e3ca55aac8333ebae133f0e17bf57fd167a48"
+  },
+  {
+   "file": "dinos/steg/leg_br.glb",
+   "role": "part",
+   "bytes": 150080,
+   "triangles": 4860,
+   "sha256": "29702afbcbd5c01fec6fd19bff6cd9fa2deda3cf9feae6f8a345e08662749ce9"
+  },
+  {
+   "file": "dinos/ptero/body.glb",
+   "role": "part",
+   "bytes": 291324,
+   "triangles": 9872,
+   "sha256": "8bb28d40555ba8256bf56d6a82f149edf56cda9290e2fe2103fed212ab12856a"
+  },
+  {
+   "file": "dinos/ptero/head.glb",
+   "role": "part",
+   "bytes": 337228,
+   "triangles": 11100,
+   "sha256": "fa04bbe5d9c7a2cb9b25f1d7d2722f28469beace9d78000ed67669be96f1bf7f"
+  },
+  {
+   "file": "dinos/ptero/tail.glb",
+   "role": "part",
+   "bytes": 175040,
+   "triangles": 5872,
+   "sha256": "f1faa5f345111bc53f730be1c7049704c3b0e96f7172bd44d6fb87e30c5084aa"
+  },
+  {
+   "file": "dinos/ptero/leg_fl.glb",
+   "role": "part",
+   "bytes": 176320,
+   "triangles": 6024,
+   "sha256": "2a8e8a8f62c408b5b7d576a084bc6247a86eb15de0d2e5f23041d397c07b75c3"
+  },
+  {
+   "file": "dinos/ptero/leg_fr.glb",
+   "role": "part",
+   "bytes": 176316,
+   "triangles": 6024,
+   "sha256": "b9797383336cb8d6b0298e4c42dcc0137d63d320c8dbe81cd8ba2be06d5e162f"
+  },
+  {
+   "file": "dinos/ptero/leg_bl.glb",
+   "role": "part",
+   "bytes": 148904,
+   "triangles": 4856,
+   "sha256": "a1d7da294e72abccfc54ae33363b4724608efc1ebb69ec349be6016c2214f522"
+  },
+  {
+   "file": "dinos/ptero/leg_br.glb",
+   "role": "part",
+   "bytes": 148908,
+   "triangles": 4856,
+   "sha256": "6071040a9fedfee18e9a6a30ffc10821acf76ce29c7ec75924cc8a92e9a9e616"
+  },
+  {
+   "file": "dinos/sarc/body.glb",
+   "role": "part",
+   "bytes": 594888,
+   "triangles": 20272,
+   "sha256": "890c3aa6c1004e093e0657a413b29699f594baa5c6fd054d91c1abfee8661085"
+  },
+  {
+   "file": "dinos/sarc/head.glb",
+   "role": "part",
+   "bytes": 561876,
+   "triangles": 17828,
+   "sha256": "95c8be9662ecad9679ecdb4bd0788c3c8667ce0ee7e1967f50090c3dce4298d5"
+  },
+  {
+   "file": "dinos/sarc/tail.glb",
+   "role": "part",
+   "bytes": 516068,
+   "triangles": 17472,
+   "sha256": "427e8852d71c20f0e95578e8838e11a231d2916454c0c8dcd47221006fb157cf"
+  },
+  {
+   "file": "dinos/sarc/leg_fl.glb",
+   "role": "part",
+   "bytes": 149420,
+   "triangles": 4828,
+   "sha256": "3daf00b21d2e515516646fe4ec44ef47fe8b6846236d6f7524f34e34eba98643"
+  },
+  {
+   "file": "dinos/sarc/leg_fr.glb",
+   "role": "part",
+   "bytes": 149420,
+   "triangles": 4828,
+   "sha256": "c732822ba9670b56b1643542c6d6ba256705b0402dd16fb24341eeaced9d6af1"
+  },
+  {
+   "file": "dinos/sarc/leg_bl.glb",
+   "role": "part",
+   "bytes": 149420,
+   "triangles": 4828,
+   "sha256": "6b49ecce60e48ee14948e1c51e22b463fcff435139a37ac4c38a00a4c1b86cf6"
+  },
+  {
+   "file": "dinos/sarc/leg_br.glb",
+   "role": "part",
+   "bytes": 149420,
+   "triangles": 4828,
+   "sha256": "d4b1ca80f9c7a8e2081c40078450689e127b3ea57bd58ba2c27f065029abb62c"
+  },
+  {
+   "file": "dinos/mega/body.glb",
+   "role": "part",
+   "bytes": 198076,
+   "triangles": 6632,
+   "sha256": "60fdc55330b2af37c24a83588cac309cd5899de9adac4422624d90a0b3b8be61"
+  },
+  {
+   "file": "dinos/mega/head.glb",
+   "role": "part",
+   "bytes": 391048,
+   "triangles": 12334,
+   "sha256": "9d55622d4b06f8f65c83965ecde48f5e435af53685c0336a090e0d315f7f0230"
+  },
+  {
+   "file": "dinos/mega/tail.glb",
+   "role": "part",
+   "bytes": 183776,
+   "triangles": 6188,
+   "sha256": "6eb1ea87748bf0ebee452492bf3b253b4dd54c299eb948103c6fb9fa1ffc36c1"
+  },
+  {
+   "file": "dinos/mega/leg_fl.glb",
+   "role": "part",
+   "bytes": 110876,
+   "triangles": 3812,
+   "sha256": "26e0db352f36c8c5140c1d7228b1cdd5bc2dfb72ae6c5bba7bb648dac9bf3f6e"
+  },
+  {
+   "file": "dinos/mega/leg_fr.glb",
+   "role": "part",
+   "bytes": 110880,
+   "triangles": 3812,
+   "sha256": "3bbe35b0f9803b2012f66f9a825ec4262122d837b24c9f3c6293de90b15d9bca"
+  },
+  {
+   "file": "dinos/mega/leg_bl.glb",
+   "role": "part",
+   "bytes": 112068,
+   "triangles": 3860,
+   "sha256": "df797f242f3b403277dad4e0c73abe0b47fb4573aa0b7bd559a363819aebfb40"
+  },
+  {
+   "file": "dinos/mega/leg_br.glb",
+   "role": "part",
+   "bytes": 112076,
+   "triangles": 3860,
+   "sha256": "a2491db6f4b0cfa9b47029cd44afa569c39f41071bcaacd804e8370fad582b00"
+  },
+  {
+   "file": "dinos/anky/body.glb",
+   "role": "part",
+   "bytes": 1028396,
+   "triangles": 34512,
+   "sha256": "cd7279cf0edf9e875a1cad193c8a2e480a0af2f75751e7ada503ac3eabdb6015"
+  },
+  {
+   "file": "dinos/anky/head.glb",
+   "role": "part",
+   "bytes": 441072,
+   "triangles": 14276,
+   "sha256": "4483e00e45b22331ee23e1a00fa2121d100e1ecd61223ae0893e580e3045ce87"
+  },
+  {
+   "file": "dinos/anky/tail.glb",
+   "role": "part",
+   "bytes": 681288,
+   "triangles": 22952,
+   "sha256": "05ade9651220e7942f9d4b896c68c77702031bf17e6b03288112671fae12a135"
+  },
+  {
+   "file": "dinos/anky/leg_fl.glb",
+   "role": "part",
+   "bytes": 174540,
+   "triangles": 5668,
+   "sha256": "6c542e58e5d73a729e45af769a0999116ab18021ee84eb2f7dd3a9d595ae6631"
+  },
+  {
+   "file": "dinos/anky/leg_fr.glb",
+   "role": "part",
+   "bytes": 174540,
+   "triangles": 5668,
+   "sha256": "bc99f44cc201083e1a094beaf7e70e654f86cf3ff39deb9b2450050527f7eb37"
+  },
+  {
+   "file": "dinos/anky/leg_bl.glb",
+   "role": "part",
+   "bytes": 174540,
+   "triangles": 5668,
+   "sha256": "3d45bedaf52aad5d2c48a7c0059926fe45d1ee89b550cbe6f990f5ebef4663b6"
+  },
+  {
+   "file": "dinos/anky/leg_br.glb",
+   "role": "part",
+   "bytes": 174540,
+   "triangles": 5668,
+   "sha256": "c19ee041e704e518635e2390f20fc33e1a4da6147e9e81b76acd66c30160b924"
+  },
+  {
+   "file": "dinos/para/body.glb",
+   "role": "part",
+   "bytes": 498080,
+   "triangles": 16792,
+   "sha256": "44645aca7a683c5831875dc8f44b228c6ac7a5841e5f5823fb231e216006490b"
+  },
+  {
+   "file": "dinos/para/head.glb",
+   "role": "part",
+   "bytes": 372632,
+   "triangles": 12224,
+   "sha256": "5b28f7400006d80d4b13417e32f24350627690a8d803152e3b7172fdb3152e96"
+  },
+  {
+   "file": "dinos/para/tail.glb",
+   "role": "part",
+   "bytes": 225956,
+   "triangles": 7632,
+   "sha256": "fe4e288b2749ea407a8ba28440a318987ca5ac11dc45fbc7b17086d08694ab6a"
+  },
+  {
+   "file": "dinos/para/leg_fl.glb",
+   "role": "part",
+   "bytes": 148016,
+   "triangles": 4860,
+   "sha256": "30101664b1e9442292e1698012d7aa233573d1abb3463c4225ed1f1d5eabbae0"
+  },
+  {
+   "file": "dinos/para/leg_fr.glb",
+   "role": "part",
+   "bytes": 148024,
+   "triangles": 4860,
+   "sha256": "77173eb70dae69f4dacdacb34e3744341c8386af24c57a9a658d03fd05312856"
+  },
+  {
+   "file": "dinos/para/leg_bl.glb",
+   "role": "part",
+   "bytes": 149924,
+   "triangles": 4860,
+   "sha256": "14bef12f01489b8b21e2432bd8081acd6effe7db7723e47abddd8ee8bbd1c795"
+  },
+  {
+   "file": "dinos/para/leg_br.glb",
+   "role": "part",
+   "bytes": 149924,
+   "triangles": 4860,
+   "sha256": "e11d97da6a96e9e82bbca84f012aef04294b982fb44778718e7391921cb77cb7"
+  }
+ ]
+}

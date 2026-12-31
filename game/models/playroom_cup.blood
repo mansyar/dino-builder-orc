@@ -1,0 +1,50 @@
+/// Dino Builder playroom crayon cup: a blue plastic cup with three crayons poking out.
+/// Origin at the base centre, +y up.
+namespace models
+
+@derive(Copy)
+pub struct PlayroomCup {}
+
+impl carve.Shape for PlayroomCup {
+    fn room(f: Self) -> (carve.V3, carve.V3) { (carve.at3(-0.26, -0.02, -0.26), carve.at3(0.28, 0.62, 0.26)) }
+    fn grain(f: Self) -> f32 { 0.004 }
+
+    fn body(f: Self, p: carve.V3) -> f32 {
+        let outer = carve.sdf_cylinder(p, carve.at3(0.0, 0.0, 0.0), carve.at3(0.0, 0.30, 0.0), 0.165)
+        let inner = carve.sdf_cylinder(p, carve.at3(0.0, 0.06, 0.0), carve.at3(0.0, 0.36, 0.0), 0.132)
+        let cup = carve.sdf_smax_cubic(outer, 0.0 - inner, 0.012)
+        let rim = carve.sdf_torus(p.sub(carve.at3(0.0, 0.295, 0.0)), 0.148, 0.022)
+        let c1 = carve.sdf_capsule(p, carve.at3(0.045, 0.10, 0.02), carve.at3(0.10, 0.55, 0.06), 0.021)
+        let c2 = carve.sdf_capsule(p, carve.at3(-0.05, 0.10, -0.01), carve.at3(-0.075, 0.50, -0.03), 0.021)
+        let c3 = carve.sdf_capsule(p, carve.at3(0.0, 0.10, -0.06), carve.at3(0.03, 0.46, -0.10), 0.021)
+        let crayons = carve.low(carve.low(c1, c2), c3)
+        carve.low(carve.sdf_smin_cubic(cup, rim, 0.006), crayons)
+    }
+
+    fn dist(f: Self, p: carve.V3) -> f32 {
+        f.body(p) + 0.0009 * carve.Noise { seed: 14 }.perlin3(p.x * 140.0, p.y * 140.0, p.z * 140.0).value
+    }
+
+    fn paint(f: Self, at: carve.Place) -> carve.Paint {
+        let p = at.p
+        // Crayons are three little capsules; tell them apart by position.
+        let di = (p.x - 0.075) * (p.x - 0.075) + (p.y - 0.42) * (p.y - 0.42) + (p.z - 0.04) * (p.z - 0.04)
+        let dj = (p.x + 0.062) * (p.x + 0.062) + (p.y - 0.36) * (p.y - 0.36) + (p.z + 0.02) * (p.z + 0.02)
+        let dk = (p.x - 0.015) * (p.x - 0.015) + (p.y - 0.34) * (p.y - 0.34) + (p.z + 0.08) * (p.z + 0.08)
+        if di < 0.075 || dj < 0.075 || dk < 0.075 {
+            let c: carve.V3 = if di < dj && di < dk { carve.V3.srgb(246u8, 200u8, 92u8) } else if dj < dk { carve.V3.srgb(242u8, 140u8, 168u8) } else { carve.V3.srgb(124u8, 201u8, 138u8) }
+            let shade = carve.blend(c, carve.V3.srgb(120u8, 90u8, 70u8), 0.32 * (1.0 - carve.ramp(0.0, 0.4, at.open)))
+            return carve.Paint { color: shade, rough: 0.62 }
+        }
+        // Inside wall of the cup reads darker.
+        if (p.x * p.x + p.z * p.z) < 0.145 * 0.145 && p.y > 0.12 {
+            return carve.Paint { color: carve.V3.srgb(38u8, 96u8, 150u8), rough: 0.42 }
+        }
+        let blue = carve.V3.srgb(78u8, 158u8, 214u8)
+        let light = carve.V3.srgb(140u8, 202u8, 240u8)
+        let deep = carve.V3.srgb(52u8, 116u8, 170u8)
+        let rim_k = carve.ramp(0.26, 0.30, p.y)
+        let c = carve.blend(carve.blend(blue, deep, 0.4 * carve.ramp(0.2, 0.0, p.y)), light, 0.5 * rim_k + 0.35 * carve.ramp(0.3, 0.9, at.n.y))
+        carve.Paint { color: c, rough: 0.34 }
+    }
+}

@@ -54,6 +54,18 @@ const S_CALL_MEGA: u32 = 24
 const S_CALL_ANKY: u32 = 25
 const S_CALL_PARA: u32 = 26
 const S_CALL0: u32 = 18
+// Music instruments, played as notes on kit.tempo (see music_step)
+const S_M_BASS: u32 = 27
+const S_M_PLUCK: u32 = 28
+const S_M_BELL: u32 = 29
+const S_M_SHAKER: u32 = 30
+const MUSIC_BPM: f32 = 92.0
+/// One bar of the toy-box tune, four bars of C - Am - F - G played twice.
+const TUNE_ROOT: [f32; 8] = [0.0, -3.0, 5.0, 7.0, 0.0, -3.0, 5.0, 7.0]
+/// Eighth-note arpeggio over each chord.
+const TUNE_ARP: [f32; 8] = [0.0, 4.0, 7.0, 4.0, 12.0, 7.0, 4.0, 7.0]
+/// One bell note per beat, eight bars.
+const TUNE_BELL: [f32; 32] = [12.0, 16.0, 19.0, 16.0, 9.0, 12.0, 16.0, 14.0, 17.0, 21.0, 24.0, 21.0, 19.0, 14.0, 16.0, 19.0, 12.0, 16.0, 21.0, 19.0, 16.0, 14.0, 12.0, 16.0, 17.0, 21.0, 19.0, 17.0, 14.0, 16.0, 14.0, 7.0]
 
 const TURN_AROUND: f32 = 3.1415927
 /// The play mat's top is at y = 0.00.
@@ -211,6 +223,12 @@ pub struct Play {
     /// The dinos in the valley (Phase 5 fills this).
     mobs: Vec<Creature> = []
     hab: Hab = Hab {}
+    /// Keeps the beat for the toy-box tune (kit.tempo).
+    tempo: kit.Tempo = kit.tempo(MUSIC_BPM, 4)
+    /// Pointer in the words' Middle units (x right, y down) and whether Mouse0 is held: press feedback for buttons.
+    ptr_x: f32 = 0.0
+    ptr_y: f32 = 0.0
+    ptr_down: bool = false
 }
 
 fn begins(seed: u64, detail: u32) -> Play {
@@ -297,6 +315,19 @@ impl kit.Game for Play {
             .recipe("call_mega", kit.once(0.8).air(kit.Air { hz: 520.0, to: 170.0, up: 0.06, down: 0.55, narrow: 0.5, loud: 0.7 }).slide(kit.Slide { at: 0.04, hz: 192.0, to: 112.0, within: 0.3, up: 0.05, down: 0.4, rich: 0.9, loud: 0.7 }).room(0.2))
             .recipe("call_anky", kit.once(0.45).slide(kit.Slide { hz: 218.0, to: 160.0, within: 0.12, up: 0.03, down: 0.24, rich: 0.55, loud: 0.75 }).air(kit.Air { at: 0.02, hz: 500.0, to: 260.0, up: 0.04, down: 0.22, narrow: 0.9, loud: 0.35 }).room(0.1))
             .recipe("call_para", kit.once(0.7).slide(kit.Slide { hz: 392.0, to: 370.0, within: 0.35, up: 0.04, down: 0.3, rich: 0.55, loud: 0.75 }).slide(kit.Slide { at: 0.08, hz: 494.0, to: 466.0, within: 0.3, up: 0.04, down: 0.28, rich: 0.45, loud: 0.5 }).room(0.2))
+            // Music: four ORC tones played as notes in time, nothing to download
+            .sound("m_bass", kit.Tone { like: .Pass, pitch: 0.5, bright: 0.2, body: 0.85, rough: 0.2, room: 0.2, long: 1.5, seed: 11 })
+            .sound("m_pluck", kit.Tone { like: .Pass, pitch: 1.0, bright: 0.72, body: 0.35, rough: 0.12, room: 0.25, long: 0.9, seed: 12 })
+            .sound("m_bell", kit.Tone { like: .Pass, pitch: 1.0, bright: 0.85, body: 0.3, rough: 0.08, room: 0.5, long: 2.2, seed: 13 })
+            .sound("m_shaker", kit.Tone { like: .Hit, pitch: 1.4, bright: 0.8, body: 0.1, rough: 0.8, room: 0.1, long: 0.4, seed: 14 })
+            .channel("m_bass", .Music)
+            .channel("m_pluck", .Music)
+            .channel("m_bell", .Music)
+            .channel("m_shaker", .Music)
+            .preload("m_bass")
+            .preload("m_pluck")
+            .preload("m_bell")
+            .preload("m_shaker")
             .touch()
             .mouse(.Point)
             .even()
@@ -323,6 +354,9 @@ impl kit.Game for Play {
 
     fn step(mut g: Self, i: kit.Input, mut s: kit.Sound) {
         g.ticks += 1
+        g.ptr_x = i.now.point_x * 50.0
+        g.ptr_y = -i.now.point_y * 50.0
+        g.ptr_down = i.holds(BEGIN)
         if i.pressed(RESTART) {
             let next = begins(g.seed, g.detail)
             next.begun = g.begun
@@ -342,6 +376,7 @@ impl kit.Game for Play {
         else if g.mode == MODE_ALBUM { album_step(mut g, i, mut s) }
         else if g.mode == MODE_HABITAT { hab_step(mut g, i, mut s) }
         else { takeapart_step(mut g, i, mut s) }
+        music_step(mut g, mut s)
     }
 
     fn state(g: Self) -> kit.State { g.state }
@@ -442,17 +477,19 @@ impl kit.Game for Play {
         }
         p.camera = cam_of(g)
         p.time = g.ticks.to_f32() * kit.STEP
-        // Soft playroom light: bright sky fill, a warm key from the front left, airy look.
+        // Studio light: warm key sun, pale sky fill, two soft lamps and a contact shadow under the toy.
         p.sun = kit.vec3(-0.50, 0.72, 0.48)
         p.sun_color = kit.rgb(SUN)
         p.sky = kit.rgb(SKY)
         p.horizon = kit.rgb(HORIZON)
-        p.shade = 0.55
+        p.shade = 0.58
         p.vivid = 0.06
         p.haze = 0.0
         p.clouds = 0.0
-        p.exposure = 1.08
-        p.bloom = 0.45
+        p.exposure = 1.12
+        p.bloom = 0.52
+        p.lamp(kit.vec3(-3.5, 3.2, 2.6), kit.rgb(0xFFF1DC), 10.0, 0.45)
+        p.lamp(kit.vec3(2.8, 2.6, 3.0), kit.rgb(0xE8F4FF), 9.0, 0.30)
         room(mut p, g)
         if g.mode == MODE_BUILD || g.mode == MODE_TAKEAPART {
             draw_table(mut p, g)
@@ -467,6 +504,34 @@ impl kit.Game for Play {
             } else {
                 show_hud(mut p, g)
             }
+        }
+    }
+}
+
+// ---------- the toy-box tune ----------
+/// Plays the beat's notes for this step: bass, plucked arpeggio, bell melody and a soft shaker.
+/// Every screen hears it, quieter under water. Deterministic: same seed, same music, every time.
+fn music_step(mut g: Play, mut s: kit.Sound) {
+    let quiet = g.mode == MODE_HABITAT && g.hab.underwater
+    s.mix(.Music, if quiet { 0.45 } else { 0.85 })
+    if g.tempo.step() is .Some(t) {
+        let bar = t.bar % 8u64
+        let root = TUNE_ROOT[bar]
+        if t.part == 0u64 {
+            let mi = bar * 4u64 + t.beat
+            s.note(.Own(S_M_BELL), kit.How { late: t.late, pitch: kit.semitones(TUNE_BELL[mi]), loud: 0.26, long: 0.9 })
+            if t.beat == 0u64 || t.beat == 2u64 {
+                let fifth = if t.beat == 2u64 { 7.0 } else { 0.0 }
+                s.note(.Own(S_M_BASS), kit.How { late: t.late, pitch: kit.semitones(root + fifth), loud: 0.32, long: 0.55 })
+            }
+        }
+        if t.part == 1u64 || t.part == 3u64 {
+            s.note(.Own(S_M_SHAKER), kit.How { late: t.late, pitch: if t.part == 3u64 { 1.2 } else { 1.0 }, loud: 0.07, long: 0.5 })
+        }
+        if t.part == 0u64 || t.part == 2u64 {
+            let off = if t.part == 2u64 { 1u64 } else { 0u64 }
+            let slot = (t.beat * 2u64 + off) % 8u64
+            s.note(.Own(S_M_PLUCK), kit.How { late: t.late, pitch: kit.semitones(root + TUNE_ARP[slot]), loud: 0.18, long: 0.45 })
         }
     }
 }
@@ -529,23 +594,26 @@ fn pick_step(mut g: Play, i: kit.Input, mut s: kit.Sound) {
 fn pick_hud(mut p: kit.Picture, g: Play) {
     p.words.text(.TopLeft, 4.0, 4.0, 7.0, kit.rgb(INK), "Dino Builder")
     p.words.text(.TopLeft, 4.0, 12.5, 4.2, kit.rgb(SOFT_INK), "Pick your dino")
-    p.words.text(.TopRight, 4.0, 5.0, 4.4, kit.rgb(SOFT_INK), "${built_count(g)} / 9 built")
+    p.words.box(.TopRight, 1.6, 2.4, 30.0, 9.2, 4.6, kit.rgb(PILL).faded(0.9))
+    p.words.text(.TopRight, 4.6, 4.6, 4.4, kit.rgb(SOFT_INK), "${built_count(g)} / 9 built")
     // arrows either side of the big BUILD button
-    button(mut p, .Bottom, B_PREV_X, B_ARROW_Y, B_ARROW_W, B_ARROW_H, 8.5, 0xFFFFFF, 0xD8DEE6, "<", 8.0, INK)
-    button(mut p, .Bottom, -B_PREV_X, B_ARROW_Y, B_ARROW_W, B_ARROW_H, 8.5, 0xFFFFFF, 0xD8DEE6, ">", 8.0, INK)
+    button_g(mut p, g, .Bottom, B_PREV_X, B_ARROW_Y, B_ARROW_W, B_ARROW_H, 8.5, 0xFFFFFF, 0xD8DEE6, "<", 8.0, INK)
+    button_g(mut p, g, .Bottom, -B_PREV_X, B_ARROW_Y, B_ARROW_W, B_ARROW_H, 8.5, 0xFFFFFF, 0xD8DEE6, ">", 8.0, INK)
     let bw = if built_bit(g) { B_BUILD_W2 } else { B_BUILD_W }
     let label = if built_bit(g) { "BUILD AGAIN!" } else { "BUILD!" }
-    button(mut p, .Bottom, 0.0, B_BUILD_Y, bw, B_BUILD_H, 8.0, 0xFF7AA8, 0xD9547F, label, 7.0, 0xFFFFFF)
+    button_g(mut p, g, .Bottom, 0.0, B_BUILD_Y, bw, B_BUILD_H, 8.0, 0xFF7AA8, 0xD9547F, label, 7.0, 0xFFFFFF)
     if built_count(g) > 0u32 {
-        button(mut p, .Bottom, explore_x(bw), EX_Y, EX_W, EX_H, 8.0, 0x7CC98A, 0x56A566, "EXPLORE!", 5.2, 0xFFFFFF)
+        button_g(mut p, g, .Bottom, explore_x(bw), EX_Y, EX_W, EX_H, 8.0, 0x7CC98A, 0x56A566, "EXPLORE!", 5.2, 0xFFFFFF)
     }
     // Name pill at the bottom centre.
     p.words.box(.Bottom, 0.0, 12.0, 52.0, 9.5, 4.75, kit.rgb(PILL))
     p.words.text(.Bottom, 0.0, 12.0 + (9.5 - 5.2) * 0.5, 5.2, kit.rgb(INK), NAMES[g.who])
     p.words.text(.Bottom, 0.0, 4.0, 3.8, kit.rgb(SOFT_INK), HOMES[g.who])
-    draw_book_button(mut p)
+    draw_book_button(mut p, g)
     if g.shout >= 0.0 && g.shout < 1.1 {
-        p.words.text(.Top, 0.0, 22.0, 12.0, kit.rgb(0xF2708F), "RAWR!")
+        let pop = (g.shout / 0.16).min(1.0)
+        let sz = 12.0 * (0.55 + 0.45 * ease_out_back(pop))
+        p.words.text(.Top, 0.0, 22.0 + (12.0 - sz) * 0.5, sz, kit.rgb(0xF2708F), "RAWR!")
     }
     if !g.begun {
         p.words.text(.Top, 0.0, 15.0, 3.8, kit.rgb(SOFT_INK), "Tap BUILD! to start")
@@ -555,24 +623,32 @@ fn pick_hud(mut p: kit.Picture, g: Play) {
 // ---------- the cheer and the finished toy ----------
 fn show_hud(mut p: kit.Picture, g: Play) {
     p.words.text(.TopLeft, 4.0, 4.0, 7.0, kit.rgb(INK), "Dino Builder")
-    p.words.text(.TopRight, 4.0, 5.0, 4.4, kit.rgb(SOFT_INK), "${built_count(g)} / 9 built")
+    p.words.box(.TopRight, 1.6, 2.4, 30.0, 9.2, 4.6, kit.rgb(PILL).faded(0.9))
+    p.words.text(.TopRight, 4.6, 4.6, 4.4, kit.rgb(SOFT_INK), "${built_count(g)} / 9 built")
     if g.mode == MODE_CELEBRATE {
         let t = g.cel_t
         if t >= 0.62 && t < 1.85 {
-            p.words.text(.Top, 0.0, 18.0, 13.0, kit.rgb(0xF2708F), "RAWR!")
+            let pop = ((t - 0.62) / 0.16).min(1.0)
+            let sz = 13.0 * (0.55 + 0.45 * ease_out_back(pop))
+            p.words.text(.Top, 0.0, 18.0 + (13.0 - sz) * 0.5, sz, kit.rgb(0xF2708F), "RAWR!")
         }
         if t >= 2.3 {
-            p.words.box(.Top, 0.0, 13.0, 46.0, 12.5, 6.25, kit.rgb(0xFFC23A))
-            p.words.box(.Top, 0.0, 12.2, 46.0, 12.5, 6.25, kit.rgb(0xD99B1E))
-            p.words.box(.Top, 0.0, 13.0, 46.0, 12.5, 6.25, kit.rgb(0xFFC23A))
-            p.words.text(.Top, 0.0, 13.0 + (12.5 - 6.5) * 0.5, 6.5, kit.rgb(INK), "NEW STICKER!")
+            let stamp = ((t - 2.3) / 0.16).min(1.0)
+            let sc = 1.0 + 0.35 * (1.0 - ease_out_cubic(stamp))
+            let bw2 = 46.0 * sc
+            let bh2 = 12.5 * sc
+            let sz = 6.5 * sc
+            let y0 = 13.0 + (12.5 - bh2) * 0.5
+            p.words.box(.Top, 0.0, y0 + 0.8, bw2, bh2, 6.25 * sc, kit.rgb(0xD99B1E))
+            p.words.box(.Top, 0.0, y0, bw2, bh2, 6.25 * sc, kit.rgb(0xFFC23A))
+            p.words.text(.Top, 0.0, y0 + (bh2 - sz) * 0.5, sz, kit.rgb(INK), "NEW STICKER!")
         }
     } else {
-        draw_book_button(mut p)
-        button(mut p, .Bottom, BTN_APART_X, BTN_APART_Y, BTN_APART_W, BTN_APART_H, 7.0, 0xFFD23F, 0xD9A626, "TAKE APART", 5.2, INK)
-        button(mut p, .Bottom, BTN_DONE_X, BTN_DONE_Y, BTN_DONE_W, BTN_DONE_H, 7.0, 0x7CC98A, 0x56A566, "ALL DONE", 5.2, 0xFFFFFF)
+        draw_book_button(mut p, g)
+        button_g(mut p, g, .Bottom, BTN_APART_X, BTN_APART_Y, BTN_APART_W, BTN_APART_H, 7.0, 0xFFD23F, 0xD9A626, "TAKE APART", 5.2, INK)
+        button_g(mut p, g, .Bottom, BTN_DONE_X, BTN_DONE_Y, BTN_DONE_W, BTN_DONE_H, 7.0, 0x7CC98A, 0x56A566, "ALL DONE", 5.2, 0xFFFFFF)
         if built_count(g) > 0u32 {
-            button(mut p, .Bottom, 0.0, BTN_EXPLORE_Y, BTN_EXPLORE_W, BTN_EXPLORE_H, 6.0, 0x7CC98A, 0x56A566, "EXPLORE!", 5.0, 0xFFFFFF)
+            button_g(mut p, g, .Bottom, 0.0, BTN_EXPLORE_Y, BTN_EXPLORE_W, BTN_EXPLORE_H, 6.0, 0x7CC98A, 0x56A566, "EXPLORE!", 5.0, 0xFFFFFF)
         }
         p.words.box(.Bottom, 0.0, 12.0, 52.0, 9.5, 4.75, kit.rgb(PILL))
         p.words.text(.Bottom, 0.0, 12.0 + (9.5 - 5.2) * 0.5, 5.2, kit.rgb(INK), NAMES[g.who])
@@ -675,6 +751,9 @@ fn show_dino(mut p: kit.Picture, g: Play) {
     let dt = along_y(TURN_AROUND + DINO_REST + turning + yaw_sway).then(along_z(roll))
     let base = kit.vec3(STAGE_X, MAT_Y + lift, STAGE_Z)
     let sz = kit.vec3(scale, scale, scale)
+    // A soft contact shadow on the mat keeps the toy planted when it hops.
+    let flat_k = (1.0 - lift * 0.55).clamp(0.45, 1.0)
+    p.add(kit.Thing { shape: .Ball, at: kit.vec3(STAGE_X, MAT_Y + 0.006, STAGE_Z + 0.06), size: kit.vec3(1.30 * scale * flat_k, 0.006, 0.98 * scale * flat_k), color: kit.rgb(0xEBD9BA), casts: false, shaded: false })
     let bp = g.who * PART_COUNT
     for part in 0..PART_COUNT {
         let local = if part == 1 {
@@ -701,10 +780,8 @@ fn room(mut p: kit.Picture, g: Play) {
     crate(mut p, kit.vec3(0.0, -1.85, 0.3), kit.vec3(60.0, 0.1, 48.0), FLOOR)
     crate(mut p, kit.vec3(0.0, -0.27, 0.3), kit.vec3(34.0, 0.5, 17.0), 0xD9A86A)
     crate(mut p, kit.vec3(0.0, -0.60, 0.3), kit.vec3(32.0, 0.2, 15.5), 0xC28F55)
-    // play mat: pale border under a cream mat
-    crate(mut p, kit.vec3(0.0, -0.045, 0.42), kit.vec3(8.2, 0.05, 5.0), 0xE2C992)
-    crate(mut p, kit.vec3(0.0, -0.035, 0.42), kit.vec3(7.7, 0.05, 4.5), 0xF4E6C4)
-    crate(mut p, kit.vec3(0.0, -0.018, 0.42), kit.vec3(6.9, 0.03, 3.7), 0xFAF0D8)
+    // play mat: authored with orc make (dashed stitching, rings and dots painted in)
+    p.add(kit.Thing { shape: .Model(MODEL_MAT), at: kit.vec3(0.0, -0.003, 0.42), casts: false })
     // wall: upper paper, wainscot, rail, soft stripes
     crate(mut p, kit.vec3(0.0, 4.6, -4.5), kit.vec3(36.0, 9.2, 0.2), 0xE6F0F6)
     crate(mut p, kit.vec3(0.0, 0.55, -4.42), kit.vec3(36.0, 1.1, 0.12), 0xFBF5E8)
@@ -735,14 +812,10 @@ fn room(mut p: kit.Picture, g: Play) {
     crate(mut p, kit.vec3(4.56, 0.14, -1.44), kit.vec3(0.42, 0.32, 0.42), 0x42B6D4)
     crate(mut p, kit.vec3(4.54, 0.42, -1.44), kit.vec3(0.28, 0.24, 0.28), 0xEE7FA2)
     crate(mut p, kit.vec3(4.86, 0.06, -1.00), kit.vec3(0.30, 0.18, 0.30), 0xF6C85C)
-    // topiary pot by the wall and a pencil and crayon cup on the table
-    crate(mut p, kit.vec3(-4.8, 0.14, -3.3), kit.vec3(0.5, 0.36, 0.5), 0xC97B52)
-    p.add(kit.Thing { shape: .Ball, at: kit.vec3(-4.8, 0.68, -3.3), size: kit.vec3(0.78, 0.78, 0.78), color: kit.rgb(0x5DB275) })
-    crate(mut p, kit.vec3(1.75, 0.02, -2.72), kit.vec3(1.3, 0.09, 0.09), 0xF6C85C)
-    crate(mut p, kit.vec3(1.16, 0.02, -2.72), kit.vec3(0.12, 0.13, 0.13), 0xF28CA8)
-    crate(mut p, kit.vec3(3.2, 0.17, -3.4), kit.vec3(0.36, 0.38, 0.36), 0x4E9ED6)
-    crate(mut p, kit.vec3(3.14, 0.42, -3.4), kit.vec3(0.07, 0.26, 0.07), 0xF28CA8)
-    crate(mut p, kit.vec3(3.24, 0.40, -3.36), kit.vec3(0.07, 0.22, 0.07), 0xF6C85C)
+    // topiary pot by the wall, a pencil and a crayon cup on the table: all authored with orc make
+    p.add(kit.Thing { shape: .Model(MODEL_PLANT), at: kit.vec3(-4.8, -0.02, -3.3) })
+    p.add(kit.Thing { shape: .Model(MODEL_PENCIL), at: kit.vec3(1.75, -0.02, -2.72) })
+    p.add(kit.Thing { shape: .Model(MODEL_CUP), at: kit.vec3(3.2, -0.02, -3.4) })
     // tool pad right of the mat (top at y = 0.04)
     crate(mut p, kit.vec3(2.15, 0.02, 2.08), kit.vec3(1.26, 0.04, 0.44), 0xE2CBA0)
     crate(mut p, kit.vec3(2.15, 0.03, 2.08), kit.vec3(1.10, 0.04, 0.30), 0xEDD9B4)

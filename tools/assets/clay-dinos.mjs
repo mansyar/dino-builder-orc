@@ -307,7 +307,7 @@ function emit(relFile, glb, stats, extra) {
 }
 
 const Q0 = qYaw(YAW_DEG);
-const PROPS = ['screw.glb', 'screwdriver.glb', 'wrench.glb'];
+const PROPS = ['screw.glb', 'screwdriver.glb', 'wrench.glb', 'playroom_mat.glb', 'playroom_plant.glb', 'playroom_cup.glb', 'playroom_pencil.glb'];
 const partModelOf = []; // [dino * 7 + part]
 const partAt = [];
 const screws = [];
@@ -410,7 +410,11 @@ src += `pub const PART_COUNT: u32 = ${PARTS.length}\n`;
 src += `pub const SCREW_COUNT: u32 = ${PARTS.length}\n`;
 src += `pub const MODEL_SCREW: u32 = ${models.findIndex((m) => m.file === 'screw.glb')}\n`;
 src += `pub const TOOL_DRIVER: u32 = ${models.findIndex((m) => m.file === 'screwdriver.glb')}\n`;
-src += `pub const TOOL_WRENCH: u32 = ${models.findIndex((m) => m.file === 'wrench.glb')}\n\n`;
+src += `pub const TOOL_WRENCH: u32 = ${models.findIndex((m) => m.file === 'wrench.glb')}\n`;
+src += `pub const MODEL_MAT: u32 = ${models.findIndex((m) => m.file === 'playroom_mat.glb')}\n`;
+src += `pub const MODEL_PLANT: u32 = ${models.findIndex((m) => m.file === 'playroom_plant.glb')}\n`;
+src += `pub const MODEL_CUP: u32 = ${models.findIndex((m) => m.file === 'playroom_cup.glb')}\n`;
+src += `pub const MODEL_PENCIL: u32 = ${models.findIndex((m) => m.file === 'playroom_pencil.glb')}\n\n`;
 src += '@derive(Copy)\npub struct ScrewDef {\n    pub key: u32,\n    pub tool: u32,\n    pub seat: kit.Vec3,\n    pub axis: kit.Vec3,\n    pub tilt: kit.Vec3,\n    pub quat: kit.Turn,\n}\n\n';
 src += '// [dino * 7 + part], part 0..6 = Body, Head, Tail, LegFL, LegFR, LegBL, LegBR\n';
 src += `pub const DINO_PART_MODEL: [u32; ${partModelOf.length}] = [${partModelOf.join(', ')}]\n`;
@@ -442,9 +446,10 @@ for (let i = 0; i < allModels.length; i++) {
 }
 src += '    a = a.later(MAY_COME_LATER)\n';
 src += '    a\n}\n\n';
-const eager = models.slice(0, 10).map((m) => m.file);
-const laterFiles = models.slice(10).map((m) => m.file);
-src += '// The models that may arrive while one plays: every dino after Triceratops (Trike parts, screw and tools are eager).\n';
+const EAGER = 7 + PROPS.length;
+const eager = models.slice(0, EAGER).map((m) => m.file);
+const laterFiles = models.slice(EAGER).map((m) => m.file);
+src += '// The models that may arrive while one plays: every dino after Triceratops (Trike parts, screw, tools and playroom props are eager).\n';
 src += `pub const MAY_COME_LATER: [str; ${laterFiles.length}] = [${laterFiles.map((x) => JSON.stringify(x)).join(', ')}]\n`;
 fs.mkdirSync(path.dirname(DATA), { recursive: true });
 writeFile(DATA, src);
@@ -456,9 +461,9 @@ const credits = `# Credits of game
 The Dino Builder project. This is the ORC BLOOD rewrite of Dino Builder, a toy-dino build-and-explore game for a
 four-year-old. The nine toy dinos are the Clay-authored Dino Builder models (Clay Engine 0.5.10), split into
 moving parts and converted to ORC BLOOD standard (front to -Z, one file per part) by \`tools/assets/clay-dinos.mjs\`.
-The screw and the two tools are made with ORC BLOOD's own \`orc make\` from \`game/models/screw.blood\`,
-\`screwdriver.blood\` and \`wrench.blood\`. The playroom is built from kit shapes in \`game/game/game.blood\`,
-the sounds are kit recipes in the same file. The Dino Book's 2D portraits, icons and badges are the Clay
+The screw, the two tools and the playroom's mat, topiary, crayon cup and pencil are made with ORC BLOOD's own \`orc make\` from \`game/models/screw.blood\`,
+\`screwdriver.blood\`, \`wrench.blood\`, \`playroom_mat.blood\`, \`playroom_plant.blood\`, \`playroom_cup.blood\` and \`playroom_pencil.blood\`. The rest of the playroom is built from kit shapes in \`game/game/game.blood\`,
+the sounds are kit recipes and the music is four kit tones played on \`kit.tempo\` in the same file. The Dino Book's 2D portraits, icons and badges are the Clay
 Dino Builder's own SVG illustrations, rasterized to PNG by \`tools/assets/render-album-art.mjs\`.
 
 ## What is by others
@@ -467,6 +472,10 @@ Dino Builder's own SVG illustrations, rasterized to PNG by \`tools/assets/render
 - assets/screw.glb: made for Dino Builder with orc make from game/models/screw.blood, this project, MIT OR Apache-2.0
 - assets/screwdriver.glb: made for Dino Builder with orc make from game/models/screwdriver.blood, this project, MIT OR Apache-2.0
 - assets/wrench.glb: made for Dino Builder with orc make from game/models/wrench.blood, this project, MIT OR Apache-2.0
+- assets/playroom_mat.glb: made for Dino Builder with orc make from game/models/playroom_mat.blood, this project, MIT OR Apache-2.0
+- assets/playroom_plant.glb: made for Dino Builder with orc make from game/models/playroom_plant.blood, this project, MIT OR Apache-2.0
+- assets/playroom_cup.glb: made for Dino Builder with orc make from game/models/playroom_cup.blood, this project, MIT OR Apache-2.0
+- assets/playroom_pencil.glb: made for Dino Builder with orc make from game/models/playroom_pencil.blood, this project, MIT OR Apache-2.0
 What the game runs on is ORC BLOOD and Blood, under the engine's own licences in its notices.
 
 ## What it began from
@@ -474,7 +483,7 @@ The starter \`arena\` of the ORC BLOOD engine, \`orc new game --from arena\`. It
 were removed; only the engine's own \`package.blood\` and \`web.blood\` remain. What the engine has from others is listed
 in the engine's own notices. The game is under the MIT License or the Apache License 2.0, as you like.
 `;
-if (models.length && eager.length === 10) writeFile(path.join(WORKSPACE, 'game', 'CREDITS.md'), credits);
+if (models.length && eager.length === EAGER) writeFile(path.join(WORKSPACE, 'game', 'CREDITS.md'), credits);
 
 // ---------- report ------------------------------------------------------------------------------------------------
 const parts = models.filter((m) => m.role === 'part');

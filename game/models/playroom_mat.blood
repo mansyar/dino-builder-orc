@@ -1,0 +1,98 @@
+/// Dino Builder playroom mat: a rounded cream play mat with a tan border, dashed stitching, soft
+/// rings and dots, and a woven relief. Origin is the top centre; the mat lies below y = 0.
+namespace models
+
+@derive(Copy)
+pub struct PlayroomMat {}
+
+priv fn mj(a: f32, b: f32, k: f32) -> f32 { carve.sdf_smin_cubic(a, b, k) }
+
+priv fn in_rect(x: f32, z: f32, hx: f32, hz: f32) -> bool { x.abs() < hx && z.abs() < hz }
+
+/// Distance to the border of an inner rectangle; positive inside.
+priv fn rect_in(x: f32, z: f32, hx: f32, hz: f32) -> f32 {
+    (hx - x.abs()).min(hz - z.abs())
+}
+
+impl carve.Shape for PlayroomMat {
+    fn room(f: Self) -> (carve.V3, carve.V3) { (carve.at3(-4.2, -0.08, -2.6), carve.at3(4.2, 0.02, 2.6)) }
+    fn grain(f: Self) -> f32 { 0.010 }
+
+    fn body(f: Self, p: carve.V3) -> f32 {
+        // Soft rounded slab, top at y = 0.
+        let slab = carve.sdf_round_box(p.sub(carve.at3(0.0, -0.028, 0.0)), carve.at3(4.08, 0.026, 2.48), 0.026)
+        slab
+    }
+
+    fn dist(f: Self, p: carve.V3) -> f32 {
+        // Woven cloth: fine cross weave plus a gentle wobble.
+        let weave = (p.x * 520.0).sin() * (p.z * 520.0).sin()
+        let n = carve.Noise { seed: 31 }.perlin3(p.x * 90.0, p.y * 90.0, p.z * 90.0).value
+        f.body(p) + 0.00045 * weave + 0.0009 * n
+    }
+
+    fn paint(f: Self, at: carve.Place) -> carve.Paint {
+        let p = at.p
+        let cream = carve.V3.srgb(250u8, 240u8, 216u8)
+        let warm = carve.V3.srgb(244u8, 230u8, 196u8)
+        let border = carve.V3.srgb(226u8, 201u8, 146u8)
+        let stitch = carve.V3.srgb(196u8, 168u8, 112u8)
+        let ring = carve.V3.srgb(234u8, 212u8, 172u8)
+        let ring2 = carve.V3.srgb(214u8, 228u8, 240u8)
+        let dot = carve.V3.srgb(240u8, 176u8, 190u8)
+        let dot2 = carve.V3.srgb(176u8, 214u8, 176u8)
+        // Sides: plain tan.
+        if at.n.y.abs() < 0.5 || p.y < -0.02 {
+            let edge = carve.blend(border, stitch, 0.25 * (1.0 - carve.ramp(-0.06, -0.03, p.y)))
+            return carve.Paint { color: edge, rough: 0.86 }
+        }
+        let x = p.x
+        let z = p.z
+        let mut_c = cream
+        // Border band (the outer 0.42 m inside the edge).
+        let edge_in = rect_in(x, z, 4.08, 2.48)
+        if edge_in < 0.46 {
+            mut_c = border
+        } else {
+            // Dashed stitching line just inside the border.
+            let d = edge_in - 0.58
+            let along = if (4.08 - x.abs()) < (2.48 - z.abs()) { z } else { x }
+            let dash = (along * 3.2).sin()
+            if d.abs() < 0.035 && dash > -0.15 {
+                mut_c = stitch
+            }
+            // Inner play area: gentle warm gradient and rings.
+            mut_c = carve.blend(mut_c, warm, 0.35 * carve.ramp(-1.0, -2.2, z))
+            let r = (x * x + (z * 0.92) * (z * 0.92)).sqrt()
+            if (r - 1.32).abs() < 0.055 {
+                mut_c = carve.blend(mut_c, ring, 0.9)
+            }
+            if (r - 1.62).abs() < 0.035 && z > -0.4 {
+                mut_c = carve.blend(mut_c, ring2, 0.75)
+            }
+            // Little dots scattered round the ring (deterministic grid, kept inside the mat).
+            let gx = (x * 1.25).floor()
+            let gz = (z * 1.25).floor()
+            let fx = x * 1.25 - gx - 0.5
+            let fz = z * 1.25 - gz - 0.5
+            let cell = (gx * 17.0 + gz * 31.0).abs()
+            let dd = (fx * fx + fz * fz).sqrt()
+            let cs = cell - (cell / 10.0).floor() * 10.0
+            if dd < 0.16 && r > 1.9 && r < 2.15 && cs < 4.5 {
+                let pick = if cs < 2.0 { dot } else { dot2 }
+                mut_c = carve.blend(mut_c, pick, 0.85)
+            }
+            // Soft stars/dashes near the corners of the inner field.
+            if x.abs() > 2.6 && z.abs() > 1.35 {
+                let sx = (x.abs() - 3.1).abs()
+                let sz = (z.abs() - 1.85).abs()
+                if (sx < 0.22 && sz < 0.06) || (sx < 0.06 && sz < 0.22) {
+                    mut_c = carve.blend(mut_c, ring2, 0.8)
+                }
+            }
+        }
+        let shade = 1.0 - 0.10 * carve.ramp(0.0, 0.6, at.open)
+        let c = carve.blend(mut_c, stitch, 0.08 * shade)
+        carve.Paint { color: c, rough: 0.88 }
+    }
+}

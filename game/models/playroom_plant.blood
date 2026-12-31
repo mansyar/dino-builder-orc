@@ -1,0 +1,61 @@
+/// Dino Builder playroom topiary: a terracotta pot with a little trunk and three stacked leafy balls.
+/// Origin at the base centre, +y up.
+namespace models
+
+@derive(Copy)
+pub struct PlayroomPlant {}
+
+impl carve.Shape for PlayroomPlant {
+    fn room(f: Self) -> (carve.V3, carve.V3) { (carve.at3(-0.5, -0.03, -0.5), carve.at3(0.5, 1.48, 0.5)) }
+    fn grain(f: Self) -> f32 { 0.006 }
+
+    fn body(f: Self, p: carve.V3) -> f32 {
+        let pot = carve.sdf_cylinder(p, carve.at3(0.0, 0.0, 0.0), carve.at3(0.0, 0.28, 0.0), 0.245)
+        let rim = carve.sdf_torus(p.sub(carve.at3(0.0, 0.295, 0.0)), 0.235, 0.045)
+        let base = carve.sdf_round_box(p.sub(carve.at3(0.0, 0.03, 0.0)), carve.at3(0.21, 0.03, 0.21), 0.028)
+        let pot_all = carve.sdf_smin_cubic(carve.low(carve.low(pot, rim), base), 10.0, 0.02)
+        let trunk = carve.sdf_capsule(p, carve.at3(0.0, 0.29, 0.0), carve.at3(0.0, 0.60, 0.0), 0.052)
+        let b1 = carve.sdf_ellipsoid(p.sub(carve.at3(0.0, 0.66, 0.0)), carve.at3(0.36, 0.33, 0.36))
+        let b2 = carve.sdf_ellipsoid(p.sub(carve.at3(0.01, 0.97, 0.02)), carve.at3(0.27, 0.25, 0.27))
+        let b3 = carve.sdf_ellipsoid(p.sub(carve.at3(-0.02, 1.22, -0.01)), carve.at3(0.19, 0.18, 0.19))
+        let leaves = carve.sdf_smin_cubic(carve.sdf_smin_cubic(b1, b2, 0.07), b3, 0.06)
+        carve.low(pot_all, carve.sdf_smin_cubic(trunk, leaves, 0.04))
+    }
+
+    fn dist(f: Self, p: carve.V3) -> f32 {
+        // Leaf clusters as rounded bumps on the balls; pot gets fine clay grain.
+        let n = carve.Noise { seed: 5 }
+        let clump = n.perlin3(p.x * 26.0, p.y * 26.0, p.z * 26.0).value.abs()
+        let fine = carve.Noise { seed: 9 }.perlin3(p.x * 120.0, p.y * 120.0, p.z * 120.0).value
+        let leaf_zone = carve.ramp(0.56, 0.62, p.y)
+        f.body(p) - 0.016 * clump * leaf_zone + 0.0012 * fine
+    }
+
+    fn paint(f: Self, at: carve.Place) -> carve.Paint {
+        let p = at.p
+        if p.y < 0.335 && p.y > 0.26 && (p.x * p.x + p.z * p.z) < 0.21 * 0.21 {
+            // Soil tucked inside the rim.
+            return carve.Paint { color: carve.V3.srgb(104u8, 74u8, 52u8), rough: 0.92 }
+        }
+        if p.y < 0.35 {
+            let terra = carve.V3.srgb(201u8, 123u8, 82u8)
+            let light = carve.V3.srgb(226u8, 150u8, 104u8)
+            let dark = carve.V3.srgb(160u8, 92u8, 60u8)
+            let rim_k = carve.ramp(0.26, 0.30, p.y)
+            let c = carve.blend(carve.blend(terra, dark, 0.30 * carve.ramp(0.12, 0.0, p.y)), light, 0.45 * rim_k + 0.25 * carve.ramp(0.2, 0.9, at.n.y))
+            return carve.Paint { color: c, rough: 0.78 }
+        }
+        if p.y < 0.58 {
+            return carve.Paint { color: carve.V3.srgb(139u8, 90u8, 60u8), rough: 0.82 }
+        }
+        let green = carve.V3.srgb(93u8, 178u8, 117u8)
+        let bright = carve.V3.srgb(140u8, 208u8, 130u8)
+        let deep = carve.V3.srgb(66u8, 142u8, 96u8)
+        let clump = carve.Noise { seed: 5 }.perlin3(p.x * 26.0, p.y * 26.0, p.z * 26.0).value
+        let k = carve.ramp(-0.25, 0.55, clump)
+        let up = carve.ramp(0.1, 0.9, at.n.y)
+        let hollow = 1.0 - carve.ramp(0.0, 0.5, at.open)
+        let c = carve.blend(carve.blend(carve.blend(green, deep, 0.45 * k + 0.35 * hollow), bright, 0.55 * up), bright, 0.25 * carve.ramp(0.85, 1.3, p.y))
+        carve.Paint { color: c, rough: 0.72 }
+    }
+}

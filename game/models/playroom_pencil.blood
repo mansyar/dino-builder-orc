@@ -1,0 +1,66 @@
+/// Dino Builder playroom pencil: a chunky yellow pencil lying along +x, pink eraser at -x,
+/// sharpened wooden tip and graphite point at +x. Origin under its middle, resting on y = 0.
+namespace models
+
+@derive(Copy)
+pub struct PlayroomPencil {}
+
+impl carve.Shape for PlayroomPencil {
+    fn room(f: Self) -> (carve.V3, carve.V3) { (carve.at3(-0.74, -0.02, -0.10), carve.at3(0.86, 0.12, 0.10)) }
+    fn grain(f: Self) -> f32 { 0.003 }
+
+    fn body(f: Self, p: carve.V3) -> f32 {
+        let c = carve.at3(0.0, 0.048, 0.0)
+        let body = carve.sdf_capsule(p, carve.at3(-0.54, 0.048, 0.0), carve.at3(0.52, 0.048, 0.0), 0.048)
+        let eraser = carve.sdf_capsule(p, carve.at3(-0.66, 0.048, 0.0), carve.at3(-0.58, 0.048, 0.0), 0.047)
+        let ferrule = carve.sdf_capsule(p.sub(c), carve.at3(-0.57, 0.0, 0.0), carve.at3(-0.50, 0.0, 0.0), 0.0505)
+        let wood = carve.sdf_capsule(p, carve.at3(0.50, 0.048, 0.0), carve.at3(0.73, 0.048, 0.0), 0.044)
+        let tip = carve.sdf_capsule(p, carve.at3(0.73, 0.048, 0.0), carve.at3(0.80, 0.048, 0.0), 0.019)
+        carve.low(carve.low(carve.low(body, eraser), carve.low(ferrule, wood)), tip)
+    }
+
+    fn dist(f: Self, p: carve.V3) -> f32 {
+        f.body(p) + 0.0006 * carve.Noise { seed: 22 }.perlin3(p.x * 110.0, p.y * 110.0, p.z * 110.0).value
+    }
+
+    fn paint(f: Self, at: carve.Place) -> carve.Paint {
+        let p = at.p
+        if p.x > 0.725 {
+            return carve.Paint { color: carve.V3.srgb(58u8, 63u8, 71u8), rough: 0.5 }
+        }
+        if p.x > 0.585 {
+            let wood = carve.V3.srgb(233u8, 201u8, 150u8)
+            let pale = carve.V3.srgb(247u8, 226u8, 186u8)
+            let c = carve.blend(wood, pale, 0.5 * carve.ramp(0.3, 0.9, at.n.y) + 0.2 * carve.ramp(0.55, 0.72, p.x))
+            return carve.Paint { color: c, rough: 0.66 }
+        }
+        if p.x > 0.50 && p.x < 0.585 {
+            let wood = carve.V3.srgb(233u8, 201u8, 150u8)
+            let pale = carve.V3.srgb(247u8, 226u8, 186u8)
+            let c = carve.blend(wood, pale, 0.5 * carve.ramp(0.3, 0.9, at.n.y))
+            return carve.Paint { color: c, rough: 0.7 }
+        }
+        if p.x < -0.585 {
+            let pink = carve.V3.srgb(242u8, 140u8, 168u8)
+            let light = carve.V3.srgb(250u8, 186u8, 204u8)
+            let c = carve.blend(pink, light, 0.45 * carve.ramp(0.2, 0.9, at.n.y) + 0.15)
+            return carve.Paint { color: c, rough: 0.72 }
+        }
+        if p.x < -0.49 {
+            let grey = carve.V3.srgb(190u8, 198u8, 208u8)
+            let shine = carve.V3.srgb(232u8, 236u8, 242u8)
+            let c = carve.blend(grey, shine, 0.5 * carve.ramp(0.2, 0.9, at.n.y))
+            let band = ((p.x + 0.5) * 220.0).sin()
+            let k = if band > 0.2 { 0.35 } else { 0.0 }
+            return carve.Paint { color: carve.blend(c, grey, k), rough: 0.3, metal: 0.7 }
+        }
+        // Yellow barrel with a subtle hexagonal facet shading from the top normal.
+        let yellow = carve.V3.srgb(246u8, 200u8, 92u8)
+        let light = carve.V3.srgb(255u8, 228u8, 140u8)
+        let deep = carve.V3.srgb(214u8, 156u8, 52u8)
+        let facet = carve.ramp(-0.1, 0.9, at.n.y)
+        let shade = 1.0 - carve.ramp(0.0, 0.55, at.open)
+        let c = carve.blend(carve.blend(deep, yellow, 0.35 + 0.65 * facet), light, 0.45 * facet + 0.15 * shade)
+        carve.Paint { color: c, rough: 0.32 }
+    }
+}

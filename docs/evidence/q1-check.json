@@ -1,0 +1,152 @@
+{
+ "command": "check",
+ "verdict": "pass",
+ "exit": 0,
+ "problems": [],
+ "unchecked": [
+  "shaders and errors that show only later in the game than the first second",
+  "how it looks and whether it is fun: look with orc see, and let somebody play",
+  "speed: everything here is drawn in software",
+  "other browsers than Chromium",
+  "whether the game can be won: no kept play expects state = won",
+  "whether the game can be lost: no kept play expects state = lost"
+ ],
+ "checks": [
+  {
+   "name": "rules",
+   "ok": true,
+   "what": "the folder, the engine's copy, the plays can be read"
+  },
+  {
+   "name": "engine",
+   "ok": true,
+   "what": "ORC BLOOD 0.7.0 (commit c400a9460791), the same files as in this orc"
+  },
+  {
+   "name": "types",
+   "ok": true,
+   "what": "Blood's own check"
+  },
+  {
+   "name": "build",
+   "ok": true,
+   "what": "the browser's module and what it exports"
+  },
+  {
+   "name": "sounds",
+   "ok": true,
+   "what": "each made or read once and measured: not empty, not clipped, no tick at an end"
+  },
+  {
+   "name": "picture",
+   "ok": true,
+   "what": "shaders, files and the graphics card, at the start and after 1s (336045 triangles)"
+  },
+  {
+   "name": "scenes",
+   "ok": true,
+   "what": "11 scenes begun, run for 1s and drawn (album_demo, album_locked, built_demo, hab_spawn, hab_lake, hab_swim, hab_under, hab_forest, hab_arch, hab_mobs, hab_fresh)"
+  },
+  {
+   "name": "unit tests",
+   "ok": true,
+   "what": "game/album_tests.blood, game/hab_tests.blood"
+  },
+  {
+   "name": "plays/album-demo.play",
+   "ok": true,
+   "what": "23 steps, 44 of 44 expected"
+  },
+  {
+   "name": "plays/album.play",
+   "ok": true,
+   "what": "39 steps, 32 of 32 expected"
+  },
+  {
+   "name": "plays/back.play",
+   "ok": true,
+   "what": "172 steps, 12 of 12 expected"
+  },
+  {
+   "name": "plays/brachio.play",
+   "ok": true,
+   "what": "64 steps, 1 of 1 expected"
+  },
+  {
+   "name": "plays/build-basic.play",
+   "ok": true,
+   "what": "1905 steps, 52 of 52 expected"
+  },
+  {
+   "name": "plays/build-ptero.play",
+   "ok": true,
+   "what": "2044 steps, 17 of 17 expected"
+  },
+  {
+   "name": "plays/build-trex.play",
+   "ok": true,
+   "what": "2025 steps, 17 of 17 expected"
+  },
+  {
+   "name": "plays/demo.play",
+   "ok": true,
+   "what": "625 steps, 3 of 3 expected"
+  },
+  {
+   "name": "plays/habitat.play",
+   "ok": true,
+   "what": "158 steps, 15 of 15 expected"
+  },
+  {
+   "name": "plays/life.play",
+   "ok": true,
+   "what": "549 steps, 7 of 7 expected"
+  },
+  {
+   "name": "plays/meet.play",
+   "ok": true,
+   "what": "180 steps, 7 of 7 expected"
+  },
+  {
+   "name": "plays/mega.play",
+   "ok": true,
+   "what": "127 steps, 1 of 1 expected"
+  },
+  {
+   "name": "plays/pack.play",
+   "ok": true,
+   "what": "250 steps, 10 of 10 expected"
+  },
+  {
+   "name": "plays/para.play",
+   "ok": true,
+   "what": "47 steps, 1 of 1 expected"
+  },
+  {
+   "name": "plays/pick.play",
+   "ok": true,
+   "what": "220 steps, 16 of 16 expected"
+  },
+  {
+   "name": "plays/swim.play",
+   "ok": true,
+   "what": "880 steps, 11 of 11 expected"
+  },
+  {
+   "name": "plays/takeapart.play",
+   "ok": true,
+   "what": "3122 steps, 36 of 36 expected"
+  },
+  {
+   "name": "plays/trex.play",
+   "ok": true,
+   "what": "47 steps, 1 of 1 expected"
+  },
+  {
+   "name": "plays/turntable.play",
+   "ok": true,
+   "what": "246 steps, 9 of 9 expected"
+  }
+ ]
+}
+

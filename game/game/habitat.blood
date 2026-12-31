@@ -110,6 +110,7 @@ pub struct Hab {
     pub toast: u32 = TOAST_NONE,
     pub toast_arg: u32 = 0,
     pub toast_t: f32 = 0.0,
+    pub toast_s: f32 = 0.0,
     pub hint_t: f32 = 0.0,
     pub rip: [Ripple; 12] = [Ripple { x: 0.0, z: 0.0, age: 99.0, size: 1.0 }; 12],
     pub rip_next: u32 = 0,
@@ -242,6 +243,7 @@ fn add_ripple(mut g: Play, x: f32, z: f32, size: f32) {
 }
 
 fn say(mut g: Play, code: u32, arg: u32, time: f32) {
+    if g.hab.toast != code || g.hab.toast_arg != arg { g.hab.toast_s = 0.0 }
     g.hab.toast = code
     g.hab.toast_arg = arg
     g.hab.toast_t = time
@@ -304,6 +306,7 @@ pub fn hab_step(mut g: Play, i: kit.Input, mut s: kit.Sound) {
     g.hab.flash = (g.hab.flash - dt * 2.6).max(0.0)
     if g.hab.toast_t > 0.0 {
         g.hab.toast_t -= dt
+        g.hab.toast_s += dt
         if g.hab.toast_t <= 0.0 { g.hab.toast = TOAST_NONE }
     }
     g.hab.hint_t += dt
@@ -591,6 +594,21 @@ fn round_bot(mut w: kit.Words, x: f32, y: f32, s: f32, face: u32, a: f32) {
     w.box(.Bottom, x, y - s * 0.5, s, s, s * 0.5, kit.rgb(face).faded(a))
 }
 
+/// A round button at the bottom that sinks and darkens while pressed.
+fn disc_bot(mut w: kit.Words, g: Play, x: f32, y: f32, s: f32, face: u32, a: f32) {
+    let down = a > 0.8 && btn_hit(g, .Bottom, x, y - s * 0.5, s, s)
+    let dy = if down { -0.8 } else { 0.0 }
+    let col: u32 = if down {
+        match face { 0x7CC98A => 0x64B276, 0x5BB6E0 => 0x469EC8, 0xF28CA8 => 0xDB708E, 0xFFB23A => 0xE89A20, _ => 0xD8DEE6 }
+    } else { face }
+    w.box(.Bottom, x, y - s * 0.5 + dy, s, s, s * 0.5, kit.rgb(col).faded(a))
+}
+
+/// Downward nudge for a label so it rides a pressed disc.
+fn disc_dy(g: Play, x: f32, y: f32, s: f32) -> f32 {
+    if btn_hit(g, .Bottom, x, y - s * 0.5, s, s) { -0.8 } else { 0.0 }
+}
+
 fn hab_hud(mut p: kit.Picture, g: Play) {
     // underwater tint
     if g.hab.underwater {
@@ -624,30 +642,34 @@ fn hab_hud(mut p: kit.Picture, g: Play) {
     p.words.text(.Bottom, PAD_X + 10.4, PAD_Y - 2.3, 4.6, kit.rgb(HAB_INK).faded(0.7), ">")
     p.words.box(.Bottom, PAD_X + g.hab.pad_dx * HAB_PAD_KNOB, PAD_Y + g.hab.pad_dy * HAB_PAD_KNOB - 5.5, 11.0, 11.0, 5.5, kit.rgb(0xFFFFFF).faded(0.88))
     // jump and dive
-    round_bot(mut p.words, JUMP_X, JUMP_Y, JUMP_S, HAB_JUMP_FACE, 0.88)
-    p.words.text(.Bottom, JUMP_X, JUMP_Y + 1.4, 3.9, kit.rgb(0xFFFFFF), "JUMP")
-    round_bot(mut p.words, DIVE_X, DIVE_Y, DIVE_S, 0x5BB6E0, 0.85)
-    p.words.text(.Bottom, DIVE_X, DIVE_Y + 0.9, 3.9, kit.rgb(0xFFFFFF), "DIVE")
+    disc_bot(mut p.words, g, JUMP_X, JUMP_Y, JUMP_S, HAB_JUMP_FACE, 0.88)
+    p.words.text(.Bottom, JUMP_X, JUMP_Y + 1.4 + disc_dy(g, JUMP_X, JUMP_Y, JUMP_S), 3.9, kit.rgb(0xFFFFFF), "JUMP")
+    disc_bot(mut p.words, g, DIVE_X, DIVE_Y, DIVE_S, 0x5BB6E0, 0.85)
+    p.words.text(.Bottom, DIVE_X, DIVE_Y + 0.9 + disc_dy(g, DIVE_X, DIVE_Y, DIVE_S), 3.9, kit.rgb(0xFFFFFF), "DIVE")
     // play pack: pet, throw and feed appear when they can do something
     let pet_ok = any_pet(g)
     if pet_ok {
-        round_bot(mut p.words, PET_X, PET_Y, PET_S, 0xF28CA8, 0.88)
-        p.words.text(.Bottom, PET_X, PET_Y + 1.5, 4.2, kit.rgb(0xFFFFFF), "PET")
+        disc_bot(mut p.words, g, PET_X, PET_Y, PET_S, 0xF28CA8, 0.88)
+        p.words.text(.Bottom, PET_X, PET_Y + 1.5 + disc_dy(g, PET_X, PET_Y, PET_S), 4.2, kit.rgb(0xFFFFFF), "PET")
     }
     if (g.hab.ball_state == 0u32 || g.hab.ball_state == 1u32) && any_fetch_ready(g, g.hab.swimming) {
-        round_bot(mut p.words, THROW_X, THROW_Y, THROW_S, 0xFFB23A, 0.9)
-        p.words.text(.Bottom, THROW_X, THROW_Y + 1.6, 3.8, kit.rgb(0xFFFFFF), "THROW!")
+        disc_bot(mut p.words, g, THROW_X, THROW_Y, THROW_S, 0xFFB23A, 0.9)
+        p.words.text(.Bottom, THROW_X, THROW_Y + 1.6 + disc_dy(g, THROW_X, THROW_Y, THROW_S), 3.8, kit.rgb(0xFFFFFF), "THROW!")
     }
     if pet_ok && g.hab.snack_kind != 0u32 {
-        round_bot(mut p.words, FEED_X, FEED_Y, FEED_S, 0x7CC98A, 0.9)
-        p.words.text(.Bottom, FEED_X, FEED_Y + 1.5, 4.2, kit.rgb(0xFFFFFF), "FEED")
+        disc_bot(mut p.words, g, FEED_X, FEED_Y, FEED_S, 0x7CC98A, 0.9)
+        p.words.text(.Bottom, FEED_X, FEED_Y + 1.5 + disc_dy(g, FEED_X, FEED_Y, FEED_S), 4.2, kit.rgb(0xFFFFFF), "FEED")
     }
 
     // toast
     if g.hab.toast != TOAST_NONE {
         let msg = toast_text(g)
-        p.words.box(.Top, 0.0, 18.0, 46.0, 8.4, 4.2, kit.rgb(0x101418).faded(0.62))
-        p.words.text(.Top, 0.0, 20.0, 4.6, kit.rgb(0xFFFFFF), msg)
+        // Slides down into place over 0.16 s and fades out at the end.
+        let sl = ease_out_cubic((g.hab.toast_s / 0.16).min(1.0))
+        let a = (g.hab.toast_t / 0.25).min(1.0)
+        let ty = 14.0 + 4.0 * sl
+        p.words.box(.Top, 0.0, ty, 46.0, 8.4, 4.2, kit.rgb(0x101418).faded(0.62 * sl * a))
+        p.words.text(.Top, 0.0, ty + 2.0, 4.6, kit.rgb(0xFFFFFF).faded(sl * a), msg)
     }
     // first seconds: a gentle hint
     if g.hab.hint_t < 6.0 && !g.hab.swimming {

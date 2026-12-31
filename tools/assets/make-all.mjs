@@ -37,6 +37,10 @@ function budget(name) {
   if (/_(body|head|tail)$/.test(name)) return { triangles: '15000', size: '1024' }
   if (/_leg_/.test(name)) return { triangles: '9000', size: '512' }
   if (name === 'screw') return { triangles: '3000', size: '256' }
+  if (name === 'playroom_mat') return { triangles: '6000', size: '1024' }
+  if (name === 'playroom_plant') return { triangles: '4000', size: '512' }
+  if (name === 'playroom_cup') return { triangles: '3000', size: '512' }
+  if (name === 'playroom_pencil') return { triangles: '2500', size: '512' }
   return { triangles: '6000', size: '512' }
 }
 

@@ -32,10 +32,12 @@ const ALBUM_W: f32 = 132.0
 const ALBUM_H: f32 = 86.0
 
 /// The pick screen's book button.
-pub fn draw_book_button(mut p: kit.Picture) {
-    p.words.box(.Bottom, ALBUM_BTN_X, ALBUM_BTN_Y - 0.9, ALBUM_BTN_S, ALBUM_BTN_S, 4.5, kit.rgb(0xD8DEE6))
-    p.words.box(.Bottom, ALBUM_BTN_X, ALBUM_BTN_Y, ALBUM_BTN_S, ALBUM_BTN_S, 4.5, kit.rgb(0xFFFFFF))
-    p.words.image(.Bottom, ALBUM_BTN_X, ALBUM_BTN_Y + 1.8, 5.4, 5.4, "art/ico_book.png", 1.0)
+pub fn draw_book_button(mut p: kit.Picture, g: Play) {
+    let sink = if btn_hit(g, .Bottom, ALBUM_BTN_X, ALBUM_BTN_Y, ALBUM_BTN_S, ALBUM_BTN_S) { 0.8 } else { 0.0 }
+    let y = ALBUM_BTN_Y - sink
+    p.words.box(.Bottom, ALBUM_BTN_X, y - 0.9 + sink * 0.6, ALBUM_BTN_S, ALBUM_BTN_S, 4.5, kit.rgb(0xD8DEE6))
+    p.words.box(.Bottom, ALBUM_BTN_X, y, ALBUM_BTN_S, ALBUM_BTN_S, 4.5, kit.rgb(if sink > 0.0 { 0xE8ECF1 } else { 0xFFFFFF }))
+    p.words.image(.Bottom, ALBUM_BTN_X, y + 1.8, 5.4, 5.4, "art/ico_book.png", 1.0)
 }
 
 pub fn tap_book(i: kit.Input) -> bool { kit.over_at(i.now, .Bottom, ALBUM_BTN_X, ALBUM_BTN_Y - 0.9, ALBUM_BTN_S, ALBUM_BTN_S + 0.9) }
@@ -242,10 +244,11 @@ fn album_step(mut g: Play, i: kit.Input, mut s: kit.Sound) {
 }
 
 // ---------- drawing the book ----------
-fn round_button_mid(mut p: kit.Picture, x: f32, y: f32, size: f32, icon: str, icon_size: f32) {
-    p.words.box(.Middle, x, y + 0.8, size, size, size * 0.5, kit.rgb(0xD8DEE6))
-    p.words.box(.Middle, x, y, size, size, size * 0.5, kit.rgb(0xFFFFFF))
-    p.words.image(.Middle, x, y, icon_size, icon_size, icon, 1.0)
+fn round_button_mid(mut p: kit.Picture, g: Play, x: f32, y: f32, size: f32, icon: str, icon_size: f32) {
+    let sink = if btn_hit(g, .Middle, x, y, size, size) { 0.8 } else { 0.0 }
+    p.words.box(.Middle, x, y + 0.8 - sink * 0.5, size, size, size * 0.5, kit.rgb(0xD8DEE6))
+    p.words.box(.Middle, x, y + sink, size, size, size * 0.5, kit.rgb(if sink > 0.0 { 0xE8ECF1 } else { 0xFFFFFF }))
+    p.words.image(.Middle, x, y + sink, icon_size, icon_size, icon, 1.0)
 }
 
 fn chip(mut p: kit.Picture, cx: f32, cy: f32, w: f32, on: bool, on_bg: u32, on_edge: u32, on_ink: u32, icon_on: str, icon_off: str, label: str) {
@@ -281,15 +284,15 @@ fn album_hud(mut p: kit.Picture, g: Play) {
     p.words.box(.Middle, 0.0, 0.0, ALBUM_W - 4.8, ALBUM_H - 4.8, 4.6, kit.rgb(ALBUM_CREAM))
 
     // Header.
-    round_button_mid(mut p, A_CLOSE_X, A_CLOSE_Y, A_CLOSE_S, "art/ico_back.png", 4.2)
+    round_button_mid(mut p, g, A_CLOSE_X, A_CLOSE_Y, A_CLOSE_S, "art/ico_back.png", 4.2)
     p.words.image(.Middle, -17.0, -36.2, 4.8, 4.8, "art/ico_book.png", 1.0)
     p.words.text(.Middle, 3.5, -36.2, 5.6, kit.rgb(ALBUM_NAVY), "My Dino Book")
     p.words.box(.Middle, 44.0, -35.6, 17.0, 6.0, 3.0, kit.rgb(0x3AA8D4))
     p.words.text(.Middle, 44.0, -36.2, 3.6, kit.rgb(0xFFFFFF), "${built_count(g)} / 9")
 
     // Page arrows.
-    round_button_mid(mut p, A_PREV_X, A_ARROW_Y, A_ARROW_S, "art/ico_left.png", 5.0)
-    round_button_mid(mut p, A_NEXT_X, A_ARROW_Y, A_ARROW_S, "art/ico_right.png", 5.0)
+    round_button_mid(mut p, g, A_PREV_X, A_ARROW_Y, A_ARROW_S, "art/ico_left.png", 5.0)
+    round_button_mid(mut p, g, A_NEXT_X, A_ARROW_Y, A_ARROW_S, "art/ico_right.png", 5.0)
 
     let page = g.album_page
     let built = page_built(g, page)

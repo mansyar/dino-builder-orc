@@ -834,6 +834,8 @@ fn draw_table(mut p: kit.Picture, g: Play) {
     let clock = fx_now(g)
     let base = base_of(g)
     let tt = table_turn(g)
+    // Contact shadow under the waiting body.
+    p.add(kit.Thing { shape: .Ball, at: kit.vec3(base.x, base.y + 0.006, base.z + 0.05), size: kit.vec3(1.28, 0.006, 0.96), color: kit.rgb(0xEBD9BA), casts: false, shaded: false })
     // The body is always there, waiting for its parts.
     let body_at = base.plus(tt.apply(part_at(g, 0)))
     p.add(kit.Thing { shape: .Model(DINO_PART_MODEL[g.who * PART_COUNT]), at: body_at, turn: tt, casts: true })
@@ -885,8 +887,36 @@ fn button(mut p: kit.Picture, corner: kit.Corner, x: f32, y: f32, w: f32, h: f32
     p.words.text(corner, x, y + (h - size) * 0.5, size, kit.rgb(ink), label)
 }
 
+/// True while Mouse0 is held over a button drawn at (x, y) in the given corner's units.
+fn btn_hit(g: Play, corner: kit.Corner, x: f32, y: f32, w: f32, h: f32) -> bool {
+    if !g.ptr_down { return false }
+    let cx = match corner { .Middle => x, _ => x }
+    let cy: f32 = match corner {
+        .Top => y + h * 0.5 - 50.0,
+        .Bottom => 50.0 - (y + h * 0.5),
+        .Middle => y,
+        _ => 999.0
+    }
+    g.ptr_x >= cx - w * 0.5 && g.ptr_x <= cx + w * 0.5 && g.ptr_y >= cy - h * 0.5 && g.ptr_y <= cy + h * 0.5
+}
+
+/// A button that presses in when held: sinks 0.7 units, darker face, no drop.
+fn button_g(mut p: kit.Picture, g: Play, corner: kit.Corner, x: f32, y: f32, w: f32, h: f32, r: f32, face: u32, shade: u32, label: str, size: f32, ink: u32) {
+    if btn_hit(g, corner, x, y, w, h) {
+        let dy: f32 = match corner { .Bottom => -0.8, _ => 0.8 }
+        let dark: u32 = match face {
+            0xFFFFFF => 0xE8ECF1, 0xFF7AA8 => 0xE85F90, 0x7CC98A => 0x62B173, 0xFFD23F => 0xE8B426, 0xFFB23A => 0xE89A20, 0xF28CA8 => 0xDB708E, _ => 0xD8DEE6
+        }
+        p.words.box(corner, x, y + dy - 0.3, w, h, r, kit.rgb(shade))
+        p.words.box(corner, x, y + dy, w, h, r, kit.rgb(dark))
+        p.words.text(corner, x, y + dy + (h - size) * 0.5, size, kit.rgb(ink), label)
+    } else {
+        button(mut p, corner, x, y, w, h, r, face, shade, label, size, ink)
+    }
+}
+
 fn table_hud(mut p: kit.Picture, g: Play) {
-    button(mut p, .Top, BTN_BACK_X, BTN_BACK_Y, BTN_BACK_W, BTN_BACK_H, 5.25, 0xFFFFFF, 0xD8DEE6, "< DINOS", 4.0, INK)
+    button_g(mut p, g, .Top, BTN_BACK_X, BTN_BACK_Y, BTN_BACK_W, BTN_BACK_H, 5.25, 0xFFFFFF, 0xD8DEE6, "< DINOS", 4.0, INK)
     // Seven screw pips: gold tight, yellow loose, pale blocked.
     for j in 0..SCREW_ALL {
         let col: u32 = if g.sstate[j] == SS_TIGHT { 0xFFB13B } else if g.sstate[j] == SS_LOOSE { 0xFFE066 } else { 0xE3E7EC }
@@ -895,7 +925,7 @@ fn table_hud(mut p: kit.Picture, g: Play) {
     let hint = if g.mode == MODE_BUILD { "Drag a part onto your dino. Hold a screw to tighten it." } else { "Hold a screw to take the part off." }
     p.words.text(.Top, 0.0, 18.0, 4.0, kit.rgb(SOFT_INK), hint)
     if !g.spinning {
-        button(mut p, .Top, BTN_TURN_X, BTN_TURN_Y, BTN_TURN_W, BTN_TURN_H, 5.5, 0xFFFFFF, 0xD8DEE6, "TURN", 3.8, INK)
+        button_g(mut p, g, .Top, BTN_TURN_X, BTN_TURN_Y, BTN_TURN_W, BTN_TURN_H, 5.5, 0xFFFFFF, 0xD8DEE6, "TURN", 3.8, INK)
     }
     if g.active >= 0 {
         let j = g.active.to_u32()
