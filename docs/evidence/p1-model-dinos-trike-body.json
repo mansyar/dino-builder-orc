@@ -1,0 +1,222 @@
+{
+ "command": "model",
+ "verdict": "pass",
+ "exit": 0,
+ "problems": [],
+ "hints": [
+  {
+   "where": "origin",
+   "what": "the origin lies 0.27 m outside of it (its middle is at 0.01584, 0.6375, 0.003674)",
+   "fix": "It is placed and turned by its origin. Move that to where it stands, or for a moving part to the joint it turns about."
+  },
+  {
+   "where": "parts",
+   "what": "12 parts have origins of their own",
+   "fix": "The kit moves whole files only. If one of them has to move, make it a file of its own, with its origin at the joint."
+  }
+ ],
+ "unchecked": [
+  "whether the front looks to -z and whether it is what you wanted: look at the sheet"
+ ],
+ "file": "assets/dinos/trike/body.glb",
+ "sheet": "..\\docs\\p1-dinos-trike-body.png",
+ "size": {
+  "x": 0.5497,
+  "y": 0.735,
+  "z": 0.8724
+ },
+ "middle": [
+  0.01584,
+  0.6375,
+  0.003674
+ ],
+ "lowest": 0.27,
+ "alike": {
+  "left and right": 0.8937,
+  "up and down": 0.7109,
+  "front and back": 0.8459
+ },
+ "triangles": 7552,
+ "corners": 5219,
+ "openEdges": 0,
+ "edgesThatClash": 0,
+ "wrongWayRound": 0,
+ "withoutArea": 0,
+ "needles": 0,
+ "seenThrough": 0,
+ "materials": 7,
+ "paintedCorners": false,
+ "pictures": [],
+ "movements": [],
+ "bones": 0,
+ "parts": [
+  {
+   "name": "Shell",
+   "triangles": 1036,
+   "size": [
+    0.518,
+    0.578,
+    0.8724
+   ],
+   "origin": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Belly",
+   "triangles": 360,
+   "size": [
+    0.43,
+    0.25,
+    0.76
+   ],
+   "origin": [
+    1.653e-17,
+    0.27,
+    3.671e-33
+   ]
+  },
+  {
+   "name": "FrontRim",
+   "triangles": 800,
+   "size": [
+    0.343,
+    0.3397,
+    0.07157
+   ],
+   "origin": [
+    1.208e-16,
+    0.685,
+    -0.355
+   ]
+  },
+  {
+   "name": "BackRim",
+   "triangles": 800,
+   "size": [
+    0.313,
+    0.31,
+    0.06739
+   ],
+   "origin": [
+    -4.056e-17,
+    0.625,
+    0.355
+   ]
+  },
+  {
+   "name": "ScuteRim",
+   "triangles": 800,
+   "size": [
+    0.1934,
+    0.02976,
+    0.1934
+   ],
+   "origin": [
+    9.232e-17,
+    0.7281,
+    -0.215
+   ]
+  },
+  {
+   "name": "Scute",
+   "triangles": 360,
+   "size": [
+    0.186,
+    0.186,
+    0.186
+   ],
+   "origin": [
+    9.483e-17,
+    0.769,
+    -0.215
+   ]
+  },
+  {
+   "name": "ScuteRim",
+   "triangles": 800,
+   "size": [
+    0.2226,
+    0.03424,
+    0.2226
+   ],
+   "origin": [
+    5.932e-17,
+    0.7439,
+    -0.062
+   ]
+  },
+  {
+   "name": "Scute",
+   "triangles": 360,
+   "size": [
+    0.214,
+    0.214,
+    0.214
+   ],
+   "origin": [
+    6.22e-17,
+    0.791,
+    -0.062
+   ]
+  },
+  {
+   "name": "ScuteRim",
+   "triangles": 800,
+   "size": [
+    0.1997,
+    0.03072,
+    0.1997
+   ],
+   "origin": [
+    2.317e-17,
+    0.7338,
+    0.098
+   ]
+  },
+  {
+   "name": "Scute",
+   "triangles": 360,
+   "size": [
+    0.192,
+    0.192,
+    0.192
+   ],
+   "origin": [
+    2.576e-17,
+    0.776,
+    0.098
+   ]
+  },
+  {
+   "name": "SocketBody",
+   "triangles": 276,
+   "size": [
+    0.05321,
+    0.2367,
+    0.236
+   ],
+   "origin": [
+    0.2431,
+    0.6435,
+    -0.075
+   ]
+  },
+  {
+   "name": "SocketRim",
+   "triangles": 800,
+   "size": [
+    0.04948,
+    0.2522,
+    0.254
+   ],
+   "origin": [
+    0.255,
+    0.6449,
+    -0.075
+   ]
+  }
+ ]
+}

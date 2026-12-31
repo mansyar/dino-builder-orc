@@ -1,21 +1,22 @@
 # Credits of game
 
 ## Who made this game
-The Dino Builder project. This is the ORC BLOOD Phase 0 compatibility spike: a model viewer for the real Dino Builder art, not yet the game.
+The Dino Builder project. This is the ORC BLOOD rewrite of Dino Builder, a toy-dino build-and-explore game for a
+four-year-old. Phase 1: the playroom pick screen, built from the Clay game's own art and sounds through the
+`tools/assets/` pipeline.
 
 ## What is by others
-The four models are the original Dino Builder art, authored with the Clay modelling scripts of the Dino Builder
-repository (commit 556eea1). `trex.glb` was normalised to the ORC BLOOD standard (front to -Z) by
-`tools/orc-normalize-glb.mjs`; `nature.glb` had `KHR_materials_emissive_strength` baked into its materials by
-`tools/strip-emissive-strength.mjs`. `tools.glb` and `stage.glb` are byte-for-byte copies. `orc_trex.glb` is a
-second T-rex built natively with ORC BLOOD's recommended method (`orc make`, formulas in `models/orc_trex.blood`),
-shown beside the Clay T-rex for comparison; it is our own model, not a copy of the Clay file.
+All models and sounds are the original Dino Builder art and synthesized sounds of the Dino Builder repository
+(commit 556eea1, Clay Engine 0.5.10), made for Dino Builder by its own scripts. `tools/assets/build-assets.mjs`
+split the Clay GLBs into ORC models (front to -Z, emissive strength baked in, one file per moving part), rasterized
+the Clay SVG textures into the stage GLB (`tools/assets/rasterize-textures.mjs`), and `tools/assets/render-audio.mjs`
+rendered the Clay synthesized sounds into WAV files. The game design is Dino Builder's.
 
-- assets/models/trex.glb: made for Dino Builder by its Clay scripts, Dino Builder repository, MIT (yaw +90 baked on root by tools/orc-normalize-glb.mjs)
-- assets/models/tools.glb: made for Dino Builder by its Clay scripts, Dino Builder repository, MIT
-- assets/models/stage.glb: made for Dino Builder by its Clay scripts, Dino Builder repository, MIT
-- assets/models/nature.glb: made for Dino Builder by its Clay scripts, Dino Builder repository, MIT (KHR_materials_emissive_strength stripped by tools/strip-emissive-strength.mjs)
-- assets/orc_trex.glb: made for Dino Builder with ORC BLOOD's own `orc make` from formulas in models/orc_trex.blood (original toy T-rex design after the Clay model), MIT
+- assets/dinos/: made for Dino Builder by its Clay scripts and split by tools/assets/build-assets.mjs, Dino Builder repository, MIT
+- assets/nature/: made for Dino Builder by its Clay scripts and split by tools/assets/build-assets.mjs, Dino Builder repository, MIT
+- assets/tools/: made for Dino Builder by its Clay scripts and split by tools/assets/build-assets.mjs, Dino Builder repository, MIT
+- assets/rooms/: made for Dino Builder by its Clay scripts, textures baked by tools/assets/build-assets.mjs, Dino Builder repository, MIT
+- assets/audio/: rendered from Dino Builder's own synthesizers by tools/assets/render-audio.mjs, Dino Builder repository, MIT
 
 ## What it began from
 The starter `arena` of the ORC BLOOD engine, `orc new game --from arena`. Its starter assets, plays and game files

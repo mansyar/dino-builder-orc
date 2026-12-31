@@ -1,0 +1,133 @@
+{
+ "command": "model",
+ "verdict": "pass",
+ "exit": 0,
+ "problems": [],
+ "hints": [
+  {
+   "where": "parts",
+   "what": "6 parts have origins of their own",
+   "fix": "The kit moves whole files only. If one of them has to move, make it a file of its own, with its origin at the joint."
+  }
+ ],
+ "unchecked": [
+  "whether the front looks to -z and whether it is what you wanted: look at the sheet"
+ ],
+ "file": "assets/nature/tree_round.glb",
+ "sheet": "..\\docs\\p1-nature-tree_round.png",
+ "size": {
+  "x": 3.123,
+  "y": 3.703,
+  "z": 2.721
+ },
+ "middle": [
+  -0.0514,
+  1.777,
+  0.0354
+ ],
+ "lowest": -0.07429,
+ "alike": {
+  "left and right": 0.7181,
+  "up and down": 0.5425,
+  "front and back": 0.6708
+ },
+ "triangles": 1092,
+ "corners": 1224,
+ "openEdges": 0,
+ "edgesThatClash": 0,
+ "wrongWayRound": 0,
+ "withoutArea": 0,
+ "needles": 0,
+ "seenThrough": 0,
+ "materials": 6,
+ "paintedCorners": false,
+ "pictures": [],
+ "movements": [],
+ "bones": 0,
+ "parts": [
+  {
+   "name": "Root0",
+   "triangles": 192,
+   "size": [
+    0.9534,
+    0.2728,
+    0.9534
+   ],
+   "origin": [
+    0.2175,
+    -0.0564,
+    -0.1014
+   ]
+  },
+  {
+   "name": "Trunk",
+   "triangles": 228,
+   "size": [
+    0.7762,
+    2.132,
+    0.6197
+   ],
+   "origin": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "DeepA",
+   "triangles": 144,
+   "size": [
+    2.778,
+    1.31,
+    2.625
+   ],
+   "origin": [
+    -0.62,
+    1.065,
+    0.34
+   ]
+  },
+  {
+   "name": "MidCenter",
+   "triangles": 192,
+   "size": [
+    3.123,
+    1.995,
+    2.602
+   ],
+   "origin": [
+    0,
+    1.182,
+    7.24e-17
+   ]
+  },
+  {
+   "name": "TopA",
+   "triangles": 144,
+   "size": [
+    2.159,
+    1.466,
+    1.68
+   ],
+   "origin": [
+    0.14,
+    2.251,
+    -0.06
+   ]
+  },
+  {
+   "name": "App0",
+   "triangles": 192,
+   "size": [
+    1.655,
+    0.4803,
+    1.512
+   ],
+   "origin": [
+    -0.88,
+    1.706,
+    0.42
+   ]
+  }
+ ]
+}

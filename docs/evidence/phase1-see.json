@@ -1,0 +1,119 @@
+{
+ "command": "see",
+ "verdict": "pass",
+ "exit": 0,
+ "problems": [],
+ "file": "../docs/p1-shot-01-pick.png",
+ "step": 60,
+ "seconds": 1,
+ "camera": {
+  "eye": [
+   1.5,
+   2.119999885559082,
+   4.349999904632568
+  ],
+  "ahead": [
+   -0.3118745982646942,
+   -0.2910829186439514,
+   -0.9044362902641296
+  ],
+  "up": [
+   -0.09489032626152039,
+   0.9566978812217712,
+   -0.27518191933631897
+  ],
+  "lens": 37.999999919081475,
+  "near": 0.10000000149011612
+ },
+ "drawn": {
+  "passes": 24,
+  "draws": 109,
+  "instances": 109,
+  "triangles": 329749,
+  "lights": {
+   "selected": 0,
+   "total": 0,
+   "rejected": 0,
+   "prioritySelected": 0,
+   "priorityRejected": 0,
+   "cap": 12
+  },
+  "things": {
+   "total": 18,
+   "seen": 16
+  },
+  "memory": {
+   "textureBytes": 9742756,
+   "screenBytes": 53391208,
+   "bufferBytes": 39342904,
+   "wasmBytes": 73662464,
+   "peakWaitingBytes": 24630724,
+   "heaviestModels": [
+    {
+     "path": "assets/rooms/playroom.glb",
+     "bytes": 10810288,
+     "textureBytes": 9742728,
+     "geometryBytes": 1067560,
+     "pictures": 6,
+     "maxSide": 1024
+    },
+    {
+     "path": "assets/dinos/anky/body.glb",
+     "bytes": 1933120,
+     "textureBytes": 0,
+     "geometryBytes": 1933120,
+     "pictures": 0,
+     "maxSide": 0
+    },
+    {
+     "path": "assets/dinos/anky/tail.glb",
+     "bytes": 1281056,
+     "textureBytes": 0,
+     "geometryBytes": 1281056,
+     "pictures": 0,
+     "maxSide": 0
+    },
+    {
+     "path": "assets/dinos/sarc/body.glb",
+     "bytes": 1121536,
+     "textureBytes": 0,
+     "geometryBytes": 1121536,
+     "pictures": 0,
+     "maxSide": 0
+    },
+    {
+     "path": "assets/dinos/sarc/head.glb",
+     "bytes": 1020400,
+     "textureBytes": 0,
+     "geometryBytes": 1020400,
+     "pictures": 0,
+     "maxSide": 0
+    }
+   ]
+  },
+  "words": 7,
+  "width": 1280,
+  "height": 720
+ },
+ "look": {
+  "colours": 51890,
+  "most": "#afa190",
+  "share": 0.012
+ },
+ "numbers": {
+  "state": "playing",
+  "dino": 0,
+  "name": "Triceratops",
+  "begun": false,
+  "turn": 0.45,
+  "orbit": 0,
+  "hop": 0,
+  "shouting": false,
+  "ticks": 60
+ },
+ "width": 1280,
+ "height": 720,
+ "pictures": 1,
+ "drawnIn": "software"
+}
+

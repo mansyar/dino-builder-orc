@@ -1,12 +1,12 @@
 {
  "command": "pwa-smoke",
- "url": "http://127.0.0.1:55538/",
+ "url": "http://127.0.0.1:63390/",
  "pass": true,
  "checks": [
   {
    "name": "game draws on the canvas",
    "ok": true,
-   "detail": "6552 ms from goto to first frame"
+   "detail": "6745 ms from goto to first frame"
   },
   {
    "name": "index.html has manifest link",
@@ -71,22 +71,22 @@
   {
    "name": "service worker registers and activates",
    "ok": true,
-   "detail": "activated http://127.0.0.1:55538/ http://127.0.0.1:55538/sw.js"
+   "detail": "activated http://127.0.0.1:63390/ http://127.0.0.1:63390/sw.js"
   },
   {
    "name": "reload is controlled by the service worker",
    "ok": true,
-   "detail": "http://127.0.0.1:55538/sw.js"
+   "detail": "http://127.0.0.1:63390/sw.js"
   },
   {
    "name": "one build cache exists",
    "ok": true,
-   "detail": "dino-builder-1c4ba73b6201"
+   "detail": "dino-builder-11b97db27c24"
   },
   {
    "name": "app shell is precached",
    "ok": true,
-   "detail": "33 entries, 5 asset entries cached so far"
+   "detail": "57 entries, 29 asset entries cached so far"
   },
   {
    "name": "offline reload is served from the cache",
@@ -101,11 +101,46 @@
  ],
  "asked": [
   "again.js",
-  "assets/models/nature.glb",
-  "assets/models/stage.glb",
-  "assets/models/tools.glb",
-  "assets/models/trex.glb",
-  "assets/orc_trex.glb",
+  "assets/audio/sfx/clack.wav",
+  "assets/audio/sfx/click.wav",
+  "assets/audio/sfx/pop.wav",
+  "assets/audio/sfx/roar.wav",
+  "assets/audio/sfx/star.wav",
+  "assets/audio/sfx/tada.wav",
+  "assets/audio/sfx/thud.wav",
+  "assets/audio/sfx/tick.wav",
+  "assets/audio/sfx/whoosh.wav",
+  "assets/dinos/trex/body.glb",
+  "assets/dinos/trex/head.glb",
+  "assets/dinos/trex/leg_bl.glb",
+  "assets/dinos/trex/leg_br.glb",
+  "assets/dinos/trex/leg_fl.glb",
+  "assets/dinos/trex/leg_fr.glb",
+  "assets/dinos/trex/screw_body.glb",
+  "assets/dinos/trex/screw_head.glb",
+  "assets/dinos/trex/screw_legbl.glb",
+  "assets/dinos/trex/screw_legbr.glb",
+  "assets/dinos/trex/screw_legfl.glb",
+  "assets/dinos/trex/screw_legfr.glb",
+  "assets/dinos/trex/screw_tail.glb",
+  "assets/dinos/trex/tail.glb",
+  "assets/dinos/trike/body.glb",
+  "assets/dinos/trike/head.glb",
+  "assets/dinos/trike/leg_bl.glb",
+  "assets/dinos/trike/leg_br.glb",
+  "assets/dinos/trike/leg_fl.glb",
+  "assets/dinos/trike/leg_fr.glb",
+  "assets/dinos/trike/screw_body.glb",
+  "assets/dinos/trike/screw_head.glb",
+  "assets/dinos/trike/screw_legbl.glb",
+  "assets/dinos/trike/screw_legbr.glb",
+  "assets/dinos/trike/screw_legfl.glb",
+  "assets/dinos/trike/screw_legfr.glb",
+  "assets/dinos/trike/screw_tail.glb",
+  "assets/dinos/trike/tail.glb",
+  "assets/rooms/playroom.glb",
+  "assets/tools/screwdriver.glb",
+  "assets/tools/wrench.glb",
   "controls.js",
   "game.js",
   "game.wasm",
@@ -132,3 +167,4 @@
  ],
  "shot": "D:\\Projects\\dino-builder-orc\\docs\\shot-08-pwa-smoke.png"
 }
+

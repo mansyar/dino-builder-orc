@@ -1,0 +1,31 @@
+# Pick screen: choose a dino with the keys, shout, hop, restart.
+seed 1
+level medium
+expect state = playing
+expect dino = 0
+expect begun = false
+hold right 2
+wait 30
+expect begun = true
+expect dino = 1
+expect name = T-Rex
+hold right 2
+wait 30
+expect dino = 2
+hold left 2
+wait 30
+expect dino = 1
+expect turn < 0.5
+hold begin 1
+wait 10
+expect shouting = true
+wait 80
+expect shouting = false
+expect hop = 0
+hold restart 1
+expect dino = 0
+expect shouting = false
+hold left 2
+wait 30
+expect dino = 8
+expect name = Parasaurolophus

@@ -1,0 +1,189 @@
+{
+ "command": "model",
+ "verdict": "pass",
+ "exit": 0,
+ "problems": [],
+ "hints": [
+  {
+   "where": "parts",
+   "what": "10 parts have origins of their own",
+   "fix": "The kit moves whole files only. If one of them has to move, make it a file of its own, with its origin at the joint."
+  }
+ ],
+ "unchecked": [
+  "whether the front looks to -z and whether it is what you wanted: look at the sheet"
+ ],
+ "file": "assets/tools/screwdriver.glb",
+ "sheet": "..\\docs\\p1-tools-screwdriver.png",
+ "size": {
+  "x": 0.196,
+  "y": 0.662,
+  "z": 0.196
+ },
+ "middle": [
+  0,
+  0.331,
+  2.776e-17
+ ],
+ "lowest": -6.736e-19,
+ "alike": {
+  "left and right": 1,
+  "up and down": 0.3428,
+  "front and back": 1
+ },
+ "triangles": 4220,
+ "corners": 3013,
+ "openEdges": 0,
+ "edgesThatClash": 0,
+ "wrongWayRound": 0,
+ "withoutArea": 0,
+ "needles": 0,
+ "seenThrough": 0,
+ "materials": 8,
+ "paintedCorners": false,
+ "pictures": [],
+ "movements": [],
+ "bones": 0,
+ "parts": [
+  {
+   "name": "Tip",
+   "triangles": 80,
+   "size": [
+    0.048,
+    0.068,
+    0.048
+   ],
+   "origin": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Shaft",
+   "triangles": 76,
+   "size": [
+    0.044,
+    0.226,
+    0.044
+   ],
+   "origin": [
+    0,
+    0.06,
+    3.674e-18
+   ]
+  },
+  {
+   "name": "Chuck",
+   "triangles": 116,
+   "size": [
+    0.084,
+    0.046,
+    0.084
+   ],
+   "origin": [
+    0,
+    0.274,
+    1.678e-17
+   ]
+  },
+  {
+   "name": "ChuckCollar",
+   "triangles": 276,
+   "size": [
+    0.104,
+    0.028,
+    0.104
+   ],
+   "origin": [
+    0,
+    0.298,
+    1.825e-17
+   ]
+  },
+  {
+   "name": "Handle",
+   "triangles": 836,
+   "size": [
+    0.1749,
+    0.3,
+    0.1749
+   ],
+   "origin": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "RingLow",
+   "triangles": 800,
+   "size": [
+    0.188,
+    0.026,
+    0.188
+   ],
+   "origin": [
+    0,
+    0.382,
+    2.339e-17
+   ]
+  },
+  {
+   "name": "RingMid",
+   "triangles": 800,
+   "size": [
+    0.196,
+    0.026,
+    0.196
+   ],
+   "origin": [
+    0,
+    0.458,
+    2.804e-17
+   ]
+  },
+  {
+   "name": "RingHigh",
+   "triangles": 800,
+   "size": [
+    0.19,
+    0.026,
+    0.19
+   ],
+   "origin": [
+    0,
+    0.534,
+    3.27e-17
+   ]
+  },
+  {
+   "name": "EndCap",
+   "triangles": 160,
+   "size": [
+    0.136,
+    0.048,
+    0.136
+   ],
+   "origin": [
+    0,
+    0.612,
+    3.747e-17
+   ]
+  },
+  {
+   "name": "CapBtn",
+   "triangles": 276,
+   "size": [
+    0.054,
+    0.016,
+    0.054
+   ],
+   "origin": [
+    0,
+    0.646,
+    3.956e-17
+   ]
+  }
+ ]
+}

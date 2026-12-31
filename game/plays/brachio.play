@@ -1,0 +1,5 @@
+hold right 2
+wait 20
+hold right 2
+wait 40
+expect dino = 2

@@ -1,0 +1,13 @@
+hold right 2
+wait 15
+hold right 2
+wait 15
+hold right 2
+wait 15
+hold right 2
+wait 15
+hold right 2
+wait 15
+hold right 2
+wait 40
+expect dino = 6

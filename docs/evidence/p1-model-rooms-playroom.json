@@ -1,0 +1,1239 @@
+{
+ "command": "model",
+ "verdict": "pass",
+ "exit": 0,
+ "problems": [],
+ "hints": [
+  {
+   "where": "thin",
+   "what": "3 triangles have no area",
+   "fix": "They cost and show nothing. Join the corners that lie on the same place."
+  },
+  {
+   "where": "parts",
+   "what": "82 parts have origins of their own",
+   "fix": "The kit moves whole files only. If one of them has to move, make it a file of its own, with its origin at the joint."
+  }
+ ],
+ "unchecked": [
+  "whether the front looks to -z and whether it is what you wanted: look at the sheet"
+ ],
+ "file": "assets/rooms/playroom.glb",
+ "sheet": "..\\docs\\p1-rooms-playroom-textured.png",
+ "size": {
+  "x": 36,
+  "y": 11.86,
+  "z": 9.37
+ },
+ "middle": [
+  0,
+  4.57,
+  0.215
+ ],
+ "lowest": -1.36,
+ "alike": {
+  "left and right": 0.9796,
+  "up and down": 0.08764,
+  "front and back": 0.8588
+ },
+ "triangles": 15390,
+ "corners": 13795,
+ "openEdges": 0,
+ "edgesThatClash": 0,
+ "wrongWayRound": 0,
+ "withoutArea": 3,
+ "needles": 249,
+ "seenThrough": 0,
+ "materials": 57,
+ "paintedCorners": false,
+ "pictures": [
+  {
+   "name": "playmat",
+   "width": 1024,
+   "height": 600,
+   "bytes": 649702
+  },
+  {
+   "name": "wood",
+   "width": 512,
+   "height": 512,
+   "bytes": 84316
+  },
+  {
+   "name": "wallpaper",
+   "width": 512,
+   "height": 512,
+   "bytes": 10241
+  },
+  {
+   "name": "poster",
+   "width": 512,
+   "height": 640,
+   "bytes": 28167
+  },
+  {
+   "name": "poster_rainbow",
+   "width": 512,
+   "height": 512,
+   "bytes": 22823
+  },
+  {
+   "name": "toolpad",
+   "width": 512,
+   "height": 192,
+   "bytes": 32298
+  }
+ ],
+ "movements": [],
+ "bones": 0,
+ "parts": [
+  {
+   "name": "TableTop",
+   "triangles": 396,
+   "size": [
+    19,
+    0.42,
+    9.2
+   ],
+   "origin": [
+    0,
+    -0.46,
+    0.3
+   ]
+  },
+  {
+   "name": "TableApron",
+   "triangles": 76,
+   "size": [
+    18.2,
+    0.9,
+    8.4
+   ],
+   "origin": [
+    0,
+    -1.36,
+    0.3
+   ]
+  },
+  {
+   "name": "WallUpper",
+   "triangles": 12,
+   "size": [
+    36,
+    11,
+    0.18
+   ],
+   "origin": [
+    0,
+    -0.5,
+    -4.38
+   ]
+  },
+  {
+   "name": "WallWainscot",
+   "triangles": 12,
+   "size": [
+    36,
+    1.5,
+    0.22
+   ],
+   "origin": [
+    0,
+    -0.4,
+    -4.34
+   ]
+  },
+  {
+   "name": "WallRail",
+   "triangles": 312,
+   "size": [
+    36,
+    0.15,
+    0.3
+   ],
+   "origin": [
+    0,
+    1.08,
+    -4.3
+   ]
+  },
+  {
+   "name": "PropPosterLFrame",
+   "triangles": 312,
+   "size": [
+    1.76,
+    2.14,
+    0.09
+   ],
+   "origin": [
+    -5.6,
+    1.18,
+    -4.26
+   ]
+  },
+  {
+   "name": "PropPosterLMat",
+   "triangles": 12,
+   "size": [
+    1.664,
+    2.044,
+    0.024
+   ],
+   "origin": [
+    -5.6,
+    1.228,
+    -4.22
+   ]
+  },
+  {
+   "name": "PosterArtL",
+   "triangles": 12,
+   "size": [
+    1.6,
+    1.98,
+    0.016
+   ],
+   "origin": [
+    -5.6,
+    1.26,
+    -4.21
+   ]
+  },
+  {
+   "name": "PropPosterRFrame",
+   "triangles": 304,
+   "size": [
+    1.78,
+    1.78,
+    0.09
+   ],
+   "origin": [
+    2,
+    1.14,
+    -4.26
+   ]
+  },
+  {
+   "name": "PropPosterRMat",
+   "triangles": 12,
+   "size": [
+    1.684,
+    1.684,
+    0.024
+   ],
+   "origin": [
+    2,
+    1.188,
+    -4.22
+   ]
+  },
+  {
+   "name": "PosterArtR",
+   "triangles": 12,
+   "size": [
+    1.62,
+    1.62,
+    0.016
+   ],
+   "origin": [
+    2,
+    1.22,
+    -4.21
+   ]
+  },
+  {
+   "name": "PropRope",
+   "triangles": 540,
+   "size": [
+    12.41,
+    0.7956,
+    0.036
+   ],
+   "origin": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "PropFlag0",
+   "triangles": 64,
+   "size": [
+    0.44,
+    0.52,
+    0.0616
+   ],
+   "origin": [
+    -4.16,
+    4.082,
+    -4.2
+   ]
+  },
+  {
+   "name": "PropFlag1",
+   "triangles": 64,
+   "size": [
+    0.44,
+    0.52,
+    0.0616
+   ],
+   "origin": [
+    -3.12,
+    3.94,
+    -4.2
+   ]
+  },
+  {
+   "name": "PropFlag2",
+   "triangles": 64,
+   "size": [
+    0.44,
+    0.52,
+    0.0616
+   ],
+   "origin": [
+    -2.08,
+    3.839,
+    -4.2
+   ]
+  },
+  {
+   "name": "PropFlag3",
+   "triangles": 64,
+   "size": [
+    0.44,
+    0.52,
+    0.0616
+   ],
+   "origin": [
+    -1.04,
+    3.778,
+    -4.2
+   ]
+  },
+  {
+   "name": "PropFlag4",
+   "triangles": 64,
+   "size": [
+    0.44,
+    0.52,
+    0.0616
+   ],
+   "origin": [
+    0,
+    3.758,
+    -4.2
+   ]
+  },
+  {
+   "name": "PropFlag5",
+   "triangles": 64,
+   "size": [
+    0.44,
+    0.52,
+    0.0616
+   ],
+   "origin": [
+    1.04,
+    3.778,
+    -4.2
+   ]
+  },
+  {
+   "name": "PropFlag6",
+   "triangles": 64,
+   "size": [
+    0.44,
+    0.52,
+    0.0616
+   ],
+   "origin": [
+    2.08,
+    3.839,
+    -4.2
+   ]
+  },
+  {
+   "name": "PropFlag7",
+   "triangles": 64,
+   "size": [
+    0.44,
+    0.52,
+    0.0616
+   ],
+   "origin": [
+    3.12,
+    3.94,
+    -4.2
+   ]
+  },
+  {
+   "name": "PropFlag8",
+   "triangles": 64,
+   "size": [
+    0.44,
+    0.52,
+    0.0616
+   ],
+   "origin": [
+    4.16,
+    4.082,
+    -4.2
+   ]
+  },
+  {
+   "name": "MatBorder",
+   "triangles": 396,
+   "size": [
+    8.04,
+    0.034,
+    4.79
+   ],
+   "origin": [
+    0,
+    -0.04,
+    0.425
+   ]
+  },
+  {
+   "name": "MatTop",
+   "triangles": 76,
+   "size": [
+    7.62,
+    0.04,
+    4.37
+   ],
+   "origin": [
+    0,
+    -0.04,
+    0.425
+   ]
+  },
+  {
+   "name": "ToolPadRim",
+   "triangles": 356,
+   "size": [
+    1.28,
+    0.028,
+    0.48
+   ],
+   "origin": [
+    2.15,
+    -1.274e-16,
+    2.08
+   ]
+  },
+  {
+   "name": "ToolPad",
+   "triangles": 76,
+   "size": [
+    1.18,
+    0.032,
+    0.396
+   ],
+   "origin": [
+    2.15,
+    -1.274e-16,
+    2.08
+   ]
+  },
+  {
+   "name": "BlockPink",
+   "triangles": 320,
+   "size": [
+    0.4059,
+    0.36,
+    0.4059
+   ],
+   "origin": [
+    -4.56,
+    -0.04,
+    -1.48
+   ]
+  },
+  {
+   "name": "BlockPinkPip",
+   "triangles": 188,
+   "size": [
+    0.1487,
+    0.0288,
+    0.1487
+   ],
+   "origin": [
+    -4.56,
+    0.3056,
+    -1.48
+   ]
+  },
+  {
+   "name": "BlockYellow",
+   "triangles": 308,
+   "size": [
+    0.295,
+    0.25,
+    0.295
+   ],
+   "origin": [
+    -4.52,
+    0.32,
+    -1.48
+   ]
+  },
+  {
+   "name": "BlockYellowPip",
+   "triangles": 188,
+   "size": [
+    0.1047,
+    0.02,
+    0.1047
+   ],
+   "origin": [
+    -4.52,
+    0.56,
+    -1.48
+   ]
+  },
+  {
+   "name": "BlockGreen",
+   "triangles": 304,
+   "size": [
+    0.3833,
+    0.31,
+    0.3833
+   ],
+   "origin": [
+    -4.89,
+    -0.04,
+    -0.96
+   ]
+  },
+  {
+   "name": "BlockGreenPip",
+   "triangles": 188,
+   "size": [
+    0.13,
+    0.0248,
+    0.13
+   ],
+   "origin": [
+    -4.89,
+    0.2576,
+    -0.96
+   ]
+  },
+  {
+   "name": "BlockCyan",
+   "triangles": 320,
+   "size": [
+    0.3907,
+    0.34,
+    0.3907
+   ],
+   "origin": [
+    4.56,
+    -0.04,
+    -1.44
+   ]
+  },
+  {
+   "name": "BlockCyanPip",
+   "triangles": 188,
+   "size": [
+    0.1412,
+    0.0272,
+    0.1412
+   ],
+   "origin": [
+    4.56,
+    0.2864,
+    -1.44
+   ]
+  },
+  {
+   "name": "BlockPinkSmall",
+   "triangles": 300,
+   "size": [
+    0.2719,
+    0.23,
+    0.2719
+   ],
+   "origin": [
+    4.54,
+    0.3,
+    -1.46
+   ]
+  },
+  {
+   "name": "BlockPinkSmallPip",
+   "triangles": 188,
+   "size": [
+    0.0963,
+    0.0184,
+    0.0963
+   ],
+   "origin": [
+    4.54,
+    0.5208,
+    -1.46
+   ]
+  },
+  {
+   "name": "BlockYellowSmall",
+   "triangles": 316,
+   "size": [
+    0.258,
+    0.21,
+    0.258
+   ],
+   "origin": [
+    4.86,
+    -0.04,
+    -1
+   ]
+  },
+  {
+   "name": "BlockYellowSmallPip",
+   "triangles": 188,
+   "size": [
+    0.08817,
+    0.0168,
+    0.08817
+   ],
+   "origin": [
+    4.86,
+    0.1616,
+    -1
+   ]
+  },
+  {
+   "name": "PropPot",
+   "triangles": 192,
+   "size": [
+    0.5,
+    0.36,
+    0.5
+   ],
+   "origin": [
+    -3.78,
+    -0.04,
+    -2.85
+   ]
+  },
+  {
+   "name": "PropPotRim",
+   "triangles": 316,
+   "size": [
+    0.548,
+    0.086,
+    0.548
+   ],
+   "origin": [
+    -3.78,
+    0.26,
+    -2.85
+   ]
+  },
+  {
+   "name": "PropPotSoil",
+   "triangles": 60,
+   "size": [
+    0.46,
+    0.04,
+    0.46
+   ],
+   "origin": [
+    -3.78,
+    0.296,
+    -2.85
+   ]
+  },
+  {
+   "name": "PropLeaf",
+   "triangles": 224,
+   "size": [
+    0.2109,
+    0.1374,
+    0.1326
+   ],
+   "origin": [
+    -3.635,
+    0.325,
+    -2.85
+   ]
+  },
+  {
+   "name": "PropLeaf",
+   "triangles": 224,
+   "size": [
+    0.1657,
+    0.1374,
+    0.1831
+   ],
+   "origin": [
+    -3.69,
+    0.325,
+    -2.963
+   ]
+  },
+  {
+   "name": "PropLeaf",
+   "triangles": 224,
+   "size": [
+    0.1373,
+    0.1374,
+    0.2056
+   ],
+   "origin": [
+    -3.812,
+    0.325,
+    -2.991
+   ]
+  },
+  {
+   "name": "PropLeaf",
+   "triangles": 224,
+   "size": [
+    0.1971,
+    0.1374,
+    0.1488
+   ],
+   "origin": [
+    -3.911,
+    0.325,
+    -2.913
+   ]
+  },
+  {
+   "name": "PropLeaf",
+   "triangles": 224,
+   "size": [
+    0.1971,
+    0.1374,
+    0.1488
+   ],
+   "origin": [
+    -3.911,
+    0.325,
+    -2.787
+   ]
+  },
+  {
+   "name": "PropLeaf",
+   "triangles": 224,
+   "size": [
+    0.1373,
+    0.1374,
+    0.2056
+   ],
+   "origin": [
+    -3.812,
+    0.325,
+    -2.709
+   ]
+  },
+  {
+   "name": "PropLeaf",
+   "triangles": 224,
+   "size": [
+    0.1657,
+    0.1374,
+    0.1831
+   ],
+   "origin": [
+    -3.69,
+    0.325,
+    -2.737
+   ]
+  },
+  {
+   "name": "PropLeafTop",
+   "triangles": 224,
+   "size": [
+    0.1267,
+    0.1376,
+    0.1067
+   ],
+   "origin": [
+    -3.707,
+    0.384,
+    -2.892
+   ]
+  },
+  {
+   "name": "PropLeafTop",
+   "triangles": 224,
+   "size": [
+    0.09789,
+    0.1376,
+    0.1316
+   ],
+   "origin": [
+    -3.797,
+    0.384,
+    -2.932
+   ]
+  },
+  {
+   "name": "PropLeafTop",
+   "triangles": 224,
+   "size": [
+    0.1338,
+    0.1376,
+    0.09738
+   ],
+   "origin": [
+    -3.864,
+    0.384,
+    -2.859
+   ]
+  },
+  {
+   "name": "PropLeafTop",
+   "triangles": 224,
+   "size": [
+    0.1037,
+    0.1376,
+    0.1294
+   ],
+   "origin": [
+    -3.814,
+    0.384,
+    -2.773
+   ]
+  },
+  {
+   "name": "PropLeafTop",
+   "triangles": 224,
+   "size": [
+    0.1191,
+    0.1376,
+    0.1162
+   ],
+   "origin": [
+    -3.718,
+    0.384,
+    -2.794
+   ]
+  },
+  {
+   "name": "PropLeafBud",
+   "triangles": 224,
+   "size": [
+    0.104,
+    0.104,
+    0.104
+   ],
+   "origin": [
+    -3.78,
+    0.414,
+    -2.85
+   ]
+  },
+  {
+   "name": "PropCup",
+   "triangles": 632,
+   "size": [
+    0.44,
+    0.46,
+    0.44
+   ],
+   "origin": [
+    4.58,
+    -0.04,
+    -2.68
+   ]
+  },
+  {
+   "name": "PropCupBase",
+   "triangles": 60,
+   "size": [
+    0.42,
+    0.044,
+    0.42
+   ],
+   "origin": [
+    4.58,
+    -0.04,
+    -2.68
+   ]
+  },
+  {
+   "name": "PropCupRim",
+   "triangles": 512,
+   "size": [
+    0.442,
+    0.042,
+    0.442
+   ],
+   "origin": [
+    4.58,
+    0.406,
+    -2.68
+   ]
+  },
+  {
+   "name": "PropCrayonRedBody",
+   "triangles": 188,
+   "size": [
+    0.1975,
+    0.4264,
+    0.1206
+   ],
+   "origin": [
+    4.504,
+    0.04,
+    -2.72
+   ]
+  },
+  {
+   "name": "PropCrayonRedBand",
+   "triangles": 60,
+   "size": [
+    0.1448,
+    0.2186,
+    0.1093
+   ],
+   "origin": [
+    4.48,
+    0.1265,
+    -2.727
+   ]
+  },
+  {
+   "name": "PropCrayonRedTip",
+   "triangles": 192,
+   "size": [
+    0.08743,
+    0.137,
+    0.08891
+   ],
+   "origin": [
+    4.392,
+    0.4436,
+    -2.75
+   ]
+  },
+  {
+   "name": "PropCrayonYellowBody",
+   "triangles": 188,
+   "size": [
+    0.1705,
+    0.4242,
+    0.194
+   ],
+   "origin": [
+    4.648,
+    0.055,
+    -2.63
+   ]
+  },
+  {
+   "name": "PropCrayonYellowBand",
+   "triangles": 60,
+   "size": [
+    0.1333,
+    0.2199,
+    0.1439
+   ],
+   "origin": [
+    4.666,
+    0.1402,
+    -2.607
+   ]
+  },
+  {
+   "name": "PropCrayonYellowTip",
+   "triangles": 192,
+   "size": [
+    0.08826,
+    0.1374,
+    0.08691
+   ],
+   "origin": [
+    4.73,
+    0.4526,
+    -2.522
+   ]
+  },
+  {
+   "name": "PropCrayonBlueBody",
+   "triangles": 188,
+   "size": [
+    0.1037,
+    0.427,
+    0.1903
+   ],
+   "origin": [
+    4.612,
+    0.065,
+    -2.754
+   ]
+  },
+  {
+   "name": "PropCrayonBlueBand",
+   "triangles": 60,
+   "size": [
+    0.1016,
+    0.2171,
+    0.1422
+   ],
+   "origin": [
+    4.609,
+    0.1522,
+    -2.776
+   ]
+  },
+  {
+   "name": "PropCrayonBlueTip",
+   "triangles": 192,
+   "size": [
+    0.0897,
+    0.1363,
+    0.08701
+   ],
+   "origin": [
+    4.6,
+    0.4718,
+    -2.858
+   ]
+  },
+  {
+   "name": "PropCrayonGreenBody",
+   "triangles": 188,
+   "size": [
+    0.1726,
+    0.4268,
+    0.1611
+   ],
+   "origin": [
+    4.524,
+    0.052,
+    -2.61
+   ]
+  },
+  {
+   "name": "PropCrayonGreenBand",
+   "triangles": 60,
+   "size": [
+    0.1338,
+    0.2183,
+    0.1281
+   ],
+   "origin": [
+    4.506,
+    0.1387,
+    -2.594
+   ]
+  },
+  {
+   "name": "PropCrayonGreenTip",
+   "triangles": 192,
+   "size": [
+    0.08729,
+    0.1369,
+    0.08726
+   ],
+   "origin": [
+    4.439,
+    0.4566,
+    -2.536
+   ]
+  },
+  {
+   "name": "PropCrayonPurpleBody",
+   "triangles": 188,
+   "size": [
+    0.1152,
+    0.426,
+    0.1231
+   ],
+   "origin": [
+    4.58,
+    0.085,
+    -2.68
+   ]
+  },
+  {
+   "name": "PropCrayonPurpleBand",
+   "triangles": 60,
+   "size": [
+    0.1067,
+    0.2085,
+    0.1105
+   ],
+   "origin": [
+    4.585,
+    0.1746,
+    -2.687
+   ]
+  },
+  {
+   "name": "PropCrayonPurpleTip",
+   "triangles": 192,
+   "size": [
+    0.08891,
+    0.1323,
+    0.08885
+   ],
+   "origin": [
+    4.605,
+    0.503,
+    -2.713
+   ]
+  },
+  {
+   "name": "PropSaucer",
+   "triangles": 316,
+   "size": [
+    0.68,
+    0.056,
+    0.68
+   ],
+   "origin": [
+    3.28,
+    -0.04,
+    -2.88
+   ]
+  },
+  {
+   "name": "PropSaucerRim",
+   "triangles": 512,
+   "size": [
+    0.688,
+    0.048,
+    0.688
+   ],
+   "origin": [
+    3.28,
+    -0.012,
+    -2.88
+   ]
+  },
+  {
+   "name": "PropSaucerIn",
+   "triangles": 60,
+   "size": [
+    0.54,
+    0.014,
+    0.54
+   ],
+   "origin": [
+    3.28,
+    0.004,
+    -2.88
+   ]
+  },
+  {
+   "name": "PropBolt0",
+   "triangles": 242,
+   "size": [
+    0.17,
+    0.056,
+    0.17
+   ],
+   "origin": [
+    3.15,
+    0.014,
+    -2.81
+   ]
+  },
+  {
+   "name": "PropBolt1",
+   "triangles": 242,
+   "size": [
+    0.17,
+    0.056,
+    0.17
+   ],
+   "origin": [
+    3.42,
+    0.014,
+    -2.83
+   ]
+  },
+  {
+   "name": "PropBolt2",
+   "triangles": 242,
+   "size": [
+    0.1681,
+    0.056,
+    0.1681
+   ],
+   "origin": [
+    3.28,
+    0.014,
+    -3.01
+   ]
+  },
+  {
+   "name": "PropPencilShaft",
+   "triangles": 60,
+   "size": [
+    1.083,
+    0.096,
+    0.2454
+   ],
+   "origin": [
+    1.2,
+    0.008,
+    -2.68
+   ]
+  },
+  {
+   "name": "PropPencilFer",
+   "triangles": 60,
+   "size": [
+    0.1228,
+    0.1,
+    0.1143
+   ],
+   "origin": [
+    1.093,
+    0.008,
+    -2.665
+   ]
+  },
+  {
+   "name": "PropPencilEr",
+   "triangles": 188,
+   "size": [
+    0.1161,
+    0.094,
+    0.1042
+   ],
+   "origin": [
+    0.996,
+    0.008,
+    -2.651
+   ]
+  },
+  {
+   "name": "PropPencilCone",
+   "triangles": 64,
+   "size": [
+    0.1872,
+    0.096,
+    0.09507
+   ],
+   "origin": [
+    2.269,
+    0.008,
+    -2.83
+   ]
+  },
+  {
+   "name": "PropPencilLead",
+   "triangles": 32,
+   "size": [
+    0.06164,
+    0.032,
+    0.03169
+   ],
+   "origin": [
+    2.388,
+    0.008,
+    -2.847
+   ]
+  }
+ ]
+}

@@ -1,0 +1,651 @@
+{
+ "command": "model",
+ "verdict": "pass",
+ "exit": 0,
+ "problems": [],
+ "hints": [
+  {
+   "where": "parts",
+   "what": "43 parts have origins of their own",
+   "fix": "The kit moves whole files only. If one of them has to move, make it a file of its own, with its origin at the joint."
+  }
+ ],
+ "unchecked": [
+  "whether the front looks to -z and whether it is what you wanted: look at the sheet"
+ ],
+ "file": "assets/dinos/trex/head.glb",
+ "sheet": "..\\docs\\p1-dinos-trex-head.png",
+ "size": {
+  "x": 0.3902,
+  "y": 0.6509,
+  "z": 0.6517
+ },
+ "middle": [
+  5.551e-17,
+  0.02401,
+  -0.199
+ ],
+ "lowest": -0.3014,
+ "alike": {
+  "left and right": 0.9486,
+  "up and down": 0.4748,
+  "front and back": 0.5799
+ },
+ "triangles": 15592,
+ "corners": 11182,
+ "openEdges": 0,
+ "edgesThatClash": 0,
+ "wrongWayRound": 0,
+ "withoutArea": 0,
+ "needles": 8,
+ "seenThrough": 0,
+ "materials": 15,
+ "paintedCorners": false,
+ "pictures": [],
+ "movements": [],
+ "bones": 0,
+ "parts": [
+  {
+   "name": "Skull",
+   "triangles": 908,
+   "size": [
+    0.308,
+    0.4006,
+    0.6402
+   ],
+   "origin": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "MouthCavity",
+   "triangles": 360,
+   "size": [
+    0.206,
+    0.072,
+    0.34
+   ],
+   "origin": [
+    5.282e-17,
+    -0.16,
+    -0.282
+   ]
+  },
+  {
+   "name": "ToothUp",
+   "triangles": 280,
+   "size": [
+    0.052,
+    0.084,
+    0.052
+   ],
+   "origin": [
+    0.094,
+    -0.132,
+    -0.188
+   ]
+  },
+  {
+   "name": "ToothUp",
+   "triangles": 280,
+   "size": [
+    0.052,
+    0.084,
+    0.052
+   ],
+   "origin": [
+    0.094,
+    -0.132,
+    -0.266
+   ]
+  },
+  {
+   "name": "ToothUp",
+   "triangles": 280,
+   "size": [
+    0.052,
+    0.084,
+    0.052
+   ],
+   "origin": [
+    0.094,
+    -0.132,
+    -0.344
+   ]
+  },
+  {
+   "name": "ToothUp",
+   "triangles": 280,
+   "size": [
+    0.052,
+    0.084,
+    0.052
+   ],
+   "origin": [
+    0.094,
+    -0.132,
+    -0.422
+   ]
+  },
+  {
+   "name": "ToothUp",
+   "triangles": 280,
+   "size": [
+    0.052,
+    0.084,
+    0.052
+   ],
+   "origin": [
+    -0.094,
+    -0.132,
+    -0.188
+   ]
+  },
+  {
+   "name": "ToothUp",
+   "triangles": 280,
+   "size": [
+    0.052,
+    0.084,
+    0.052
+   ],
+   "origin": [
+    -0.094,
+    -0.132,
+    -0.266
+   ]
+  },
+  {
+   "name": "ToothUp",
+   "triangles": 280,
+   "size": [
+    0.052,
+    0.084,
+    0.052
+   ],
+   "origin": [
+    -0.094,
+    -0.132,
+    -0.344
+   ]
+  },
+  {
+   "name": "ToothUp",
+   "triangles": 280,
+   "size": [
+    0.052,
+    0.084,
+    0.052
+   ],
+   "origin": [
+    -0.094,
+    -0.132,
+    -0.422
+   ]
+  },
+  {
+   "name": "Tongue",
+   "triangles": 360,
+   "size": [
+    0.14,
+    0.052,
+    0.226
+   ],
+   "origin": [
+    4.893e-17,
+    -0.18,
+    -0.27
+   ]
+  },
+  {
+   "name": "Jaw",
+   "triangles": 692,
+   "size": [
+    0.246,
+    0.1596,
+    0.4693
+   ],
+   "origin": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "JawBelly",
+   "triangles": 360,
+   "size": [
+    0.184,
+    0.08164,
+    0.3288
+   ],
+   "origin": [
+    2.572e-17,
+    -0.2943,
+    -0.197
+   ]
+  },
+  {
+   "name": "ToothLow",
+   "triangles": 280,
+   "size": [
+    0.046,
+    0.07096,
+    0.04555
+   ],
+   "origin": [
+    0.074,
+    -0.1978,
+    -0.2287
+   ]
+  },
+  {
+   "name": "ToothLow",
+   "triangles": 280,
+   "size": [
+    0.046,
+    0.07096,
+    0.04555
+   ],
+   "origin": [
+    0.074,
+    -0.2089,
+    -0.3079
+   ]
+  },
+  {
+   "name": "ToothLow",
+   "triangles": 280,
+   "size": [
+    0.046,
+    0.07096,
+    0.04555
+   ],
+   "origin": [
+    0.074,
+    -0.2186,
+    -0.3772
+   ]
+  },
+  {
+   "name": "ToothLow",
+   "triangles": 280,
+   "size": [
+    0.046,
+    0.07096,
+    0.04555
+   ],
+   "origin": [
+    -0.074,
+    -0.1978,
+    -0.2287
+   ]
+  },
+  {
+   "name": "ToothLow",
+   "triangles": 280,
+   "size": [
+    0.046,
+    0.07096,
+    0.04555
+   ],
+   "origin": [
+    -0.074,
+    -0.2089,
+    -0.3079
+   ]
+  },
+  {
+   "name": "ToothLow",
+   "triangles": 280,
+   "size": [
+    0.046,
+    0.07096,
+    0.04555
+   ],
+   "origin": [
+    -0.074,
+    -0.2186,
+    -0.3772
+   ]
+  },
+  {
+   "name": "CheekJoint",
+   "triangles": 360,
+   "size": [
+    0.086,
+    0.15,
+    0.17
+   ],
+   "origin": [
+    0.12,
+    -0.177,
+    -0.044
+   ]
+  },
+  {
+   "name": "CheekJoint",
+   "triangles": 360,
+   "size": [
+    0.086,
+    0.15,
+    0.17
+   ],
+   "origin": [
+    -0.12,
+    -0.177,
+    -0.044
+   ]
+  },
+  {
+   "name": "NostrilBump",
+   "triangles": 360,
+   "size": [
+    0.058,
+    0.058,
+    0.058
+   ],
+   "origin": [
+    0.074,
+    0.099,
+    -0.468
+   ]
+  },
+  {
+   "name": "NostrilHole",
+   "triangles": 360,
+   "size": [
+    0.026,
+    0.026,
+    0.026
+   ],
+   "origin": [
+    0.08,
+    0.113,
+    -0.49
+   ]
+  },
+  {
+   "name": "NostrilBump",
+   "triangles": 360,
+   "size": [
+    0.058,
+    0.058,
+    0.058
+   ],
+   "origin": [
+    -0.074,
+    0.099,
+    -0.468
+   ]
+  },
+  {
+   "name": "NostrilHole",
+   "triangles": 360,
+   "size": [
+    0.026,
+    0.026,
+    0.026
+   ],
+   "origin": [
+    -0.08,
+    0.113,
+    -0.49
+   ]
+  },
+  {
+   "name": "EyeRim",
+   "triangles": 360,
+   "size": [
+    0.03864,
+    0.1086,
+    0.1086
+   ],
+   "origin": [
+    0.136,
+    0.1077,
+    -0.244
+   ]
+  },
+  {
+   "name": "Eye",
+   "triangles": 360,
+   "size": [
+    0.092,
+    0.092,
+    0.092
+   ],
+   "origin": [
+    0.144,
+    0.1197,
+    -0.244
+   ]
+  },
+  {
+   "name": "Pupil",
+   "triangles": 360,
+   "size": [
+    0.052,
+    0.052,
+    0.052
+   ],
+   "origin": [
+    0.167,
+    0.136,
+    -0.256
+   ]
+  },
+  {
+   "name": "GlintBig",
+   "triangles": 360,
+   "size": [
+    0.01976,
+    0.01976,
+    0.01976
+   ],
+   "origin": [
+    0.1852,
+    0.1667,
+    -0.2664
+   ]
+  },
+  {
+   "name": "GlintSmall",
+   "triangles": 360,
+   "size": [
+    0.0104,
+    0.0104,
+    0.0104
+   ],
+   "origin": [
+    0.1852,
+    0.1485,
+    -0.2435
+   ]
+  },
+  {
+   "name": "Brow",
+   "triangles": 436,
+   "size": [
+    0.062,
+    0.042,
+    0.156
+   ],
+   "origin": [
+    0.124,
+    0.198,
+    -0.238
+   ]
+  },
+  {
+   "name": "Blush",
+   "triangles": 360,
+   "size": [
+    0.022,
+    0.042,
+    0.072
+   ],
+   "origin": [
+    0.146,
+    0.035,
+    -0.336
+   ]
+  },
+  {
+   "name": "EyeRim",
+   "triangles": 360,
+   "size": [
+    0.03864,
+    0.1086,
+    0.1086
+   ],
+   "origin": [
+    -0.136,
+    0.1077,
+    -0.244
+   ]
+  },
+  {
+   "name": "Eye",
+   "triangles": 360,
+   "size": [
+    0.092,
+    0.092,
+    0.092
+   ],
+   "origin": [
+    -0.144,
+    0.1197,
+    -0.244
+   ]
+  },
+  {
+   "name": "Pupil",
+   "triangles": 360,
+   "size": [
+    0.052,
+    0.052,
+    0.052
+   ],
+   "origin": [
+    -0.167,
+    0.136,
+    -0.256
+   ]
+  },
+  {
+   "name": "GlintBig",
+   "triangles": 360,
+   "size": [
+    0.01976,
+    0.01976,
+    0.01976
+   ],
+   "origin": [
+    -0.1852,
+    0.1667,
+    -0.2664
+   ]
+  },
+  {
+   "name": "GlintSmall",
+   "triangles": 360,
+   "size": [
+    0.0104,
+    0.0104,
+    0.0104
+   ],
+   "origin": [
+    -0.1852,
+    0.1485,
+    -0.2435
+   ]
+  },
+  {
+   "name": "Brow",
+   "triangles": 436,
+   "size": [
+    0.062,
+    0.042,
+    0.156
+   ],
+   "origin": [
+    -0.124,
+    0.198,
+    -0.238
+   ]
+  },
+  {
+   "name": "Blush",
+   "triangles": 360,
+   "size": [
+    0.022,
+    0.042,
+    0.072
+   ],
+   "origin": [
+    -0.146,
+    0.035,
+    -0.336
+   ]
+  },
+  {
+   "name": "Crest",
+   "triangles": 282,
+   "size": [
+    0.088,
+    0.1341,
+    0.08576
+   ],
+   "origin": [
+    1.295e-17,
+    0.226,
+    0.004
+   ]
+  },
+  {
+   "name": "Crest",
+   "triangles": 282,
+   "size": [
+    0.068,
+    0.1055,
+    0.08485
+   ],
+   "origin": [
+    -3.496e-18,
+    0.204,
+    0.072
+   ]
+  },
+  {
+   "name": "SocketHead",
+   "triangles": 276,
+   "size": [
+    0.05321,
+    0.2367,
+    0.236
+   ],
+   "origin": [
+    0.1411,
+    0.04045,
+    -0.058
+   ]
+  },
+  {
+   "name": "SocketRim",
+   "triangles": 800,
+   "size": [
+    0.04948,
+    0.2522,
+    0.254
+   ],
+   "origin": [
+    0.153,
+    0.04188,
+    -0.058
+   ]
+  }
+ ]
+}
