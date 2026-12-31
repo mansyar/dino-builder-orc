@@ -1,0 +1,186 @@
+/// Dino Builder, Phase 0 spike on ORC BLOOD 0.7.0.
+///
+/// A model viewer for the real Dino Builder art: the playroom stage, the T-rex, the tools and the nature catalogue,
+/// with a soft studio light, a ground plane, the desktop keys and the phone thumbs so touch controls can be judged
+/// on a real phone. No gameplay, habitat, audio or UI from the old game is ported here.
+namespace game
+
+const LEFT: u32 = 0
+const RIGHT: u32 = 1
+const AHEAD: u32 = 2
+const BACK: u32 = 3
+const JUMP: u32 = 4
+const RESTART: u32 = 5
+const BEGIN: u32 = 6
+
+/// Indices into `about().models(...)`, in declaration order.
+const TREX: u32 = 0
+const TOOLS: u32 = 1
+const STAGE: u32 = 2
+const NATURE: u32 = 3
+/// The T-rex rebuilt with `orc make` from models/orc_trex.blood, shown beside the Clay one for comparison.
+const ORC_TREX: u32 = 4
+const ORC_TREX_X: f32 = 2.5
+const ORC_TREX_Z: f32 = 0.1
+
+/// Half and whole turns, in radians.
+const HALF: f32 = 1.5707964
+const TURN_AROUND: f32 = 3.1415927
+
+/// Where the T-rex stands on the play mat, and where the tools lie (the stage's ToolPad).
+const TREX_AT: f32 = 0.15
+const TOOLS_AT_X: f32 = 2.15
+const TOOLS_AT_Z: f32 = 2.08
+/// The nature.glb catalogue sat on the table left of the mat, shrunk so its prototypes fit as a vignette.
+const NATURE_SCALE: f32 = 0.36
+const NATURE_X: f32 = -5.6
+const NATURE_Z: f32 = 0.9
+/// The stage's table top is at y = -0.04 and its mat at y = 0.00.
+const TABLE_Y: f32 = 0.0
+
+/// The colours of the playroom light, picked against media/screenshot.png of the old game: a bright, soft
+/// studio with a warm key from the front right and a cool fill from the room.
+const SUN: u32 = 0xFFF0DA
+const SKY: u32 = 0x8FA6C4
+const HORIZON: u32 = 0xE8D9C4
+const FLOOR: u32 = 0xB9A88E
+const INK: u32 = 0x2A2F3A
+const SOFT_INK: u32 = 0x5B6270
+
+pub struct Play {
+    seed: u64
+    detail: u32
+    /// False on the title card, until the first key, tap or thumb.
+    begun: bool = false
+    state: kit.State = .Menu
+    /// Yaw of the T-rex in ORC's frame. Starts facing the viewer (+Z) so the default camera sees its face.
+    yaw: f32 = TURN_AROUND
+    /// Orbit of the camera around the T-rex. 0 puts the camera on the +Z side, the play side of the room.
+    orbit: f32 = 0.0
+    /// Distance of the camera from the T-rex.
+    far: f32 = 6.0
+    /// Height of the T-rex above the mat while it hops.
+    hop: f32 = 0.0
+    rise: f32 = 0.0
+    ticks: u32 = 0
+}
+
+fn begins(seed: u64, detail: u32) -> Play { Play { seed, detail } }
+
+fn along_y(angle: f32) -> kit.Turn { kit.turn_about(kit.UP, angle) }
+
+impl kit.Game for Play {
+    fn about() -> kit.About {
+        kit.about("Dino Builder")
+            .model("models/trex.glb").model("models/tools.glb").model("models/stage.glb").model("models/nature.glb")
+            .model("orc_trex.glb")
+            .action("left", ["KeyA", "ArrowLeft"])
+            .action("right", ["KeyD", "ArrowRight"])
+            .action("ahead", ["KeyW", "ArrowUp"])
+            .action("back", ["KeyS", "ArrowDown"])
+            .action("jump", ["Space"])
+            .action("restart", ["KeyR"])
+            .action("begin", ["Enter", "Mouse0"])
+            .touch().mouse(.Look)
+            .thumbs([JUMP, RESTART, BEGIN])
+    }
+
+    fn meshes(_level: u32) -> Vec<kit.Mesh> { [] }
+    fn start(seed: u64, level: u32) -> Self { begins(seed, level) }
+
+    fn step(mut g: Self, i: kit.Input, mut _s: kit.Sound) {
+        g.ticks += 1
+        if i.pressed(RESTART) {
+            let next = begins(g.seed, g.detail)
+            next.begun = g.begun
+            next.state = g.state
+            g = next
+            return
+        }
+        if !g.begun && (i.now.held != 0 || i.pressed(BEGIN)) {
+            g.begun = true
+            g.state = .Playing
+        }
+        // Turn with the keys, or orbit with a finger or a dragged mouse.
+        g.yaw += i.axis(LEFT, RIGHT) * 2.4 * kit.STEP
+        g.orbit -= i.now.look_x
+        let far = g.far - i.now.wheel * 0.5
+        g.far = if far < 4.6 { 4.6 } else if far > 10.5 { 10.5 } else { far }
+        // A small hop on Jump, so the T-rex can be moved for the camera.
+        if g.hop <= 0.0 && i.pressed(JUMP) { g.rise = 4.4 }
+        if g.rise != 0.0 || g.hop > 0.0 {
+            g.hop += g.rise * kit.STEP
+            g.rise -= 15.0 * kit.STEP
+            if g.hop <= 0.0 { g.hop = 0.0; g.rise = 0.0 }
+        }
+    }
+
+    fn state(g: Self) -> kit.State { g.state }
+    fn auto(g: Self) -> Option<kit.Moves> { .None }
+
+    fn numbers(g: Self, mut n: kit.Numbers) {
+        n.flag("begun", g.begun)
+        n.number("yaw", g.yaw)
+        n.number("orbit", g.orbit)
+        n.number("far", g.far)
+        n.number("hop", g.hop)
+        n.count("ticks", g.ticks.to_i64())
+        n.place("trex", kit.vec3(0.0, g.hop, TREX_AT))
+    }
+
+    fn draw(g: Self, mut p: kit.Picture) {
+        let eye = kit.vec3(g.far * g.orbit.sin(), 2.3, g.far * g.orbit.cos())
+        p.camera = kit.camera(eye, kit.vec3(0.0, 0.68 + g.hop * 0.35, 0.2), 40.0)
+        p.time = g.ticks.to_f32() * kit.STEP
+        // Soft studio light: a warm key, a cool sky and some shade so the plastic reads as plastic.
+        p.sun = kit.vec3(0.45, 0.70, 0.52)
+        p.sun_color = kit.rgb(SUN)
+        p.sky = kit.rgb(SKY)
+        p.horizon = kit.rgb(HORIZON)
+        p.shade = 0.5
+        p.vivid = 0.08
+        p.haze = 0.0
+        p.clouds = 0.0
+        p.exposure = 1.12
+        p.bloom = 0.6
+        room(mut p, g)
+        p.words.text(.TopLeft, 4.0, 5.0, 8.0, kit.rgb(INK), "DINO BUILDER")
+        p.words.text(.TopLeft, 4.0, 13.0, 4.2, kit.rgb(SOFT_INK), "ORC BLOOD 0.7.0 SPIKE")
+        p.words.text(.BottomLeft, 4.0, 6.0, 4.0, kit.rgb(INK), if g.begun { "A/D turn  drag look  Space hop  R reset" } else { "Press any key or tap to begin" })
+    }
+}
+
+fn room(mut p: kit.Picture, g: Play) {
+    // A floor under the whole stage so the table has something to stand on: a plain box, no model needed.
+    p.add(kit.Thing {
+        shape: .Box
+        at: kit.vec3(0.0, -1.78, 0.3)
+        size: kit.vec3(60.0, 0.1, 48.0)
+        color: kit.rgb(FLOOR)
+        casts: false
+    })
+    // The playroom stage: table, mat, wall, blocks and props as authored by Clay.
+    p.add(kit.Thing { shape: .Model(STAGE), at: kit.vec3(0.0, TABLE_Y, 0.0) })
+    // The tools on the tool pad, as authored.
+    p.add(kit.Thing { shape: .Model(TOOLS), at: kit.vec3(TOOLS_AT_X, 0.03, TOOLS_AT_Z) })
+    // The nature catalogue on the table left of the mat, shrunk to fit beside the play area.
+    p.add(kit.Thing {
+        shape: .Model(NATURE)
+        at: kit.vec3(NATURE_X, TABLE_Y - 0.04, NATURE_Z)
+        size: kit.vec3(NATURE_SCALE, NATURE_SCALE, NATURE_SCALE)
+    })
+    // The T-rex: Clay authored it facing +X, so trex.glb was normalised to ORC's standard (front to -Z) with
+    // `node tools/orc-normalize-glb.mjs in.glb out.glb --yaw 90`, which puts a +90 degree quarter turn on the
+    // root node. In the game it therefore faces ahead at yaw 0, and g.yaw is the only turn applied here.
+    p.add(kit.Thing {
+        shape: .Model(TREX)
+        at: kit.vec3(0.0, TABLE_Y + g.hop, TREX_AT)
+        turn: along_y(g.yaw)
+    })
+    // The ORC BLOOD rebuild (orc make) of the same character, standing on the mat to the right, facing the viewer.
+    p.add(kit.Thing {
+        shape: .Model(ORC_TREX)
+        at: kit.vec3(ORC_TREX_X, TABLE_Y, ORC_TREX_Z)
+        turn: along_y(TURN_AROUND)
+    })
+}

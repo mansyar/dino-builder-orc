@@ -1,0 +1,109 @@
+{
+ "command": "play",
+ "verdict": "pass",
+ "exit": 0,
+ "problems": [],
+ "plays": [
+  {
+   "play": "plays/spike.play",
+   "verdict": "pass",
+   "steps": 180,
+   "seconds": 3,
+   "numbers": {
+    "state": "playing",
+    "begun": true,
+    "yaw": 3.1416,
+    "orbit": 0,
+    "far": 6,
+    "hop": 0,
+    "ticks": 7,
+    "trex.x": 0,
+    "trex.y": 0,
+    "trex.z": 0.15
+   },
+   "expected": [
+    {
+     "line": 4,
+     "said": "expect begun = false",
+     "ok": true,
+     "got": false,
+     "step": 30
+    },
+    {
+     "line": 8,
+     "said": "expect begun = true",
+     "ok": true,
+     "got": true,
+     "step": 44
+    },
+    {
+     "line": 9,
+     "said": "expect state = playing",
+     "ok": true,
+     "got": "playing",
+     "step": 44
+    },
+    {
+     "line": 12,
+     "said": "expect yaw > 4.2",
+     "ok": true,
+     "got": 4.3416,
+     "step": 74
+    },
+    {
+     "line": 15,
+     "said": "expect orbit < -1.5",
+     "ok": true,
+     "got": -1.5708,
+     "step": 104
+    },
+    {
+     "line": 19,
+     "said": "expect hop > 0.2",
+     "ok": true,
+     "got": 0.47,
+     "step": 112
+    },
+    {
+     "line": 21,
+     "said": "expect hop < 0.001",
+     "ok": true,
+     "got": 0,
+     "step": 172
+    },
+    {
+     "line": 25,
+     "said": "expect yaw > 3.13",
+     "ok": true,
+     "got": 3.1416,
+     "step": 180
+    },
+    {
+     "line": 26,
+     "said": "expect yaw < 3.15",
+     "ok": true,
+     "got": 3.1416,
+     "step": 180
+    },
+    {
+     "line": 27,
+     "said": "expect orbit < 0.01",
+     "ok": true,
+     "got": 0,
+     "step": 180
+    },
+    {
+     "line": 28,
+     "said": "expect begun = true",
+     "ok": true,
+     "got": true,
+     "step": 180
+    }
+   ],
+   "memory": {
+    "began": 2293760,
+    "ended": 22609920
+   }
+  }
+ ]
+}

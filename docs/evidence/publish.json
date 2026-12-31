@@ -1,0 +1,228 @@
+{
+ "command": "publish",
+ "verdict": "pass",
+ "exit": 0,
+ "problems": [],
+ "unchecked": [
+  "shaders and errors that show only later in the game than the first second",
+  "how it looks and whether it is fun: look with orc see, and let somebody play",
+  "speed: everything here is drawn in software",
+  "other browsers than Chromium",
+  "unit tests: the game has none",
+  "whether the game can be won: no kept play expects state = won",
+  "whether the game can be lost: no kept play expects state = lost",
+  "whether what CREDITS.md says of the files in assets/ is true, and whether their licences allow this game",
+  "your web host itself: open the address once when it is there"
+ ],
+ "folder": "..\\publish",
+ "name": "Dino Builder",
+ "files": [
+  {
+   "file": "again.js",
+   "bytes": 2033
+  },
+  {
+   "file": "assets/engine/surfaces/leaves.glb",
+   "bytes": 323780
+  },
+  {
+   "file": "assets/engine/surfaces/limestone.glb",
+   "bytes": 343440
+  },
+  {
+   "file": "assets/models/nature.glb",
+   "bytes": 382624
+  },
+  {
+   "file": "assets/models/stage.glb",
+   "bytes": 115572
+  },
+  {
+   "file": "assets/models/tools.glb",
+   "bytes": 81388
+  },
+  {
+   "file": "assets/models/trex.glb",
+   "bytes": 632800
+  },
+  {
+   "file": "assets/orc_trex.glb",
+   "bytes": 390759
+  },
+  {
+   "file": "controls.js",
+   "bytes": 12164
+  },
+  {
+   "file": "game.js",
+   "bytes": 42413
+  },
+  {
+   "file": "game.wasm",
+   "bytes": 928228
+  },
+  {
+   "file": "heard.js",
+   "bytes": 857
+  },
+  {
+   "file": "host.js",
+   "bytes": 28209
+  },
+  {
+   "file": "index.html",
+   "bytes": 7703
+  },
+  {
+   "file": "letters.ttf",
+   "bytes": 109772
+  },
+  {
+   "file": "licences.html",
+   "bytes": 65575
+  },
+  {
+   "file": "link.js",
+   "bytes": 2728
+  },
+  {
+   "file": "main.js",
+   "bytes": 66420
+  },
+  {
+   "file": "memory.js",
+   "bytes": 3617
+  },
+  {
+   "file": "play.js",
+   "bytes": 11599
+  },
+  {
+   "file": "saves.js",
+   "bytes": 11155
+  },
+  {
+   "file": "sound-worker.js",
+   "bytes": 551
+  },
+  {
+   "file": "sound.js",
+   "bytes": 41187
+  },
+  {
+   "file": "stats.js",
+   "bytes": 8012
+  },
+  {
+   "file": "thumbs.js",
+   "bytes": 9771
+  },
+  {
+   "file": "words.js",
+   "bytes": 11456
+  },
+  {
+   "file": "worker.js",
+   "bytes": 720
+  }
+ ],
+ "bytes": 3634533,
+ "startup": {
+  "bytes": 2901187,
+  "files": [
+   "again.js",
+   "assets/models/nature.glb",
+   "assets/models/stage.glb",
+   "assets/models/tools.glb",
+   "assets/models/trex.glb",
+   "assets/orc_trex.glb",
+   "controls.js",
+   "game.js",
+   "game.wasm",
+   "heard.js",
+   "host.js",
+   "index.html",
+   "letters.ttf",
+   "link.js",
+   "main.js",
+   "memory.js",
+   "play.js",
+   "saves.js",
+   "sound.js",
+   "stats.js",
+   "thumbs.js",
+   "words.js",
+   "worker.js"
+  ]
+ },
+ "leftAlone": [
+  "icons",
+  "manifest.webmanifest",
+  "sw.js"
+ ],
+ "firstVisit": {
+  "bytes": 3079780,
+  "files": [
+   "again.js",
+   "assets/models/nature.glb",
+   "assets/models/stage.glb",
+   "assets/models/tools.glb",
+   "assets/models/trex.glb",
+   "assets/orc_trex.glb",
+   "controls.js",
+   "game.js",
+   "game.wasm",
+   "heard.js",
+   "host.js",
+   "index.html",
+   "letters.ttf",
+   "link.js",
+   "main.js",
+   "memory.js",
+   "play.js",
+   "saves.js",
+   "sound.js",
+   "stats.js",
+   "thumbs.js",
+   "words.js",
+   "worker.js"
+  ]
+ },
+ "checks": [
+  {
+   "name": "rules",
+   "ok": true,
+   "what": "the folder, the engine's copy, the plays can be read"
+  },
+  {
+   "name": "engine",
+   "ok": true,
+   "what": "ORC BLOOD 0.7.0 (commit c400a9460791), the same files as in this orc"
+  },
+  {
+   "name": "types",
+   "ok": true,
+   "what": "Blood's own check"
+  },
+  {
+   "name": "build",
+   "ok": true,
+   "what": "the browser's module and what it exports"
+  },
+  {
+   "name": "sounds",
+   "ok": true,
+   "what": "each made or read once and measured: not empty, not clipped, no tick at an end"
+  },
+  {
+   "name": "picture",
+   "ok": true,
+   "what": "shaders, files and the graphics card, at the start and after 1s (446637 triangles)"
+  },
+  {
+   "name": "plays/spike.play",
+   "ok": true,
+   "what": "180 steps, 11 of 11 expected"
+  }
+ ]
+}

@@ -1,0 +1,119 @@
+{
+ "command": "see",
+ "verdict": "pass",
+ "exit": 0,
+ "problems": [],
+ "file": "../docs/shot-11-orc-trex-closeup.png",
+ "step": 60,
+ "seconds": 1,
+ "camera": {
+  "eye": [
+   3.200000047683716,
+   1.5,
+   4.199999809265137
+  ],
+  "ahead": [
+   -0.44167226552963257,
+   -0.2097943276166916,
+   -0.8723027110099792
+  ],
+  "up": [
+   -0.09476937353610992,
+   0.9777456521987915,
+   -0.18716952204704285
+  ],
+  "lens": 60.000001669652114,
+  "near": 0.10000000149011612
+ },
+ "drawn": {
+  "passes": 24,
+  "draws": 43,
+  "instances": 43,
+  "triangles": 496509,
+  "lights": {
+   "selected": 2,
+   "total": 2,
+   "rejected": 0,
+   "prioritySelected": 0,
+   "priorityRejected": 0,
+   "cap": 12
+  },
+  "things": {
+   "total": 6,
+   "seen": 6
+  },
+  "memory": {
+   "textureBytes": 16777240,
+   "screenBytes": 53391208,
+   "bufferBytes": 7713288,
+   "wasmBytes": 72679424,
+   "peakWaitingBytes": 24902840,
+   "heaviestModels": [
+    {
+     "path": "assets/orc_trex.glb",
+     "bytes": 17580188,
+     "textureBytes": 16777212,
+     "geometryBytes": 802976,
+     "pictures": 3,
+     "maxSide": 1024
+    },
+    {
+     "path": "assets/models/trex.glb",
+     "bytes": 3450968,
+     "textureBytes": 0,
+     "geometryBytes": 3450968,
+     "pictures": 0,
+     "maxSide": 0
+    },
+    {
+     "path": "assets/models/nature.glb",
+     "bytes": 1824736,
+     "textureBytes": 0,
+     "geometryBytes": 1824736,
+     "pictures": 0,
+     "maxSide": 0
+    },
+    {
+     "path": "assets/models/stage.glb",
+     "bytes": 1067560,
+     "textureBytes": 0,
+     "geometryBytes": 1067560,
+     "pictures": 0,
+     "maxSide": 0
+    },
+    {
+     "path": "assets/models/tools.glb",
+     "bytes": 486960,
+     "textureBytes": 0,
+     "geometryBytes": 486960,
+     "pictures": 0,
+     "maxSide": 0
+    }
+   ]
+  },
+  "words": 3,
+  "width": 1280,
+  "height": 720
+ },
+ "look": {
+  "colours": 57870,
+  "most": "#a0a2a0",
+  "share": 0.015
+ },
+ "numbers": {
+  "state": "menu",
+  "begun": false,
+  "yaw": 3.1416,
+  "orbit": 0,
+  "far": 6,
+  "hop": 0,
+  "ticks": 60,
+  "trex.x": 0,
+  "trex.y": 0,
+  "trex.z": 0.15
+ },
+ "width": 1280,
+ "height": 720,
+ "pictures": 1,
+ "drawnIn": "software"
+}

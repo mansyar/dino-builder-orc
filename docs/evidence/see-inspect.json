@@ -1,0 +1,439 @@
+{
+ "command": "see",
+ "verdict": "pass",
+ "exit": 0,
+ "problems": [],
+ "file": ".orc/see/picture.png",
+ "step": 60,
+ "seconds": 1,
+ "camera": {
+  "eye": [
+   0,
+   2.299999952316284,
+   6
+  ],
+  "ahead": [
+   0,
+   -0.269013911485672,
+   -0.9631362557411194
+  ],
+  "up": [
+   0,
+   0.9631361961364746,
+   -0.2690138816833496
+  ],
+  "lens": 39.99999883637168,
+  "near": 0.10000000149011612
+ },
+ "drawn": {
+  "passes": 24,
+  "draws": 37,
+  "instances": 37,
+  "triangles": 386637,
+  "lights": {
+   "selected": 2,
+   "total": 2,
+   "rejected": 0,
+   "prioritySelected": 0,
+   "priorityRejected": 0,
+   "cap": 12
+  },
+  "things": {
+   "total": 5,
+   "seen": 4
+  },
+  "memory": {
+   "textureBytes": 28,
+   "screenBytes": 53391208,
+   "bufferBytes": 6910312,
+   "wasmBytes": 33619968,
+   "peakWaitingBytes": 7328776,
+   "heaviestModels": [
+    {
+     "path": "assets/models/trex.glb",
+     "bytes": 3450968,
+     "textureBytes": 0,
+     "geometryBytes": 3450968,
+     "pictures": 0,
+     "maxSide": 0
+    },
+    {
+     "path": "assets/models/nature.glb",
+     "bytes": 1824736,
+     "textureBytes": 0,
+     "geometryBytes": 1824736,
+     "pictures": 0,
+     "maxSide": 0
+    },
+    {
+     "path": "assets/models/stage.glb",
+     "bytes": 1067560,
+     "textureBytes": 0,
+     "geometryBytes": 1067560,
+     "pictures": 0,
+     "maxSide": 0
+    },
+    {
+     "path": "assets/models/tools.glb",
+     "bytes": 486960,
+     "textureBytes": 0,
+     "geometryBytes": 486960,
+     "pictures": 0,
+     "maxSide": 0
+    }
+   ]
+  },
+  "words": 3,
+  "width": 1280,
+  "height": 720
+ },
+ "inspect": {
+  "camera": {
+   "eye": [
+    0,
+    2.299999952316284,
+    6
+   ],
+   "ahead": [
+    0,
+    -0.269013911485672,
+    -0.9631362557411194
+   ],
+   "up": [
+    0,
+    0.9631361961364746,
+    -0.2690138816833496
+   ],
+   "lens": 40,
+   "near": 0.10000000149011612,
+   "aspect": 1.7777777910232544,
+   "groundFootprint": {
+    "topLeft": null,
+    "topRight": null,
+    "bottomRight": [
+     2.402,
+     0,
+     2.788
+    ],
+    "bottomLeft": [
+     -2.402,
+     0,
+     2.788
+    ]
+   }
+  },
+  "flags": {
+   "wet": false,
+   "wetLevel": null,
+   "beams": false,
+   "reflect": false,
+   "sea": false,
+   "bloom": 0.6000000238418579,
+   "pictured": true,
+   "haze": 0,
+   "mist": 0
+  },
+  "thingCount": 5,
+  "seenThingCount": 4,
+  "thingsTruncated": false,
+  "things": [
+   {
+    "index": 0,
+    "shape": "box",
+    "id": null,
+    "file": null,
+    "at": [
+     0,
+     -1.7799999713897705,
+     0.30000001192092896
+    ],
+    "size": [
+     60,
+     0.10000000149011612,
+     48
+    ],
+    "bounds": [
+     [
+      -30,
+      -1.8299999237060547,
+      -23.700000762939453
+     ],
+     [
+      30,
+      -1.7300000190734863,
+      24.299999237060547
+     ]
+    ],
+    "casts": false,
+    "held": false,
+    "seen": true,
+    "triangles": 12,
+    "inView": true,
+    "screenBox": [
+     0,
+     223,
+     1280,
+     720
+    ]
+   },
+   {
+    "index": 1,
+    "shape": "model",
+    "id": 2,
+    "file": "models/stage.glb",
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "size": [
+     1,
+     1,
+     1
+    ],
+    "bounds": [
+     [
+      -18,
+      -1.359999656677246,
+      -4.470000267028809
+     ],
+     [
+      18,
+      10.5,
+      4.90000057220459
+     ]
+    ],
+    "casts": true,
+    "held": false,
+    "seen": true,
+    "triangles": 15390,
+    "inView": true,
+    "screenBox": [
+     0,
+     0,
+     1280,
+     720
+    ]
+   },
+   {
+    "index": 2,
+    "shape": "model",
+    "id": 1,
+    "file": "models/tools.glb",
+    "at": [
+     2.1500000953674316,
+     0.029999999329447746,
+     2.0799999237060547
+    ],
+    "size": [
+     1,
+     1,
+     1
+    ],
+    "bounds": [
+     [
+      1.972000002861023,
+      -0.04199996590614319,
+      1.9019999504089355
+     ],
+     [
+      2.6659998893737793,
+      0.6920000314712524,
+      2.257999897003174
+     ]
+    ],
+    "casts": true,
+    "held": false,
+    "seen": true,
+    "triangles": 8436,
+    "inView": true,
+    "screenBox": [
+     1066,
+     461,
+     1280,
+     652
+    ]
+   },
+   {
+    "index": 3,
+    "shape": "model",
+    "id": 3,
+    "file": "models/nature.glb",
+    "at": [
+     -5.599999904632568,
+     -0.03999999910593033,
+     0.8999999761581421
+    ],
+    "size": [
+     0.36000001430511475,
+     0.36000001430511475,
+     0.36000001430511475
+    ],
+    "bounds": [
+     [
+      -6.76747989654541,
+      -0.6159999966621399,
+      0.25199997425079346
+     ],
+     [
+      -4.423700332641602,
+      1.3064000606536865,
+      1.5479999780654907
+     ]
+    ],
+    "casts": true,
+    "held": false,
+    "seen": false,
+    "triangles": 24936,
+    "inView": false,
+    "screenBox": null
+   },
+   {
+    "index": 4,
+    "shape": "model",
+    "id": 0,
+    "file": "models/trex.glb",
+    "at": [
+     0,
+     0,
+     0.15000000596046448
+    ],
+    "size": [
+     1,
+     1,
+     1
+    ],
+    "bounds": [
+     [
+      -0.4280000925064087,
+      0,
+      -0.9998676776885986
+     ],
+     [
+      0.4280000925064087,
+      1.049454689025879,
+      1.10481858253479
+     ]
+    ],
+    "casts": true,
+    "held": false,
+    "seen": true,
+    "triangles": 60354,
+    "inView": true,
+    "screenBox": [
+     556,
+     265,
+     724,
+     527
+    ]
+   }
+  ],
+  "actorCount": 0,
+  "actorsTruncated": false,
+  "actors": [],
+  "lampCount": 2,
+  "selectedLampCount": 2,
+  "lampCap": 12,
+  "lampsTruncated": false,
+  "lamps": [
+   {
+    "source": "glow",
+    "at": [
+     -4.771999835968018,
+     0.4514000713825226,
+     1.2888000011444092
+    ],
+    "reach": 0.6820759177207947,
+    "color": [
+     1,
+     1,
+     0.6077021956443787
+    ],
+    "casts": false,
+    "priority": false,
+    "selected": true,
+    "rejected": false,
+    "shadowSlot": null,
+    "inView": false,
+    "screenPos": [
+     -297,
+     461
+    ]
+   },
+   {
+    "source": "glow",
+    "at": [
+     -5.599999904632568,
+     0.7627997398376465,
+     0.8999999761581421
+    ],
+    "reach": 0.5876102447509766,
+    "color": [
+     1,
+     1,
+     0.6077021360397339
+    ],
+    "casts": false,
+    "priority": false,
+    "selected": true,
+    "rejected": false,
+    "shadowSlot": null,
+    "inView": false,
+    "screenPos": [
+     -400,
+     380
+    ]
+   }
+  ],
+  "solidCount": 0,
+  "solidsTruncated": false,
+  "solids": [],
+  "topTriangles": [
+   {
+    "name": "model:models/trex.glb",
+    "kind": "thing",
+    "instances": 1,
+    "triangles": 60354
+   },
+   {
+    "name": "model:models/stage.glb",
+    "kind": "thing",
+    "instances": 1,
+    "triangles": 15390
+   },
+   {
+    "name": "model:models/tools.glb",
+    "kind": "thing",
+    "instances": 1,
+    "triangles": 8436
+   },
+   {
+    "name": "box",
+    "kind": "thing",
+    "instances": 1,
+    "triangles": 12
+   }
+  ]
+ },
+ "look": {
+  "colours": 36959,
+  "most": "#bba583",
+  "share": 0.021
+ },
+ "numbers": {
+  "state": "menu",
+  "begun": false,
+  "yaw": 3.1416,
+  "orbit": 0,
+  "far": 6,
+  "hop": 0,
+  "ticks": 60,
+  "trex.x": 0,
+  "trex.y": 0,
+  "trex.z": 0.15
+ },
+ "width": 1280,
+ "height": 720,
+ "pictures": 1,
+ "drawnIn": "software"
+}

@@ -1,0 +1,75 @@
+{
+ "command": "make",
+ "verdict": "pass",
+ "exit": 0,
+ "problems": [],
+ "unchecked": [
+  "whether the front looks to -z and whether it is what you wanted: look at the sheet"
+ ],
+ "file": "assets/orc_trex.glb",
+ "sheet": ".orc/see/model-orc_trex.png",
+ "size": {
+  "x": 0.915,
+  "y": 1.091,
+  "z": 2.318
+ },
+ "middle": [
+  -0.0001831,
+  0.5455,
+  0.09918
+ ],
+ "lowest": 0,
+ "alike": {
+  "left and right": 1,
+  "up and down": 0.7383,
+  "front and back": 0.787
+ },
+ "triangles": 15000,
+ "corners": 9734,
+ "openEdges": 0,
+ "edgesThatClash": 0,
+ "wrongWayRound": 0,
+ "withoutArea": 0,
+ "needles": 1,
+ "seenThrough": 0,
+ "materials": 1,
+ "paintedCorners": false,
+ "pictures": [
+  {
+   "name": "picture 0",
+   "width": 1024,
+   "height": 1024,
+   "bytes": 51584
+  },
+  {
+   "name": "picture 1",
+   "width": 1024,
+   "height": 1024,
+   "bytes": 40354
+  },
+  {
+   "name": "picture 2",
+   "width": 1024,
+   "height": 1024,
+   "bytes": 59022
+  }
+ ],
+ "movements": [],
+ "bones": 0,
+ "parts": [
+  {
+   "name": "orc_trex",
+   "triangles": 15000,
+   "size": [
+    0.915,
+    1.091,
+    2.318
+   ],
+   "origin": [
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}
