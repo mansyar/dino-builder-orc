@@ -1,10 +1,10 @@
 {
  "command": "pwa",
  "publish": "D:\\Projects\\dino-builder-orc\\publish",
- "build": "7738c8822ba7",
- "cacheName": "dino-builder-7738c8822ba7",
- "shellFiles": 26,
- "shellBytes": 2288056,
+ "build": "0da312f69f22",
+ "cacheName": "dino-builder-0da312f69f22",
+ "shellFiles": 27,
+ "shellBytes": 2294251,
  "assetFiles": 7,
  "assetBytes": 2270363,
  "icons": [
@@ -44,6 +44,7 @@
   "controls.js",
   "game.js",
   "game.wasm",
+  "gpu-check.html",
   "heard.js",
   "host.js",
   "icons/apple-touch-icon.png",

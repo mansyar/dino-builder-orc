@@ -35,13 +35,14 @@
   const verdict = document.getElementById('verdict');
   const rows = document.getElementById('rows');
   const out = document.getElementById('json');
-  const report = { when: new Date().toISOString(), href: location.href, checks: {} };
+  const report = { when: new Date().toISOString(), href: location.href, rows: [], checks: {} };
   const add = (label, value, good) => {
     const tr = document.createElement('tr');
     const a = document.createElement('td'); a.textContent = label;
-    const b = document.createElement('td'); b.textContent = value;
+    const b = document.createElement('td'); b.textContent = String(value);
     if (good === true) b.className = 'ok'; else if (good === false) b.className = 'bad';
     tr.append(a, b); rows.append(tr);
+    report.rows.push([label, String(value)]);
   };
   const info = async (adapter) => {
     if (!adapter) return null;
@@ -55,10 +56,12 @@
 
   let ua = navigator.userAgent;
   let high = {};
-  try { if (navigator.userAgentData) { high = await navigator.userAgentData.getHighEntropyValues(['model', 'platform', 'platformVersion', 'architecture']); } } catch (e) {}
+  try { if (navigator.userAgentData) { high = await navigator.userAgentData.getHighEntropyValues(['model', 'platform', 'platformVersion', 'architecture', 'bitness']); } } catch (e) {}
+  const chromeVer = (ua.match(/Chrome\/([\d.]+)/) || [])[1] || 'not in UA';
   add('Secure context', String(location.protocol) + ' — ' + (window.isSecureContext ? 'yes' : 'NO'), window.isSecureContext);
   add('Browser', ua);
-  add('Phone model / Android', [high.model, high.platform, high.platformVersion, high.architecture].filter(Boolean).join(' · ') || (navigator.userAgentData ? navigator.userAgentData.platform : 'unknown'));
+  add('Chrome version', chromeVer);
+  add('Phone model / Android', [high.model, high.platform, high.platformVersion, high.architecture, high.bitness].filter(Boolean).join(' · ') || (navigator.userAgentData ? navigator.userAgentData.platform : 'unknown'));
 
   const hasGpu = 'gpu' in navigator && !!navigator.gpu;
   add('WebGPU API (navigator.gpu)', hasGpu ? 'present' : 'MISSING', hasGpu);
