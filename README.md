@@ -2,7 +2,7 @@
 
 Working project for evaluating and (if the spike passes) rewriting [mansyar/dino-builder](https://github.com/mansyar/dino-builder) (Clay Engine 0.5.10, TypeScript) as an [ORC BLOOD](https://github.com/TheOrcDev/orc-blood) 0.7.0 game, distributed as a browser game / PWA.
 
-Status: **phase 0 spike done, phase 1 (asset pipeline) done and the playroom pick screen runs on the split Clay dino parts, a textured playroom and rendered Clay sounds - see [docs/phase1-report.md](docs/phase1-report.md) and [docs/spike-report.md](docs/spike-report.md). Phone test on the moto g55 5G (Android 15, PowerVR) FAILED (no WebGPU adapter; Chrome needs Android 16+ for PowerVR); the ASUS ROG Phone 3 (Adreno 650, Android 12) returns a WebGPU adapter, its in-game checklist is still to be run.**
+Status: **phase 0 spike done; phase 1 (asset pipeline + playroom pick screen) done on the ORC BLOOD recommended art pipeline (`orc make` only — no Clay assets remain): 66 models, 741,896 tris, measure 0 problems 0 hints, `orc check` pass, publish 15.0 MB (startup 3.0 MB), PWA build `8661574bee76`, smoke 19/19 — see [docs/phase1-report.md](docs/phase1-report.md) and [docs/spike-report.md](docs/spike-report.md). Phone test on the moto g55 5G (Android 15, PowerVR) FAILED (no WebGPU adapter; Chrome needs Android 16+ for PowerVR); the ASUS ROG Phone 3 (Adreno 650, Android 12) returns a WebGPU adapter, its in-game checklist is still to be run.**
 
 **Live test build (phone test this): https://mansyar.github.io/dino-builder-orc/** — repo [mansyar/dino-builder-orc](https://github.com/mansyar/dino-builder-orc), deployed from `main` by [.github/workflows/pages.yml](.github/workflows/pages.yml).
 
@@ -13,9 +13,9 @@ Status: **phase 0 spike done, phase 1 (asset pipeline) done and the playroom pic
 - `docs/kickoff-prompt.md` — copy-paste prompt used to start the Phase 0 thread.
 - `docs/shot-*.png`, `docs/evidence/` — `orc see` screenshots and command JSON evidence.
 - `engine/orc-blood/` — ORC BLOOD 0.7.0 clone at `c400a9460791` (pinned; not edited).
-- `game/` — the ORC BLOOD game (`orc new game --from arena` cleaned to the spike in `game/game/game.blood`; `game/models/orc_trex.blood` is the ORC-recommended `orc make` rebuild of the T-rex).
+- `game/` — the ORC BLOOD game: `game/game/game.blood` (playroom pick screen), `game/models/` (ORC `orc make` Blood formulas: shared `dino_sculpt.blood`, generated `dino_specs.blood` + 63 part wrappers, `screw.blood`, `screwdriver.blood`, `wrench.blood`), `game/assets/*.glb` (66 made models), `game/game/rig_data.blood`, `game/plays/`.
 - `publish/` — PWA-wrapped published build (`orc publish --out ../publish` then `node tools/pwa/pwa.mjs`).
-- `tools/` — `pwa/pwa.mjs` post-publish wrapper, `pwa/smoke.mjs` local smoke test, `pwa/serve.mjs`, `orc-normalize-glb.mjs`, `strip-emissive-strength.mjs`, `compare-sheets.mjs`; see `tools/README.md`.
+- `tools/` — `assets/dino-spec.mjs`, `assets/write-models.mjs`, `assets/make-all.mjs`, `assets/contact-sheet.mjs` (ORC-native model pipeline); `pwa/pwa.mjs` post-publish wrapper, `pwa/smoke.mjs` local smoke test, `pwa/serve.mjs`, `compare-sheets.mjs`, fallback `orc-normalize-glb.mjs`, `strip-emissive-strength.mjs`; see `tools/README.md`.
 - `.github/workflows/pages.yml` — build + publish + PWA + smoke, deploy to GitHub Pages (not run or pushed yet).
 
 ## Reference checkouts (read-only sources)

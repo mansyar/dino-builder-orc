@@ -1,0 +1,39 @@
+# Demo tour for the film: every dino turns on the mat, then T-Rex shouts.
+seed 1
+level medium
+wait 24
+hold right 2
+wait 32
+hold right 2
+wait 32
+hold right 2
+wait 32
+hold right 2
+wait 32
+hold right 2
+wait 32
+hold right 2
+wait 32
+hold right 2
+wait 32
+hold right 2
+wait 32
+expect dino = 8
+hold left 2
+wait 32
+hold left 2
+wait 32
+hold left 2
+wait 32
+hold left 2
+wait 32
+hold left 2
+wait 32
+hold left 2
+wait 32
+hold left 2
+wait 32
+hold begin 1
+wait 90
+expect dino = 1
+expect shouting = false

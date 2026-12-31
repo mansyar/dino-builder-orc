@@ -5,14 +5,9 @@
  "problems": [],
  "hints": [
   {
-   "where": "the sound sfx_tick",
-   "what": "95 % of it is one tone of 2250 Hz: that is a beep",
-   "fix": "Play it with another pitch in `kit.How`, or take another file."
-  },
-  {
-   "where": "the sound sfx_tick",
-   "what": "100 % of it lies above 2000 Hz: that is thin and sharp",
-   "fix": "Play it with another pitch in `kit.How`, or take another file."
+   "where": "assets/trike_head.glb",
+   "what": "its 3 pictures and shapes take 18 MB on the graphics card on medium (5 MB on low, 309 MB total); loaded models total 649 MB there",
+   "fix": "Resize large textures to 512 or share materials across models to lower GPU texture memory."
   }
  ],
  "unchecked": [
@@ -34,616 +29,60 @@
    "bytes": 2033
   },
   {
-   "file": "assets/audio/calls/anky.wav",
-   "bytes": 44144
+   "file": "assets/anky_body.glb",
+   "bytes": 320686
   },
   {
-   "file": "assets/audio/calls/brachio.wav",
-   "bytes": 83834
+   "file": "assets/anky_head.glb",
+   "bytes": 289890
   },
   {
-   "file": "assets/audio/calls/mega.wav",
-   "bytes": 54728
+   "file": "assets/anky_leg_bl.glb",
+   "bytes": 166657
   },
   {
-   "file": "assets/audio/calls/para.wav",
-   "bytes": 63548
+   "file": "assets/anky_leg_br.glb",
+   "bytes": 166657
   },
   {
-   "file": "assets/audio/calls/ptero.wav",
-   "bytes": 31796
+   "file": "assets/anky_leg_fl.glb",
+   "bytes": 166282
   },
   {
-   "file": "assets/audio/calls/sarc.wav",
-   "bytes": 38852
+   "file": "assets/anky_leg_fr.glb",
+   "bytes": 166281
   },
   {
-   "file": "assets/audio/calls/steg.wav",
-   "bytes": 38852
+   "file": "assets/anky_tail.glb",
+   "bytes": 285833
   },
   {
-   "file": "assets/audio/calls/trex.wav",
-   "bytes": 63548
+   "file": "assets/brachio_body.glb",
+   "bytes": 258200
   },
   {
-   "file": "assets/audio/calls/trike.wav",
-   "bytes": 45908
+   "file": "assets/brachio_head.glb",
+   "bytes": 258778
   },
   {
-   "file": "assets/audio/hab/bubble.wav",
-   "bytes": 14156
+   "file": "assets/brachio_leg_bl.glb",
+   "bytes": 170958
   },
   {
-   "file": "assets/audio/hab/chime.wav",
-   "bytes": 75014
+   "file": "assets/brachio_leg_br.glb",
+   "bytes": 170958
   },
   {
-   "file": "assets/audio/hab/discover.wav",
-   "bytes": 88244
+   "file": "assets/brachio_leg_fl.glb",
+   "bytes": 170982
   },
   {
-   "file": "assets/audio/hab/hop.wav",
-   "bytes": 24742
+   "file": "assets/brachio_leg_fr.glb",
+   "bytes": 170982
   },
   {
-   "file": "assets/audio/hab/photo.wav",
-   "bytes": 21212
-  },
-  {
-   "file": "assets/audio/hab/splash.wav",
-   "bytes": 44144
-  },
-  {
-   "file": "assets/audio/hab/step.wav",
-   "bytes": 8864
-  },
-  {
-   "file": "assets/audio/loops/underwater.wav",
-   "bytes": 352844
-  },
-  {
-   "file": "assets/audio/loops/wind.wav",
-   "bytes": 705644
-  },
-  {
-   "file": "assets/audio/sfx/clack.wav",
-   "bytes": 22976
-  },
-  {
-   "file": "assets/audio/sfx/click.wav",
-   "bytes": 12394
-  },
-  {
-   "file": "assets/audio/sfx/pop.wav",
-   "bytes": 17684
-  },
-  {
-   "file": "assets/audio/sfx/roar.wav",
-   "bytes": 88244
-  },
-  {
-   "file": "assets/audio/sfx/star.wav",
-   "bytes": 88244
-  },
-  {
-   "file": "assets/audio/sfx/tada.wav",
-   "bytes": 141164
-  },
-  {
-   "file": "assets/audio/sfx/thud.wav",
-   "bytes": 15920
-  },
-  {
-   "file": "assets/audio/sfx/tick.wav",
-   "bytes": 4454
-  },
-  {
-   "file": "assets/audio/sfx/whoosh.wav",
-   "bytes": 75014
-  },
-  {
-   "file": "assets/dinos/anky/body.glb",
-   "bytes": 242094
-  },
-  {
-   "file": "assets/dinos/anky/head.glb",
-   "bytes": 157376
-  },
-  {
-   "file": "assets/dinos/anky/leg_bl.glb",
-   "bytes": 60677
-  },
-  {
-   "file": "assets/dinos/anky/leg_br.glb",
-   "bytes": 60679
-  },
-  {
-   "file": "assets/dinos/anky/leg_fl.glb",
-   "bytes": 60682
-  },
-  {
-   "file": "assets/dinos/anky/leg_fr.glb",
-   "bytes": 60678
-  },
-  {
-   "file": "assets/dinos/anky/screw_body.glb",
-   "bytes": 33427
-  },
-  {
-   "file": "assets/dinos/anky/screw_head.glb",
-   "bytes": 17655
-  },
-  {
-   "file": "assets/dinos/anky/screw_legbl.glb",
-   "bytes": 33435
-  },
-  {
-   "file": "assets/dinos/anky/screw_legbr.glb",
-   "bytes": 33432
-  },
-  {
-   "file": "assets/dinos/anky/screw_legfl.glb",
-   "bytes": 17658
-  },
-  {
-   "file": "assets/dinos/anky/screw_legfr.glb",
-   "bytes": 17653
-  },
-  {
-   "file": "assets/dinos/anky/screw_tail.glb",
-   "bytes": 17649
-  },
-  {
-   "file": "assets/dinos/anky/tail.glb",
-   "bytes": 149206
-  },
-  {
-   "file": "assets/dinos/brachio/body.glb",
-   "bytes": 82170
-  },
-  {
-   "file": "assets/dinos/brachio/head.glb",
-   "bytes": 116312
-  },
-  {
-   "file": "assets/dinos/brachio/leg_bl.glb",
-   "bytes": 53003
-  },
-  {
-   "file": "assets/dinos/brachio/leg_br.glb",
-   "bytes": 53007
-  },
-  {
-   "file": "assets/dinos/brachio/leg_fl.glb",
-   "bytes": 53005
-  },
-  {
-   "file": "assets/dinos/brachio/leg_fr.glb",
-   "bytes": 53008
-  },
-  {
-   "file": "assets/dinos/brachio/screw_body.glb",
-   "bytes": 33423
-  },
-  {
-   "file": "assets/dinos/brachio/screw_head.glb",
-   "bytes": 17650
-  },
-  {
-   "file": "assets/dinos/brachio/screw_legbl.glb",
-   "bytes": 33433
-  },
-  {
-   "file": "assets/dinos/brachio/screw_legbr.glb",
-   "bytes": 33432
-  },
-  {
-   "file": "assets/dinos/brachio/screw_legfl.glb",
-   "bytes": 17655
-  },
-  {
-   "file": "assets/dinos/brachio/screw_legfr.glb",
-   "bytes": 17656
-  },
-  {
-   "file": "assets/dinos/brachio/screw_tail.glb",
-   "bytes": 17654
-  },
-  {
-   "file": "assets/dinos/brachio/tail.glb",
-   "bytes": 84277
-  },
-  {
-   "file": "assets/dinos/mega/body.glb",
-   "bytes": 69583
-  },
-  {
-   "file": "assets/dinos/mega/head.glb",
-   "bytes": 104743
-  },
-  {
-   "file": "assets/dinos/mega/leg_bl.glb",
-   "bytes": 45582
-  },
-  {
-   "file": "assets/dinos/mega/leg_br.glb",
-   "bytes": 45486
-  },
-  {
-   "file": "assets/dinos/mega/leg_fl.glb",
-   "bytes": 47120
-  },
-  {
-   "file": "assets/dinos/mega/leg_fr.glb",
-   "bytes": 47039
-  },
-  {
-   "file": "assets/dinos/mega/screw_body.glb",
-   "bytes": 33423
-  },
-  {
-   "file": "assets/dinos/mega/screw_head.glb",
-   "bytes": 17650
-  },
-  {
-   "file": "assets/dinos/mega/screw_legbl.glb",
-   "bytes": 33433
-  },
-  {
-   "file": "assets/dinos/mega/screw_legbr.glb",
-   "bytes": 33432
-  },
-  {
-   "file": "assets/dinos/mega/screw_legfl.glb",
-   "bytes": 17657
-  },
-  {
-   "file": "assets/dinos/mega/screw_legfr.glb",
-   "bytes": 17655
-  },
-  {
-   "file": "assets/dinos/mega/screw_tail.glb",
-   "bytes": 17651
-  },
-  {
-   "file": "assets/dinos/mega/tail.glb",
-   "bytes": 91201
-  },
-  {
-   "file": "assets/dinos/para/body.glb",
-   "bytes": 129773
-  },
-  {
-   "file": "assets/dinos/para/head.glb",
-   "bytes": 146747
-  },
-  {
-   "file": "assets/dinos/para/leg_bl.glb",
-   "bytes": 53460
-  },
-  {
-   "file": "assets/dinos/para/leg_br.glb",
-   "bytes": 53464
-  },
-  {
-   "file": "assets/dinos/para/leg_fl.glb",
-   "bytes": 48034
-  },
-  {
-   "file": "assets/dinos/para/leg_fr.glb",
-   "bytes": 48042
-  },
-  {
-   "file": "assets/dinos/para/screw_body.glb",
-   "bytes": 33426
-  },
-  {
-   "file": "assets/dinos/para/screw_head.glb",
-   "bytes": 17655
-  },
-  {
-   "file": "assets/dinos/para/screw_legbl.glb",
-   "bytes": 33432
-  },
-  {
-   "file": "assets/dinos/para/screw_legbr.glb",
-   "bytes": 33432
-  },
-  {
-   "file": "assets/dinos/para/screw_legfl.glb",
-   "bytes": 17655
-  },
-  {
-   "file": "assets/dinos/para/screw_legfr.glb",
-   "bytes": 17655
-  },
-  {
-   "file": "assets/dinos/para/screw_tail.glb",
-   "bytes": 17652
-  },
-  {
-   "file": "assets/dinos/para/tail.glb",
-   "bytes": 85989
-  },
-  {
-   "file": "assets/dinos/ptero/body.glb",
-   "bytes": 102008
-  },
-  {
-   "file": "assets/dinos/ptero/head.glb",
-   "bytes": 129824
-  },
-  {
-   "file": "assets/dinos/ptero/leg_bl.glb",
-   "bytes": 51348
-  },
-  {
-   "file": "assets/dinos/ptero/leg_br.glb",
-   "bytes": 51358
-  },
-  {
-   "file": "assets/dinos/ptero/leg_fl.glb",
-   "bytes": 87892
-  },
-  {
-   "file": "assets/dinos/ptero/leg_fr.glb",
-   "bytes": 87543
-  },
-  {
-   "file": "assets/dinos/ptero/screw_body.glb",
-   "bytes": 33426
-  },
-  {
-   "file": "assets/dinos/ptero/screw_head.glb",
-   "bytes": 17652
-  },
-  {
-   "file": "assets/dinos/ptero/screw_legbl.glb",
-   "bytes": 33433
-  },
-  {
-   "file": "assets/dinos/ptero/screw_legbr.glb",
-   "bytes": 33432
-  },
-  {
-   "file": "assets/dinos/ptero/screw_legfl.glb",
-   "bytes": 17655
-  },
-  {
-   "file": "assets/dinos/ptero/screw_legfr.glb",
-   "bytes": 17656
-  },
-  {
-   "file": "assets/dinos/ptero/screw_tail.glb",
-   "bytes": 17653
-  },
-  {
-   "file": "assets/dinos/ptero/tail.glb",
-   "bytes": 69152
-  },
-  {
-   "file": "assets/dinos/sarc/body.glb",
-   "bytes": 111516
-  },
-  {
-   "file": "assets/dinos/sarc/head.glb",
-   "bytes": 153276
-  },
-  {
-   "file": "assets/dinos/sarc/leg_bl.glb",
-   "bytes": 52837
-  },
-  {
-   "file": "assets/dinos/sarc/leg_br.glb",
-   "bytes": 52839
-  },
-  {
-   "file": "assets/dinos/sarc/leg_fl.glb",
-   "bytes": 52837
-  },
-  {
-   "file": "assets/dinos/sarc/leg_fr.glb",
-   "bytes": 52840
-  },
-  {
-   "file": "assets/dinos/sarc/screw_body.glb",
-   "bytes": 33425
-  },
-  {
-   "file": "assets/dinos/sarc/screw_head.glb",
-   "bytes": 17655
-  },
-  {
-   "file": "assets/dinos/sarc/screw_legbl.glb",
-   "bytes": 33434
-  },
-  {
-   "file": "assets/dinos/sarc/screw_legbr.glb",
-   "bytes": 33430
-  },
-  {
-   "file": "assets/dinos/sarc/screw_legfl.glb",
-   "bytes": 17658
-  },
-  {
-   "file": "assets/dinos/sarc/screw_legfr.glb",
-   "bytes": 17654
-  },
-  {
-   "file": "assets/dinos/sarc/screw_tail.glb",
-   "bytes": 17649
-  },
-  {
-   "file": "assets/dinos/sarc/tail.glb",
-   "bytes": 110893
-  },
-  {
-   "file": "assets/dinos/steg/body.glb",
-   "bytes": 203720
-  },
-  {
-   "file": "assets/dinos/steg/head.glb",
-   "bytes": 136986
-  },
-  {
-   "file": "assets/dinos/steg/leg_bl.glb",
-   "bytes": 53490
-  },
-  {
-   "file": "assets/dinos/steg/leg_br.glb",
-   "bytes": 53492
-  },
-  {
-   "file": "assets/dinos/steg/leg_fl.glb",
-   "bytes": 53115
-  },
-  {
-   "file": "assets/dinos/steg/leg_fr.glb",
-   "bytes": 53117
-  },
-  {
-   "file": "assets/dinos/steg/screw_body.glb",
-   "bytes": 33426
-  },
-  {
-   "file": "assets/dinos/steg/screw_head.glb",
-   "bytes": 17654
-  },
-  {
-   "file": "assets/dinos/steg/screw_legbl.glb",
-   "bytes": 33434
-  },
-  {
-   "file": "assets/dinos/steg/screw_legbr.glb",
-   "bytes": 33430
-  },
-  {
-   "file": "assets/dinos/steg/screw_legfl.glb",
-   "bytes": 17658
-  },
-  {
-   "file": "assets/dinos/steg/screw_legfr.glb",
-   "bytes": 17654
-  },
-  {
-   "file": "assets/dinos/steg/screw_tail.glb",
-   "bytes": 17650
-  },
-  {
-   "file": "assets/dinos/steg/tail.glb",
-   "bytes": 136069
-  },
-  {
-   "file": "assets/dinos/trex/body.glb",
-   "bytes": 83848
-  },
-  {
-   "file": "assets/dinos/trex/head.glb",
-   "bytes": 125991
-  },
-  {
-   "file": "assets/dinos/trex/leg_bl.glb",
-   "bytes": 53422
-  },
-  {
-   "file": "assets/dinos/trex/leg_br.glb",
-   "bytes": 53425
-  },
-  {
-   "file": "assets/dinos/trex/leg_fl.glb",
-   "bytes": 48705
-  },
-  {
-   "file": "assets/dinos/trex/leg_fr.glb",
-   "bytes": 48703
-  },
-  {
-   "file": "assets/dinos/trex/screw_body.glb",
-   "bytes": 33423
-  },
-  {
-   "file": "assets/dinos/trex/screw_head.glb",
-   "bytes": 17655
-  },
-  {
-   "file": "assets/dinos/trex/screw_legbl.glb",
-   "bytes": 33434
-  },
-  {
-   "file": "assets/dinos/trex/screw_legbr.glb",
-   "bytes": 33433
-  },
-  {
-   "file": "assets/dinos/trex/screw_legfl.glb",
-   "bytes": 17658
-  },
-  {
-   "file": "assets/dinos/trex/screw_legfr.glb",
-   "bytes": 17652
-  },
-  {
-   "file": "assets/dinos/trex/screw_tail.glb",
-   "bytes": 17650
-  },
-  {
-   "file": "assets/dinos/trex/tail.glb",
-   "bytes": 68957
-  },
-  {
-   "file": "assets/dinos/trike/body.glb",
-   "bytes": 83332
-  },
-  {
-   "file": "assets/dinos/trike/head.glb",
-   "bytes": 177347
-  },
-  {
-   "file": "assets/dinos/trike/leg_bl.glb",
-   "bytes": 53447
-  },
-  {
-   "file": "assets/dinos/trike/leg_br.glb",
-   "bytes": 53454
-  },
-  {
-   "file": "assets/dinos/trike/leg_fl.glb",
-   "bytes": 53443
-  },
-  {
-   "file": "assets/dinos/trike/leg_fr.glb",
-   "bytes": 53453
-  },
-  {
-   "file": "assets/dinos/trike/screw_body.glb",
-   "bytes": 33423
-  },
-  {
-   "file": "assets/dinos/trike/screw_head.glb",
-   "bytes": 17652
-  },
-  {
-   "file": "assets/dinos/trike/screw_legbl.glb",
-   "bytes": 33433
-  },
-  {
-   "file": "assets/dinos/trike/screw_legbr.glb",
-   "bytes": 33432
-  },
-  {
-   "file": "assets/dinos/trike/screw_legfl.glb",
-   "bytes": 17656
-  },
-  {
-   "file": "assets/dinos/trike/screw_legfr.glb",
-   "bytes": 17655
-  },
-  {
-   "file": "assets/dinos/trike/screw_tail.glb",
-   "bytes": 17653
-  },
-  {
-   "file": "assets/dinos/trike/tail.glb",
-   "bytes": 68902
+   "file": "assets/brachio_tail.glb",
+   "bytes": 228602
   },
   {
    "file": "assets/engine/surfaces/leaves.glb",
@@ -654,144 +93,212 @@
    "bytes": 343440
   },
   {
-   "file": "assets/nature/ball_toy.glb",
-   "bytes": 3048
+   "file": "assets/mega_body.glb",
+   "bytes": 248982
   },
   {
-   "file": "assets/nature/bush.glb",
-   "bytes": 5213
+   "file": "assets/mega_head.glb",
+   "bytes": 254459
   },
   {
-   "file": "assets/nature/bush_berry.glb",
-   "bytes": 9039
+   "file": "assets/mega_leg_bl.glb",
+   "bytes": 132914
   },
   {
-   "file": "assets/nature/butterfly.glb",
-   "bytes": 4871
+   "file": "assets/mega_leg_br.glb",
+   "bytes": 132914
   },
   {
-   "file": "assets/nature/cloud.glb",
-   "bytes": 5509
+   "file": "assets/mega_leg_fl.glb",
+   "bytes": 132927
   },
   {
-   "file": "assets/nature/coral_rock.glb",
-   "bytes": 17706
+   "file": "assets/mega_leg_fr.glb",
+   "bytes": 132927
   },
   {
-   "file": "assets/nature/dock.glb",
-   "bytes": 20758
+   "file": "assets/mega_tail.glb",
+   "bytes": 260560
   },
   {
-   "file": "assets/nature/fern.glb",
-   "bytes": 1897
+   "file": "assets/para_body.glb",
+   "bytes": 224321
   },
   {
-   "file": "assets/nature/flower_pink.glb",
-   "bytes": 8500
+   "file": "assets/para_head.glb",
+   "bytes": 281601
   },
   {
-   "file": "assets/nature/flower_sun.glb",
-   "bytes": 8511
+   "file": "assets/para_leg_bl.glb",
+   "bytes": 164797
   },
   {
-   "file": "assets/nature/flower_white.glb",
-   "bytes": 8504
+   "file": "assets/para_leg_br.glb",
+   "bytes": 164797
   },
   {
-   "file": "assets/nature/grass.glb",
-   "bytes": 3646
+   "file": "assets/para_leg_fl.glb",
+   "bytes": 164868
   },
   {
-   "file": "assets/nature/heart_prop.glb",
-   "bytes": 8403
+   "file": "assets/para_leg_fr.glb",
+   "bytes": 164868
   },
   {
-   "file": "assets/nature/lily_pad.glb",
-   "bytes": 9757
+   "file": "assets/para_tail.glb",
+   "bytes": 227563
   },
   {
-   "file": "assets/nature/log.glb",
-   "bytes": 8034
+   "file": "assets/ptero_body.glb",
+   "bytes": 214961
   },
   {
-   "file": "assets/nature/mushroom.glb",
-   "bytes": 16635
+   "file": "assets/ptero_head.glb",
+   "bytes": 277115
   },
   {
-   "file": "assets/nature/pebble_cluster.glb",
-   "bytes": 5113
+   "file": "assets/ptero_leg_bl.glb",
+   "bytes": 156282
   },
   {
-   "file": "assets/nature/reed.glb",
-   "bytes": 8708
+   "file": "assets/ptero_leg_br.glb",
+   "bytes": 156282
   },
   {
-   "file": "assets/nature/rock_a.glb",
-   "bytes": 15108
+   "file": "assets/ptero_leg_fl.glb",
+   "bytes": 163400
   },
   {
-   "file": "assets/nature/rock_big.glb",
-   "bytes": 32721
+   "file": "assets/ptero_leg_fr.glb",
+   "bytes": 163400
   },
   {
-   "file": "assets/nature/seaweed.glb",
-   "bytes": 17294
+   "file": "assets/ptero_tail.glb",
+   "bytes": 166906
   },
   {
-   "file": "assets/nature/signpost.glb",
-   "bytes": 10248
+   "file": "assets/sarc_body.glb",
+   "bytes": 254269
   },
   {
-   "file": "assets/nature/snack_berry.glb",
-   "bytes": 3764
+   "file": "assets/sarc_head.glb",
+   "bytes": 281629
   },
   {
-   "file": "assets/nature/snack_fish.glb",
-   "bytes": 4033
+   "file": "assets/sarc_leg_bl.glb",
+   "bytes": 162030
   },
   {
-   "file": "assets/nature/snack_leaf.glb",
-   "bytes": 3906
+   "file": "assets/sarc_leg_br.glb",
+   "bytes": 162030
   },
   {
-   "file": "assets/nature/star_prop.glb",
-   "bytes": 25067
+   "file": "assets/sarc_leg_fl.glb",
+   "bytes": 161970
   },
   {
-   "file": "assets/nature/stepping_stone.glb",
-   "bytes": 7515
+   "file": "assets/sarc_leg_fr.glb",
+   "bytes": 161970
   },
   {
-   "file": "assets/nature/stone_arch.glb",
-   "bytes": 101580
+   "file": "assets/sarc_tail.glb",
+   "bytes": 228616
   },
   {
-   "file": "assets/nature/tree_birch.glb",
-   "bytes": 11505
+   "file": "assets/screw.glb",
+   "bytes": 52025
   },
   {
-   "file": "assets/nature/tree_blossom.glb",
-   "bytes": 10958
+   "file": "assets/screwdriver.glb",
+   "bytes": 87629
   },
   {
-   "file": "assets/nature/tree_pine.glb",
-   "bytes": 4231
+   "file": "assets/steg_body.glb",
+   "bytes": 288175
   },
   {
-   "file": "assets/nature/tree_round.glb",
-   "bytes": 17850
+   "file": "assets/steg_head.glb",
+   "bytes": 236920
   },
   {
-   "file": "assets/rooms/playroom.glb",
-   "bytes": 923415
+   "file": "assets/steg_leg_bl.glb",
+   "bytes": 164571
   },
   {
-   "file": "assets/tools/screwdriver.glb",
-   "bytes": 42301
+   "file": "assets/steg_leg_br.glb",
+   "bytes": 164571
   },
   {
-   "file": "assets/tools/wrench.glb",
-   "bytes": 40294
+   "file": "assets/steg_leg_fl.glb",
+   "bytes": 166720
+  },
+  {
+   "file": "assets/steg_leg_fr.glb",
+   "bytes": 166720
+  },
+  {
+   "file": "assets/steg_tail.glb",
+   "bytes": 269518
+  },
+  {
+   "file": "assets/trex_body.glb",
+   "bytes": 260572
+  },
+  {
+   "file": "assets/trex_head.glb",
+   "bytes": 307026
+  },
+  {
+   "file": "assets/trex_leg_bl.glb",
+   "bytes": 165799
+  },
+  {
+   "file": "assets/trex_leg_br.glb",
+   "bytes": 165799
+  },
+  {
+   "file": "assets/trex_leg_fl.glb",
+   "bytes": 126875
+  },
+  {
+   "file": "assets/trex_leg_fr.glb",
+   "bytes": 126875
+  },
+  {
+   "file": "assets/trex_tail.glb",
+   "bytes": 230134
+  },
+  {
+   "file": "assets/trike_body.glb",
+   "bytes": 232173
+  },
+  {
+   "file": "assets/trike_head.glb",
+   "bytes": 350139
+  },
+  {
+   "file": "assets/trike_leg_bl.glb",
+   "bytes": 169231
+  },
+  {
+   "file": "assets/trike_leg_br.glb",
+   "bytes": 169231
+  },
+  {
+   "file": "assets/trike_leg_fl.glb",
+   "bytes": 169269
+  },
+  {
+   "file": "assets/trike_leg_fr.glb",
+   "bytes": 169269
+  },
+  {
+   "file": "assets/trike_tail.glb",
+   "bytes": 227599
+  },
+  {
+   "file": "assets/wrench.glb",
+   "bytes": 96492
   },
   {
    "file": "controls.js",
@@ -803,7 +310,7 @@
   },
   {
    "file": "game.wasm",
-   "bytes": 940255
+   "bytes": 942621
   },
   {
    "file": "heard.js",
@@ -815,7 +322,7 @@
   },
   {
    "file": "index.html",
-   "bytes": 34697
+   "bytes": 18646
   },
   {
    "file": "letters.ttf",
@@ -823,7 +330,7 @@
   },
   {
    "file": "licences.html",
-   "bytes": 65545
+   "bytes": 73473
   },
   {
    "file": "link.js",
@@ -870,28 +377,21 @@
    "bytes": 720
   }
  ],
- "bytes": 12485356,
+ "bytes": 15019060,
  "startup": {
-  "bytes": 3057908,
+  "bytes": 3046437,
   "files": [
    "again.js",
-   "assets/dinos/trike/body.glb",
-   "assets/dinos/trike/head.glb",
-   "assets/dinos/trike/leg_bl.glb",
-   "assets/dinos/trike/leg_br.glb",
-   "assets/dinos/trike/leg_fl.glb",
-   "assets/dinos/trike/leg_fr.glb",
-   "assets/dinos/trike/screw_body.glb",
-   "assets/dinos/trike/screw_head.glb",
-   "assets/dinos/trike/screw_legbl.glb",
-   "assets/dinos/trike/screw_legbr.glb",
-   "assets/dinos/trike/screw_legfl.glb",
-   "assets/dinos/trike/screw_legfr.glb",
-   "assets/dinos/trike/screw_tail.glb",
-   "assets/dinos/trike/tail.glb",
-   "assets/rooms/playroom.glb",
-   "assets/tools/screwdriver.glb",
-   "assets/tools/wrench.glb",
+   "assets/screw.glb",
+   "assets/screwdriver.glb",
+   "assets/trike_body.glb",
+   "assets/trike_head.glb",
+   "assets/trike_leg_bl.glb",
+   "assets/trike_leg_br.glb",
+   "assets/trike_leg_fl.glb",
+   "assets/trike_leg_fr.glb",
+   "assets/trike_tail.glb",
+   "assets/wrench.glb",
    "controls.js",
    "game.js",
    "game.wasm",
@@ -904,7 +404,6 @@
    "memory.js",
    "play.js",
    "saves.js",
-   "sound-worker.js",
    "sound.js",
    "stats.js",
    "thumbs.js",
@@ -919,59 +418,31 @@
   "sw.js"
  ],
  "firstVisit": {
-  "bytes": 4968183,
+  "bytes": 5755425,
   "files": [
    "again.js",
-   "assets/audio/sfx/clack.wav",
-   "assets/audio/sfx/click.wav",
-   "assets/audio/sfx/pop.wav",
-   "assets/audio/sfx/roar.wav",
-   "assets/audio/sfx/star.wav",
-   "assets/audio/sfx/tada.wav",
-   "assets/audio/sfx/thud.wav",
-   "assets/audio/sfx/tick.wav",
-   "assets/audio/sfx/whoosh.wav",
-   "assets/dinos/brachio/body.glb",
-   "assets/dinos/brachio/head.glb",
-   "assets/dinos/brachio/leg_fl.glb",
-   "assets/dinos/brachio/leg_fr.glb",
-   "assets/dinos/brachio/screw_body.glb",
-   "assets/dinos/brachio/screw_head.glb",
-   "assets/dinos/brachio/screw_legfl.glb",
-   "assets/dinos/brachio/screw_legfr.glb",
-   "assets/dinos/brachio/screw_tail.glb",
-   "assets/dinos/brachio/tail.glb",
-   "assets/dinos/trex/body.glb",
-   "assets/dinos/trex/head.glb",
-   "assets/dinos/trex/leg_bl.glb",
-   "assets/dinos/trex/leg_br.glb",
-   "assets/dinos/trex/leg_fl.glb",
-   "assets/dinos/trex/leg_fr.glb",
-   "assets/dinos/trex/screw_body.glb",
-   "assets/dinos/trex/screw_head.glb",
-   "assets/dinos/trex/screw_legbl.glb",
-   "assets/dinos/trex/screw_legbr.glb",
-   "assets/dinos/trex/screw_legfl.glb",
-   "assets/dinos/trex/screw_legfr.glb",
-   "assets/dinos/trex/screw_tail.glb",
-   "assets/dinos/trex/tail.glb",
-   "assets/dinos/trike/body.glb",
-   "assets/dinos/trike/head.glb",
-   "assets/dinos/trike/leg_bl.glb",
-   "assets/dinos/trike/leg_br.glb",
-   "assets/dinos/trike/leg_fl.glb",
-   "assets/dinos/trike/leg_fr.glb",
-   "assets/dinos/trike/screw_body.glb",
-   "assets/dinos/trike/screw_head.glb",
-   "assets/dinos/trike/screw_legbl.glb",
-   "assets/dinos/trike/screw_legbr.glb",
-   "assets/dinos/trike/screw_legfl.glb",
-   "assets/dinos/trike/screw_legfr.glb",
-   "assets/dinos/trike/screw_tail.glb",
-   "assets/dinos/trike/tail.glb",
-   "assets/rooms/playroom.glb",
-   "assets/tools/screwdriver.glb",
-   "assets/tools/wrench.glb",
+   "assets/brachio_body.glb",
+   "assets/brachio_head.glb",
+   "assets/brachio_leg_fl.glb",
+   "assets/brachio_leg_fr.glb",
+   "assets/brachio_tail.glb",
+   "assets/screw.glb",
+   "assets/screwdriver.glb",
+   "assets/trex_body.glb",
+   "assets/trex_head.glb",
+   "assets/trex_leg_bl.glb",
+   "assets/trex_leg_br.glb",
+   "assets/trex_leg_fl.glb",
+   "assets/trex_leg_fr.glb",
+   "assets/trex_tail.glb",
+   "assets/trike_body.glb",
+   "assets/trike_head.glb",
+   "assets/trike_leg_bl.glb",
+   "assets/trike_leg_br.glb",
+   "assets/trike_leg_fl.glb",
+   "assets/trike_leg_fr.glb",
+   "assets/trike_tail.glb",
+   "assets/wrench.glb",
    "controls.js",
    "game.js",
    "game.wasm",
@@ -984,7 +455,6 @@
    "memory.js",
    "play.js",
    "saves.js",
-   "sound-worker.js",
    "sound.js",
    "stats.js",
    "thumbs.js",
@@ -1021,12 +491,17 @@
   {
    "name": "picture",
    "ok": true,
-   "what": "shaders, files and the graphics card, at the start and after 1s (329749 triangles)"
+   "what": "shaders, files and the graphics card, at the start and after 1s (437469 triangles)"
   },
   {
    "name": "plays/brachio.play",
    "ok": true,
    "what": "64 steps, 1 of 1 expected"
+  },
+  {
+   "name": "plays/demo.play",
+   "ok": true,
+   "what": "625 steps, 3 of 3 expected"
   },
   {
    "name": "plays/mega.play",

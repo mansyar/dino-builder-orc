@@ -1,0 +1,118 @@
+{
+ "command": "see",
+ "verdict": "pass",
+ "exit": 0,
+ "problems": [],
+ "file": "../docs/p1-orc-01-pick.png",
+ "step": 60,
+ "seconds": 1,
+ "camera": {
+  "eye": [
+   1.5,
+   2.119999885559082,
+   4.349999904632568
+  ],
+  "ahead": [
+   -0.3118745982646942,
+   -0.2910829186439514,
+   -0.9044362902641296
+  ],
+  "up": [
+   -0.09489032626152039,
+   0.9566978812217712,
+   -0.27518191933631897
+  ],
+  "lens": 37.999999919081475,
+  "near": 0.10000000149011612
+ },
+ "drawn": {
+  "passes": 24,
+  "draws": 65,
+  "instances": 219,
+  "triangles": 437469,
+  "lights": {
+   "selected": 0,
+   "total": 0,
+   "rejected": 0,
+   "prioritySelected": 0,
+   "priorityRejected": 0,
+   "cap": 12
+  },
+  "things": {
+   "total": 57,
+   "seen": 42
+  },
+  "memory": {
+   "textureBytes": 442564372,
+   "screenBytes": 53391208,
+   "bufferBytes": 35882776,
+   "wasmBytes": 81002496,
+   "peakWaitingBytes": 29580320,
+   "heaviestModels": [
+    {
+     "path": "assets/trike_head.glb",
+     "bytes": 17531292,
+     "textureBytes": 16777212,
+     "geometryBytes": 754080,
+     "pictures": 3,
+     "maxSide": 1024
+    },
+    {
+     "path": "assets/anky_body.glb",
+     "bytes": 17524316,
+     "textureBytes": 16777212,
+     "geometryBytes": 747104,
+     "pictures": 3,
+     "maxSide": 1024
+    },
+    {
+     "path": "assets/steg_body.glb",
+     "bytes": 17514012,
+     "textureBytes": 16777212,
+     "geometryBytes": 736800,
+     "pictures": 3,
+     "maxSide": 1024
+    },
+    {
+     "path": "assets/anky_tail.glb",
+     "bytes": 17505116,
+     "textureBytes": 16777212,
+     "geometryBytes": 727904,
+     "pictures": 3,
+     "maxSide": 1024
+    },
+    {
+     "path": "assets/anky_head.glb",
+     "bytes": 17503708,
+     "textureBytes": 16777212,
+     "geometryBytes": 726496,
+     "pictures": 3,
+     "maxSide": 1024
+    }
+   ]
+  },
+  "words": 7,
+  "width": 1280,
+  "height": 720
+ },
+ "look": {
+  "colours": 54264,
+  "most": "#e6dabd",
+  "share": 0.014
+ },
+ "numbers": {
+  "state": "playing",
+  "dino": 0,
+  "name": "Triceratops",
+  "begun": false,
+  "turn": 0.45,
+  "orbit": 0,
+  "hop": 0,
+  "shouting": false,
+  "ticks": 60
+ },
+ "width": 1280,
+ "height": 720,
+ "pictures": 1,
+ "drawnIn": "software"
+}

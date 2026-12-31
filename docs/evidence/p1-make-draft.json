@@ -1,0 +1,602 @@
+{
+ "command": "make-all",
+ "draft": true,
+ "count": 66,
+ "failed": 0,
+ "results": [
+  {
+   "name": "anky_body",
+   "ok": true,
+   "exit": 0,
+   "seconds": 12.1,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "anky_head",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.7,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "anky_leg_bl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.7,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "anky_leg_br",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "anky_leg_fl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.2,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "anky_leg_fr",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.3,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "anky_tail",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.4,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "brachio_body",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.2,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "brachio_head",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.3,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "brachio_leg_bl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10.9,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "brachio_leg_br",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.4,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "brachio_leg_fl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10.2,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "brachio_leg_fr",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.7,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "brachio_tail",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "mega_body",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.2,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "mega_head",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.1,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "mega_leg_bl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.2,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "mega_leg_br",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.9,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "mega_leg_fl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10.6,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "mega_leg_fr",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "mega_tail",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10.9,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "para_body",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.8,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "para_head",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.6,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "para_leg_bl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.7,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "para_leg_br",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.8,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "para_leg_fl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.8,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "para_leg_fr",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.2,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "para_tail",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.4,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "ptero_body",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10.9,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "ptero_head",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.1,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "ptero_leg_bl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.6,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "ptero_leg_br",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.7,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "ptero_leg_fl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10.2,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "ptero_leg_fr",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "ptero_tail",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.1,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "sarc_body",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10.9,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "sarc_head",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.4,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "sarc_leg_bl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "sarc_leg_br",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.5,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "sarc_leg_fl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.2,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "sarc_leg_fr",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10.9,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "sarc_tail",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.4,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "screw",
+   "ok": true,
+   "exit": 0,
+   "seconds": 9.7,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "screwdriver",
+   "ok": true,
+   "exit": 0,
+   "seconds": 9.4,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "steg_body",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.8,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "steg_head",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10.3,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "steg_leg_bl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.1,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "steg_leg_br",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.3,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "steg_leg_fl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 12,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "steg_leg_fr",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10.9,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "steg_tail",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.2,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trex_body",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10.9,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trex_head",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.3,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trex_leg_bl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10.7,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trex_leg_br",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.5,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trex_leg_fl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10.4,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trex_leg_fr",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10.9,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trex_tail",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.2,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trike_body",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.6,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trike_head",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.9,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trike_leg_bl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.5,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trike_leg_br",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.8,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trike_leg_fl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.6,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trike_leg_fr",
+   "ok": true,
+   "exit": 0,
+   "seconds": 11.2,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trike_tail",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10.9,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "wrench",
+   "ok": true,
+   "exit": 0,
+   "seconds": 9.5,
+   "triangles": 3000,
+   "bytes": null,
+   "problems": []
+  }
+ ]
+}

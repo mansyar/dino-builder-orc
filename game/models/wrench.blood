@@ -1,0 +1,31 @@
+/// Dino Builder toy wrench: chunky red plastic, open jaw one end, ring the other. Rests flat on the pad
+/// (+y up, long axis along +x). Origin at its middle on the pad.
+namespace models
+
+@derive(Copy)
+pub struct Wrench {}
+
+impl carve.Shape for Wrench {
+    fn room(f: Self) -> (carve.V3, carve.V3) { (carve.at3(-0.30, -0.02, -0.11), carve.at3(0.31, 0.075, 0.11)) }
+    fn grain(f: Self) -> f32 { 0.004 }
+
+    fn body(f: Self, p: carve.V3) -> f32 {
+        let shaft = carve.sdf_round_box(p.sub(carve.at3(0.0, 0.028, 0.0)), carve.at3(0.15, 0.022, 0.030), 0.018)
+        let jaw = carve.sdf_ellipsoid(p.sub(carve.at3(0.205, 0.028, 0.0)), carve.at3(0.080, 0.026, 0.078))
+        let ring = carve.sdf_ellipsoid(p.sub(carve.at3(-0.205, 0.028, 0.0)), carve.at3(0.062, 0.026, 0.062))
+        let d = carve.sdf_smin_cubic(carve.sdf_smin_cubic(shaft, jaw, 0.03), ring, 0.03)
+        // open jaw facing +x
+        let gap = carve.sdf_round_box(p.sub(carve.at3(0.275, 0.030, 0.0)), carve.at3(0.065, 0.060, 0.030), 0.008)
+        let cut = carve.sdf_smax_cubic(d, 0.0 - gap, 0.010)
+        // round hole in the ring end
+        let hole = carve.sdf_capsule(p, carve.at3(-0.205, -0.06, 0.0), carve.at3(-0.205, 0.12, 0.0), 0.030)
+        carve.sdf_smax_cubic(cut, 0.0 - hole, 0.010)
+    }
+
+    fn paint(f: Self, at: carve.Place) -> carve.Paint {
+        let red = carve.V3.srgb(226u8, 76u8, 60u8)
+        let deep = carve.V3.srgb(178u8, 52u8, 44u8)
+        let c = carve.blend(red, deep, 0.40 * carve.ramp(0.55, -0.30, at.n.y))
+        carve.Paint { color: c, rough: 0.34 }
+    }
+}

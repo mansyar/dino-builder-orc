@@ -1,0 +1,37 @@
+/// Dino Builder toy screw (one model shared by every screw seat): cross-head plastic screw with a
+/// metal stem. Origin at the seat: the head stands above +y, the stem goes down into the part.
+namespace models
+
+@derive(Copy)
+pub struct Screw {}
+
+priv fn sj(a: f32, b: f32, k: f32) -> f32 { carve.sdf_smin_cubic(a, b, k) }
+
+impl carve.Shape for Screw {
+    fn room(f: Self) -> (carve.V3, carve.V3) { (carve.at3(-0.09, -0.145, -0.09), carve.at3(0.09, 0.11, 0.09)) }
+    fn grain(f: Self) -> f32 { 0.0028 }
+
+    fn body(f: Self, p: carve.V3) -> f32 {
+        let head = carve.sdf_capsule(p, carve.at3(0.0, 0.014, 0.0), carve.at3(0.0, 0.040, 0.0), 0.056)
+        let stem = carve.sdf_capsule(p, carve.at3(0.0, -0.10, 0.0), carve.at3(0.0, 0.005, 0.0), 0.023)
+        let d = sj(head, stem, 0.010)
+        let s1 = carve.sdf_round_box(p.sub(carve.at3(0.0, 0.062, 0.0)), carve.at3(0.046, 0.026, 0.012), 0.004)
+        let s2 = carve.sdf_round_box(p.sub(carve.at3(0.0, 0.062, 0.0)), carve.at3(0.012, 0.026, 0.046), 0.004)
+        let slots = carve.low(s1, s2)
+        carve.sdf_smax_cubic(d, 0.0 - slots, 0.005)
+    }
+
+    fn paint(f: Self, at: carve.Place) -> carve.Paint {
+        let p = at.p
+        let yellow = carve.V3.srgb(248u8, 196u8, 60u8)
+        let deep = carve.V3.srgb(214u8, 138u8, 36u8)
+        let grey = carve.V3.srgb(168u8, 178u8, 190u8)
+        if p.y < 0.004 {
+            return carve.Paint { color: grey, rough: 0.30, metal: 0.75 }
+        }
+        let s1 = carve.sdf_round_box(p.sub(carve.at3(0.0, 0.062, 0.0)), carve.at3(0.046, 0.026, 0.012), 0.004)
+        let s2 = carve.sdf_round_box(p.sub(carve.at3(0.0, 0.062, 0.0)), carve.at3(0.012, 0.026, 0.046), 0.004)
+        let c = if carve.low(s1, s2) < 0.010 { deep } else { carve.blend(yellow, deep, 0.30 * carve.ramp(0.45, 0.70, at.n.y)) }
+        carve.Paint { color: c, rough: 0.36 }
+    }
+}

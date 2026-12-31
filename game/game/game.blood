@@ -1,8 +1,9 @@
-/// Dino Builder on ORC BLOOD 0.7.0 — Phase 1/2: the playroom pick screen built from the Phase 1 asset pipeline.
+/// Dino Builder on ORC BLOOD 0.7.0 — Phase 1/2: the playroom pick screen, ORC-native.
 ///
-/// Every dino is seven separate `.glb` parts (Body, Head, Tail, LegFL, LegFR, LegBL, LegBR) and seven screw
-/// models, assembled at the slot and screw seats that tools/assets/build-assets.mjs measured from Clay's
-/// models and wrote into rig_data.blood. The playroom stage carries the Clay SVG textures, baked to PNG.
+/// Every model is made with `orc make` from formulas in `game/models/` (dino_sculpt.blood + dino-spec.mjs),
+/// written by tools/assets/write-models.mjs into game/game/rig_data.blood: the nine dinos are seven parts
+/// each (body, head, tail, four legs/wings/fins) and share one toy screw model. The playroom is built from
+/// kit shapes, the sounds are kit recipes, so nothing in the game comes from another engine.
 namespace game
 
 const LEFT: u32 = 0
@@ -20,20 +21,19 @@ const S_ROAR: u32 = 2
 const S_WHOOSH: u32 = 3
 const S_TADA: u32 = 4
 const S_THUD: u32 = 5
-
-const PART_BODY: u32 = 0
-const PART_HEAD: u32 = 1
-const PART_TAIL: u32 = 2
+const S_TICK: u32 = 6
+const S_CLACK: u32 = 7
+const S_STAR: u32 = 8
 
 const TURN_AROUND: f32 = 3.1415927
-/// The play mat's top is at y = 0.00 in the stage (TableTop y = -0.04, MatTop y = 0.00).
+/// The play mat's top is at y = 0.00.
 const MAT_Y: f32 = 0.0
 /// Where the dino stands on the mat.
 const STAGE_X: f32 = 0.0
 const STAGE_Z: f32 = 0.15
 /// How fast the pick-screen dino turns on the mat, radians a second.
 const SPIN_SPEED: f32 = 0.45
-/// Camera poses from Clay's stage.ts: PICK and BUILD, lens 38 degrees.
+/// Camera poses: PICK on the mat, lens 38 degrees.
 const PICK_EYE: kit.Vec3 = kit.Vec3 { x: 1.5, y: 2.12, z: 4.35 }
 const PICK_LOOK: kit.Vec3 = kit.Vec3 { x: 0.0, y: 0.72, z: 0.0 }
 const LENS: f32 = 38.0
@@ -45,7 +45,6 @@ const FLOOR: u32 = 0xC49F74
 const INK: u32 = 0x2A2F3A
 const SOFT_INK: u32 = 0x5B6270
 const PILL: u32 = 0xFFFFFF
-const PILL_EDGE: u32 = 0xE3D6BC
 
 const NAMES: [str; 9] = ["Triceratops", "T-Rex", "Brachiosaurus", "Stegosaurus", "Pterodactyl", "Sarcosuchus", "Megalodon", "Ankylosaurus", "Parasaurolophus"]
 const HOMES: [str; 9] = ["Sunny Meadow", "Forest Glade", "West Shore", "Meadow Edge", "Open Sky", "Lake Shore", "Deep Lake", "Green Hills", "Tall Grass Meadow"]
@@ -80,6 +79,11 @@ fn wrap_dino(i: i64) -> u32 {
     if m < 0 { (m + n).to_u32() } else { m.to_u32() }
 }
 
+/// One box of the playroom.
+fn crate(mut p: kit.Picture, at: kit.Vec3, size: kit.Vec3, colour: u32) {
+    p.add(kit.Thing { shape: .Box, at, size, color: kit.rgb(colour) })
+}
+
 impl kit.Game for Play {
     fn about() -> kit.About {
         let a = add_models(kit.about("Dino Builder"))
@@ -91,15 +95,15 @@ impl kit.Game for Play {
             .action("jump", ["Space"])
             .action("restart", ["KeyR"])
             .action("begin", ["Enter", "Mouse0"])
-            .sound_file("sfx_click", "audio/sfx/click.wav")
-            .sound_file("sfx_pop", "audio/sfx/pop.wav")
-            .sound_file("sfx_roar", "audio/sfx/roar.wav")
-            .sound_file("sfx_whoosh", "audio/sfx/whoosh.wav")
-            .sound_file("sfx_tada", "audio/sfx/tada.wav")
-            .sound_file("sfx_tick", "audio/sfx/tick.wav")
-            .sound_file("sfx_thud", "audio/sfx/thud.wav")
-            .sound_file("sfx_clack", "audio/sfx/clack.wav")
-            .sound_file("sfx_star", "audio/sfx/star.wav")
+            .recipe("sfx_click", kit.once(0.08).strike(kit.Strike { of: .Wood, hz: 430.0, ring: 0.04, bright: 0.5, loud: 0.35 }).strike(kit.Strike { at: 0.012, of: .Wood, hz: 690.0, ring: 0.03, bright: 0.55, loud: 0.2 }).air(kit.Air { hz: 1400.0, down: 0.04, narrow: 0.9, loud: 0.45 }))
+            .recipe("sfx_pop", kit.once(0.14).slide(kit.Slide { hz: 760.0, to: 240.0, within: 0.05, up: 0.002, down: 0.10, rich: 0.35, loud: 0.7 }).air(kit.Air { hz: 1600.0, down: 0.03, narrow: 1.2, loud: 0.3 }))
+            .recipe("sfx_roar", kit.once(0.9).slide(kit.Slide { hz: 185.0, to: 116.0, within: 0.35, up: 0.06, down: 0.5, rich: 0.95, loud: 0.85 }).slide(kit.Slide { at: 0.04, hz: 310.0, to: 190.0, within: 0.3, up: 0.05, down: 0.42, rich: 0.85, loud: 0.6 }).air(kit.Air { at: 0.02, hz: 760.0, to: 360.0, up: 0.06, down: 0.45, narrow: 1.0, loud: 0.55 }).room(0.15))
+            .recipe("sfx_whoosh", kit.once(0.30).air(kit.Air { hz: 700.0, to: 2400.0, up: 0.10, down: 0.18, narrow: 0.8, loud: 0.6 }))
+            .recipe("sfx_tada", kit.once(0.9).slide(kit.Slide { hz: 523.25, up: 0.01, down: 0.22, rich: 0.35, loud: 0.45 }).slide(kit.Slide { at: 0.12, hz: 659.25, up: 0.01, down: 0.22, rich: 0.35, loud: 0.45 }).slide(kit.Slide { at: 0.24, hz: 783.99, up: 0.01, down: 0.55, rich: 0.35, loud: 0.5 }).room(0.3))
+            .recipe("sfx_thud", kit.once(0.25).slide(kit.Slide { hz: 230.0, to: 120.0, within: 0.08, up: 0.004, down: 0.10, rich: 0.85, loud: 0.6 }).air(kit.Air { hz: 780.0, to: 320.0, down: 0.12, narrow: 0.8, loud: 0.65 }).room(0.12))
+            .recipe("sfx_tick", kit.once(0.05).strike(kit.Strike { of: .Metal, hz: 1500.0, ring: 0.02, bright: 0.45, loud: 0.3 }).slide(kit.Slide { hz: 620.0, to: 380.0, down: 0.03, within: 0.03, rich: 0.4, loud: 0.3 }))
+            .recipe("sfx_clack", kit.once(0.10).strike(kit.Strike { of: .Wood, hz: 520.0, ring: 0.05, bright: 0.45, loud: 0.6 }).strike(kit.Strike { at: 0.02, of: .Wood, hz: 780.0, ring: 0.03, bright: 0.5, loud: 0.35 }))
+            .recipe("sfx_star", kit.once(0.5).slide(kit.Slide { hz: 880.0, to: 1320.0, within: 0.08, up: 0.01, down: 0.35, rich: 0.5, loud: 0.45 }).slide(kit.Slide { at: 0.06, hz: 1318.5, up: 0.01, down: 0.4, rich: 0.25, loud: 0.3 }).room(0.3))
             .touch()
             .mouse(.Look)
             .thumbs([LEFT, RIGHT, BEGIN])
@@ -120,7 +124,7 @@ impl kit.Game for Play {
         if !g.begun && (i.now.held != 0 || i.pressed(BEGIN)) {
             g.begun = true
         }
-        // Pick another dino with the keys, or with a sideways drag.
+        // Pick another dino with the keys, or with the thumbs on a phone.
         let way: i64 = 0
         if i.pressed(LEFT) { way = -1 }
         if i.pressed(RIGHT) { way = 1 }
@@ -177,7 +181,7 @@ impl kit.Game for Play {
         let ez = -PICK_EYE.x * o.sin() + PICK_EYE.z * o.cos()
         p.camera = kit.camera(kit.vec3(ex, PICK_EYE.y, ez), PICK_LOOK, LENS)
         p.time = g.ticks.to_f32() * kit.STEP
-        // Soft playroom light after Clay's stage.ts: bright sky fill, a warm key from the front left, airy look.
+        // Soft playroom light: bright sky fill, a warm key from the front left, airy look.
         p.sun = kit.vec3(-0.42, 0.78, 0.55)
         p.sun_color = kit.rgb(SUN)
         p.sky = kit.rgb(SKY)
@@ -190,25 +194,67 @@ impl kit.Game for Play {
         p.bloom = 0.35
         room(mut p, g)
         dino(mut p, g)
-        tools(mut p)
+        tools(mut p, g)
         hud(mut p, g)
     }
 }
 
-/// The playroom: floor, textured stage and the two tools on the tool pad.
+/// The playroom, built from kit boxes: floor, wooden table, mat, striped wall with posters and bunting,
+/// blocks, a topiary pot and the tool pad.
 fn room(mut p: kit.Picture, g: Play) {
-    p.add(kit.Thing {
-        shape: .Box
-        at: kit.vec3(0.0, -1.78, 0.3)
-        size: kit.vec3(60.0, 0.1, 48.0)
-        color: kit.rgb(FLOOR)
-        casts: false
-    })
-    p.add(kit.Thing { shape: .Model(MODEL_PLAYROOM), at: kit.vec3(0.0, MAT_Y, 0.0) })
+    // floor and table top (top at y = -0.02)
+    crate(mut p, kit.vec3(0.0, -1.85, 0.3), kit.vec3(60.0, 0.1, 48.0), FLOOR)
+    crate(mut p, kit.vec3(0.0, -0.27, 0.3), kit.vec3(34.0, 0.5, 17.0), 0xD9A86A)
+    crate(mut p, kit.vec3(0.0, -0.60, 0.3), kit.vec3(32.0, 0.2, 15.5), 0xC28F55)
+    // play mat: pale border under a cream mat
+    crate(mut p, kit.vec3(0.0, -0.045, 0.42), kit.vec3(8.2, 0.05, 5.0), 0xE2C992)
+    crate(mut p, kit.vec3(0.0, -0.035, 0.42), kit.vec3(7.7, 0.05, 4.5), 0xF4E6C4)
+    crate(mut p, kit.vec3(0.0, -0.018, 0.42), kit.vec3(6.9, 0.03, 3.7), 0xFAF0D8)
+    // wall: upper paper, wainscot, rail, soft stripes
+    crate(mut p, kit.vec3(0.0, 4.6, -4.5), kit.vec3(36.0, 9.2, 0.2), 0xE6F0F6)
+    crate(mut p, kit.vec3(0.0, 0.55, -4.42), kit.vec3(36.0, 1.1, 0.12), 0xFBF5E8)
+    crate(mut p, kit.vec3(0.0, 1.16, -4.40), kit.vec3(36.0, 0.12, 0.18), 0xE9DFCB)
+    crate(mut p, kit.vec3(-9.0, 4.9, -4.39), kit.vec3(1.5, 7.4, 0.04), 0xD4E5EF)
+    crate(mut p, kit.vec3(-3.0, 4.9, -4.39), kit.vec3(1.5, 7.4, 0.04), 0xD4E5EF)
+    crate(mut p, kit.vec3(3.0, 4.9, -4.39), kit.vec3(1.5, 7.4, 0.04), 0xD4E5EF)
+    crate(mut p, kit.vec3(9.0, 4.9, -4.39), kit.vec3(1.5, 7.4, 0.04), 0xD4E5EF)
+    // posters: pale frame, coloured picture, little paper corner
+    crate(mut p, kit.vec3(-5.6, 2.25, -4.34), kit.vec3(1.94, 2.32, 0.05), 0xFFFFFF)
+    crate(mut p, kit.vec3(-5.6, 2.25, -4.31), kit.vec3(1.66, 2.02, 0.05), 0xF6C85C)
+    crate(mut p, kit.vec3(-5.85, 2.62, -4.28), kit.vec3(0.55, 0.55, 0.03), 0xFFFFFF)
+    crate(mut p, kit.vec3(2.0, 2.03, -4.34), kit.vec3(1.94, 2.32, 0.05), 0xFFFFFF)
+    crate(mut p, kit.vec3(2.0, 2.03, -4.31), kit.vec3(1.66, 2.02, 0.05), 0xF28CA8)
+    crate(mut p, kit.vec3(1.75, 2.40, -4.28), kit.vec3(0.55, 0.55, 0.03), 0xFFFFFF)
+    // bunting: small flags along the wall
+    crate(mut p, kit.vec3(-2.4, 3.95, -4.30), kit.vec3(0.42, 0.42, 0.05), 0xF28CA8)
+    crate(mut p, kit.vec3(-1.6, 3.86, -4.30), kit.vec3(0.42, 0.42, 0.05), 0xF6C85C)
+    crate(mut p, kit.vec3(-0.8, 3.78, -4.30), kit.vec3(0.42, 0.42, 0.05), 0x42B6D4)
+    crate(mut p, kit.vec3(0.0, 3.74, -4.30), kit.vec3(0.42, 0.42, 0.05), 0x7CC98A)
+    crate(mut p, kit.vec3(0.8, 3.78, -4.30), kit.vec3(0.42, 0.42, 0.05), 0xF28CA8)
+    crate(mut p, kit.vec3(1.6, 3.86, -4.30), kit.vec3(0.42, 0.42, 0.05), 0xF6C85C)
+    crate(mut p, kit.vec3(2.4, 3.95, -4.30), kit.vec3(0.42, 0.42, 0.05), 0x42B6D4)
+    // building blocks left and right of the mat
+    crate(mut p, kit.vec3(-4.55, 0.19, -1.48), kit.vec3(0.42, 0.42, 0.42), 0xEE7FA2)
+    crate(mut p, kit.vec3(-4.52, 0.53, -1.48), kit.vec3(0.32, 0.26, 0.32), 0xF6C85C)
+    crate(mut p, kit.vec3(-4.90, 0.14, -0.96), kit.vec3(0.42, 0.32, 0.42), 0x7CC98A)
+    crate(mut p, kit.vec3(4.56, 0.14, -1.44), kit.vec3(0.42, 0.32, 0.42), 0x42B6D4)
+    crate(mut p, kit.vec3(4.54, 0.42, -1.44), kit.vec3(0.28, 0.24, 0.28), 0xEE7FA2)
+    crate(mut p, kit.vec3(4.86, 0.06, -1.00), kit.vec3(0.30, 0.18, 0.30), 0xF6C85C)
+    // topiary pot by the wall and a pencil and crayon cup on the table
+    crate(mut p, kit.vec3(-4.8, 0.14, -3.3), kit.vec3(0.5, 0.36, 0.5), 0xC97B52)
+    p.add(kit.Thing { shape: .Ball, at: kit.vec3(-4.8, 0.68, -3.3), size: kit.vec3(0.78, 0.78, 0.78), color: kit.rgb(0x5DB275) })
+    crate(mut p, kit.vec3(1.75, 0.02, -2.72), kit.vec3(1.3, 0.09, 0.09), 0xF6C85C)
+    crate(mut p, kit.vec3(1.16, 0.02, -2.72), kit.vec3(0.12, 0.13, 0.13), 0xF28CA8)
+    crate(mut p, kit.vec3(3.2, 0.17, -3.4), kit.vec3(0.36, 0.38, 0.36), 0x4E9ED6)
+    crate(mut p, kit.vec3(3.14, 0.42, -3.4), kit.vec3(0.07, 0.26, 0.07), 0xF28CA8)
+    crate(mut p, kit.vec3(3.24, 0.40, -3.36), kit.vec3(0.07, 0.22, 0.07), 0xF6C85C)
+    // tool pad right of the mat (top at y = 0.04)
+    crate(mut p, kit.vec3(2.15, 0.02, 2.08), kit.vec3(1.26, 0.04, 0.44), 0xE2CBA0)
+    crate(mut p, kit.vec3(2.15, 0.03, 2.08), kit.vec3(1.10, 0.04, 0.30), 0xEDD9B4)
     let _ = g
 }
 
-/// The chosen dino: its seven parts on the mat and the seven screws seated on them.
+/// The chosen dino: its seven parts on the mat and the shared screw seated at each part's seat.
 fn dino(mut p: kit.Picture, g: Play) {
     let yaw = TURN_AROUND + g.turn
     let turn = along_y(yaw)
@@ -227,7 +273,7 @@ fn dino(mut p: kit.Picture, g: Play) {
         // The screw sits in the part's frame at its seat; its own root is the screw-local frame.
         let sp = base.plus(turn.apply(DINO_PART_AT[base_part + part].plus(sd.seat)))
         p.add(kit.Thing {
-            shape: .Model(DINO_SCREW_MODEL[base_part + part])
+            shape: .Model(MODEL_SCREW)
             at: sp
             turn: turn.then(sd.quat)
             casts: true
@@ -236,10 +282,11 @@ fn dino(mut p: kit.Picture, g: Play) {
     }
 }
 
-/// The two tools resting on the stage's tool pad (x 1.51..2.79, z 1.84..2.32, top y 0.03).
-fn tools(mut p: kit.Picture) {
-    p.add(kit.Thing { shape: .Model(TOOL_DRIVER), at: kit.vec3(2.42, 0.04, 2.14), turn: along_y(-0.4) })
-    p.add(kit.Thing { shape: .Model(TOOL_WRENCH), at: kit.vec3(1.86, 0.12, 2.08), turn: along_y(0.5) })
+/// The two tools resting on the tool pad.
+fn tools(mut p: kit.Picture, g: Play) {
+    p.add(kit.Thing { shape: .Model(TOOL_DRIVER), at: kit.vec3(2.42, 0.05, 2.14), turn: along_y(-0.4) })
+    p.add(kit.Thing { shape: .Model(TOOL_WRENCH), at: kit.vec3(1.86, 0.05, 2.08), turn: along_y(0.5) })
+    let _ = g
 }
 
 fn hud(mut p: kit.Picture, g: Play) {

@@ -1,0 +1,264 @@
+{
+ "command": "play",
+ "verdict": "pass",
+ "exit": 0,
+ "problems": [],
+ "plays": [
+  {
+   "play": "plays/pick.play",
+   "verdict": "pass",
+   "steps": 220,
+   "seconds": 3.6666666666666665,
+   "numbers": {
+    "state": "playing",
+    "dino": 8,
+    "name": "Parasaurolophus",
+    "begun": true,
+    "turn": 0.24,
+    "orbit": 0,
+    "hop": 0,
+    "shouting": false,
+    "ticks": 32
+   },
+   "expected": [
+    {
+     "line": 4,
+     "said": "expect state = playing",
+     "ok": true,
+     "got": "playing",
+     "step": 0
+    },
+    {
+     "line": 5,
+     "said": "expect dino = 0",
+     "ok": true,
+     "got": 0,
+     "step": 0
+    },
+    {
+     "line": 6,
+     "said": "expect begun = false",
+     "ok": true,
+     "got": false,
+     "step": 0
+    },
+    {
+     "line": 9,
+     "said": "expect begun = true",
+     "ok": true,
+     "got": true,
+     "step": 32
+    },
+    {
+     "line": 10,
+     "said": "expect dino = 1",
+     "ok": true,
+     "got": 1,
+     "step": 32
+    },
+    {
+     "line": 11,
+     "said": "expect name = T-Rex",
+     "ok": true,
+     "got": "T-Rex",
+     "step": 32
+    },
+    {
+     "line": 14,
+     "said": "expect dino = 2",
+     "ok": true,
+     "got": 2,
+     "step": 64
+    },
+    {
+     "line": 17,
+     "said": "expect dino = 1",
+     "ok": true,
+     "got": 1,
+     "step": 96
+    },
+    {
+     "line": 18,
+     "said": "expect turn < 0.5",
+     "ok": true,
+     "got": 0.24,
+     "step": 96
+    },
+    {
+     "line": 21,
+     "said": "expect shouting = true",
+     "ok": true,
+     "got": true,
+     "step": 107
+    },
+    {
+     "line": 23,
+     "said": "expect shouting = false",
+     "ok": true,
+     "got": false,
+     "step": 187
+    },
+    {
+     "line": 24,
+     "said": "expect hop = 0",
+     "ok": true,
+     "got": 0,
+     "step": 187
+    },
+    {
+     "line": 26,
+     "said": "expect dino = 0",
+     "ok": true,
+     "got": 0,
+     "step": 188
+    },
+    {
+     "line": 27,
+     "said": "expect shouting = false",
+     "ok": true,
+     "got": false,
+     "step": 188
+    },
+    {
+     "line": 30,
+     "said": "expect dino = 8",
+     "ok": true,
+     "got": 8,
+     "step": 220
+    },
+    {
+     "line": 31,
+     "said": "expect name = Parasaurolophus",
+     "ok": true,
+     "got": "Parasaurolophus",
+     "step": 220
+    }
+   ],
+   "memory": {
+    "began": 2293760,
+    "ended": 51445760
+   }
+  },
+  {
+   "play": "plays/trex.play",
+   "verdict": "pass",
+   "steps": 47,
+   "seconds": 0.7833333333333333,
+   "numbers": {
+    "state": "playing",
+    "dino": 1,
+    "name": "T-Rex",
+    "begun": true,
+    "turn": 0.3525,
+    "orbit": 0,
+    "hop": 0,
+    "shouting": false,
+    "ticks": 47
+   },
+   "expected": [
+    {
+     "line": 3,
+     "said": "expect dino = 1",
+     "ok": true,
+     "got": 1,
+     "step": 47
+    }
+   ],
+   "memory": {
+    "began": 2293760,
+    "ended": 51445760
+   }
+  },
+  {
+   "play": "plays/brachio.play",
+   "verdict": "pass",
+   "steps": 64,
+   "seconds": 1.0666666666666667,
+   "numbers": {
+    "state": "playing",
+    "dino": 2,
+    "name": "Brachiosaurus",
+    "begun": true,
+    "turn": 0.315,
+    "orbit": 0,
+    "hop": 0,
+    "shouting": false,
+    "ticks": 64
+   },
+   "expected": [
+    {
+     "line": 5,
+     "said": "expect dino = 2",
+     "ok": true,
+     "got": 2,
+     "step": 64
+    }
+   ],
+   "memory": {
+    "began": 2293760,
+    "ended": 51445760
+   }
+  },
+  {
+   "play": "plays/mega.play",
+   "verdict": "pass",
+   "steps": 127,
+   "seconds": 2.1166666666666667,
+   "numbers": {
+    "state": "playing",
+    "dino": 6,
+    "name": "Megalodon",
+    "begun": true,
+    "turn": 0.315,
+    "orbit": 0,
+    "hop": 0,
+    "shouting": false,
+    "ticks": 127
+   },
+   "expected": [
+    {
+     "line": 13,
+     "said": "expect dino = 6",
+     "ok": true,
+     "got": 6,
+     "step": 127
+    }
+   ],
+   "memory": {
+    "began": 2293760,
+    "ended": 51445760
+   }
+  },
+  {
+   "play": "plays/para.play",
+   "verdict": "pass",
+   "steps": 47,
+   "seconds": 0.7833333333333333,
+   "numbers": {
+    "state": "playing",
+    "dino": 8,
+    "name": "Parasaurolophus",
+    "begun": true,
+    "turn": 0.3525,
+    "orbit": 0,
+    "hop": 0,
+    "shouting": false,
+    "ticks": 47
+   },
+   "expected": [
+    {
+     "line": 3,
+     "said": "expect dino = 8",
+     "ok": true,
+     "got": 8,
+     "step": 47
+    }
+   ],
+   "memory": {
+    "began": 2293760,
+    "ended": 51445760
+   }
+  }
+ ]
+}
+
