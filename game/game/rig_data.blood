@@ -21,6 +21,11 @@ pub const MODEL_BUNTING: u32 = 18
 pub const MODEL_BLOCKS: u32 = 19
 pub const MODEL_BLOCK_LOW: u32 = 20
 pub const MODEL_TOOLPAD: u32 = 21
+pub const MODEL_N_ARCH: u32 = 22
+pub const MODEL_N_SIGN: u32 = 23
+pub const MODEL_N_DOCK: u32 = 24
+pub const MODEL_N_LOG: u32 = 25
+pub const MODEL_N_ROCK: u32 = 26
 
 @derive(Copy)
 pub struct ScrewDef {
@@ -33,7 +38,7 @@ pub struct ScrewDef {
 }
 
 // [dino * 7 + part], part 0..6 = Body, Head, Tail, LegFL, LegFR, LegBL, LegBR
-pub const DINO_PART_MODEL: [u32; 63] = [0, 1, 2, 3, 4, 5, 6, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77]
+pub const DINO_PART_MODEL: [u32; 63] = [0, 1, 2, 3, 4, 5, 6, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82]
 pub const DINO_PART_AT: [kit.Vec3; 63] = [
     kit.vec3(0.000000, 0.000000, 0.000000),
     kit.vec3(0.000000, 0.700000, -0.430000),
@@ -328,92 +333,100 @@ pub fn add_models(move a: kit.About) -> kit.About {
         .model("playroom_block_low.glb")
         .model("playroom_toolpad.glb")
     a = a
+        .model("nature_arch.glb")
+        .model("nature_signpost.glb")
+    a = a
+        .model("nature_dock.glb")
+        .model("nature_log.glb")
+    a = a
+        .model("nature_rock.glb")
         .model("dinos/trex/body.glb")
+    a = a
         .model("dinos/trex/head.glb")
-    a = a
         .model("dinos/trex/tail.glb")
+    a = a
         .model("dinos/trex/leg_fl.glb")
-    a = a
         .model("dinos/trex/leg_fr.glb")
+    a = a
         .model("dinos/trex/leg_bl.glb")
-    a = a
         .model("dinos/trex/leg_br.glb")
+    a = a
         .model("dinos/brachio/body.glb")
-    a = a
         .model("dinos/brachio/head.glb")
+    a = a
         .model("dinos/brachio/tail.glb")
-    a = a
         .model("dinos/brachio/leg_fl.glb")
+    a = a
         .model("dinos/brachio/leg_fr.glb")
-    a = a
         .model("dinos/brachio/leg_bl.glb")
+    a = a
         .model("dinos/brachio/leg_br.glb")
-    a = a
         .model("dinos/steg/body.glb")
+    a = a
         .model("dinos/steg/head.glb")
-    a = a
         .model("dinos/steg/tail.glb")
+    a = a
         .model("dinos/steg/leg_fl.glb")
-    a = a
         .model("dinos/steg/leg_fr.glb")
+    a = a
         .model("dinos/steg/leg_bl.glb")
-    a = a
         .model("dinos/steg/leg_br.glb")
+    a = a
         .model("dinos/ptero/body.glb")
-    a = a
         .model("dinos/ptero/head.glb")
+    a = a
         .model("dinos/ptero/tail.glb")
-    a = a
         .model("dinos/ptero/leg_fl.glb")
+    a = a
         .model("dinos/ptero/leg_fr.glb")
-    a = a
         .model("dinos/ptero/leg_bl.glb")
+    a = a
         .model("dinos/ptero/leg_br.glb")
-    a = a
         .model("dinos/sarc/body.glb")
+    a = a
         .model("dinos/sarc/head.glb")
-    a = a
         .model("dinos/sarc/tail.glb")
+    a = a
         .model("dinos/sarc/leg_fl.glb")
-    a = a
         .model("dinos/sarc/leg_fr.glb")
+    a = a
         .model("dinos/sarc/leg_bl.glb")
-    a = a
         .model("dinos/sarc/leg_br.glb")
+    a = a
         .model("dinos/mega/body.glb")
-    a = a
         .model("dinos/mega/head.glb")
+    a = a
         .model("dinos/mega/tail.glb")
-    a = a
         .model("dinos/mega/leg_fl.glb")
+    a = a
         .model("dinos/mega/leg_fr.glb")
-    a = a
         .model("dinos/mega/leg_bl.glb")
+    a = a
         .model("dinos/mega/leg_br.glb")
-    a = a
         .model("dinos/anky/body.glb")
+    a = a
         .model("dinos/anky/head.glb")
-    a = a
         .model("dinos/anky/tail.glb")
+    a = a
         .model("dinos/anky/leg_fl.glb")
-    a = a
         .model("dinos/anky/leg_fr.glb")
+    a = a
         .model("dinos/anky/leg_bl.glb")
-    a = a
         .model("dinos/anky/leg_br.glb")
+    a = a
         .model("dinos/para/body.glb")
-    a = a
         .model("dinos/para/head.glb")
+    a = a
         .model("dinos/para/tail.glb")
-    a = a
         .model("dinos/para/leg_fl.glb")
-        .model("dinos/para/leg_fr.glb")
     a = a
+        .model("dinos/para/leg_fr.glb")
         .model("dinos/para/leg_bl.glb")
+    a = a
         .model("dinos/para/leg_br.glb")
     a = a.later(MAY_COME_LATER)
     a
 }
 
 // The models that may arrive while one plays: every dino after Triceratops and the build-table props (Trike parts, screw, tools, pick-screen playroom props are eager).
-pub const MAY_COME_LATER: [str; 59] = ["playroom_blocks.glb", "playroom_block_low.glb", "playroom_toolpad.glb", "dinos/trex/body.glb", "dinos/trex/head.glb", "dinos/trex/tail.glb", "dinos/trex/leg_fl.glb", "dinos/trex/leg_fr.glb", "dinos/trex/leg_bl.glb", "dinos/trex/leg_br.glb", "dinos/brachio/body.glb", "dinos/brachio/head.glb", "dinos/brachio/tail.glb", "dinos/brachio/leg_fl.glb", "dinos/brachio/leg_fr.glb", "dinos/brachio/leg_bl.glb", "dinos/brachio/leg_br.glb", "dinos/steg/body.glb", "dinos/steg/head.glb", "dinos/steg/tail.glb", "dinos/steg/leg_fl.glb", "dinos/steg/leg_fr.glb", "dinos/steg/leg_bl.glb", "dinos/steg/leg_br.glb", "dinos/ptero/body.glb", "dinos/ptero/head.glb", "dinos/ptero/tail.glb", "dinos/ptero/leg_fl.glb", "dinos/ptero/leg_fr.glb", "dinos/ptero/leg_bl.glb", "dinos/ptero/leg_br.glb", "dinos/sarc/body.glb", "dinos/sarc/head.glb", "dinos/sarc/tail.glb", "dinos/sarc/leg_fl.glb", "dinos/sarc/leg_fr.glb", "dinos/sarc/leg_bl.glb", "dinos/sarc/leg_br.glb", "dinos/mega/body.glb", "dinos/mega/head.glb", "dinos/mega/tail.glb", "dinos/mega/leg_fl.glb", "dinos/mega/leg_fr.glb", "dinos/mega/leg_bl.glb", "dinos/mega/leg_br.glb", "dinos/anky/body.glb", "dinos/anky/head.glb", "dinos/anky/tail.glb", "dinos/anky/leg_fl.glb", "dinos/anky/leg_fr.glb", "dinos/anky/leg_bl.glb", "dinos/anky/leg_br.glb", "dinos/para/body.glb", "dinos/para/head.glb", "dinos/para/tail.glb", "dinos/para/leg_fl.glb", "dinos/para/leg_fr.glb", "dinos/para/leg_bl.glb", "dinos/para/leg_br.glb"]
+pub const MAY_COME_LATER: [str; 64] = ["playroom_blocks.glb", "playroom_block_low.glb", "playroom_toolpad.glb", "nature_arch.glb", "nature_signpost.glb", "nature_dock.glb", "nature_log.glb", "nature_rock.glb", "dinos/trex/body.glb", "dinos/trex/head.glb", "dinos/trex/tail.glb", "dinos/trex/leg_fl.glb", "dinos/trex/leg_fr.glb", "dinos/trex/leg_bl.glb", "dinos/trex/leg_br.glb", "dinos/brachio/body.glb", "dinos/brachio/head.glb", "dinos/brachio/tail.glb", "dinos/brachio/leg_fl.glb", "dinos/brachio/leg_fr.glb", "dinos/brachio/leg_bl.glb", "dinos/brachio/leg_br.glb", "dinos/steg/body.glb", "dinos/steg/head.glb", "dinos/steg/tail.glb", "dinos/steg/leg_fl.glb", "dinos/steg/leg_fr.glb", "dinos/steg/leg_bl.glb", "dinos/steg/leg_br.glb", "dinos/ptero/body.glb", "dinos/ptero/head.glb", "dinos/ptero/tail.glb", "dinos/ptero/leg_fl.glb", "dinos/ptero/leg_fr.glb", "dinos/ptero/leg_bl.glb", "dinos/ptero/leg_br.glb", "dinos/sarc/body.glb", "dinos/sarc/head.glb", "dinos/sarc/tail.glb", "dinos/sarc/leg_fl.glb", "dinos/sarc/leg_fr.glb", "dinos/sarc/leg_bl.glb", "dinos/sarc/leg_br.glb", "dinos/mega/body.glb", "dinos/mega/head.glb", "dinos/mega/tail.glb", "dinos/mega/leg_fl.glb", "dinos/mega/leg_fr.glb", "dinos/mega/leg_bl.glb", "dinos/mega/leg_br.glb", "dinos/anky/body.glb", "dinos/anky/head.glb", "dinos/anky/tail.glb", "dinos/anky/leg_fl.glb", "dinos/anky/leg_fr.glb", "dinos/anky/leg_bl.glb", "dinos/anky/leg_br.glb", "dinos/para/body.glb", "dinos/para/head.glb", "dinos/para/tail.glb", "dinos/para/leg_fl.glb", "dinos/para/leg_fr.glb", "dinos/para/leg_bl.glb", "dinos/para/leg_br.glb"]

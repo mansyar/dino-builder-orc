@@ -1,0 +1,109 @@
+namespace models
+
+/// A little wooden landing stage: eight planks on two stringers, four posts and a rope rail.
+/// Local Z runs out over the water, X across the planks, origin on deck level (y=0 is the water line).
+@derive(Copy)
+pub struct NatureDock {}
+
+const DOCK_PLANK_HALF_Z: f32 = 0.252
+const DOCK_STEP: f32 = 0.575
+const DOCK_Z0: f32 = -2.0125
+
+priv fn dock_plank_z(k: u32) -> f32 { DOCK_Z0 + k.to_f32() * DOCK_STEP }
+
+priv fn dock_plank(p: carve.V3, k: u32) -> f32 {
+    let xh = 1.08 + if k % 2u32 == 0u32 { 0.015 } else { -0.010 }
+    let yc = 0.270 + if k % 3u32 == 0u32 { 0.010 } else { 0.0 }
+    carve.sdf_round_box(p.sub(carve.at3(0.0, yc, dock_plank_z(k))), carve.at3(xh, 0.045, DOCK_PLANK_HALF_Z), 0.028)
+}
+
+priv fn dock_planks(p: carve.V3) -> f32 {
+    let d = dock_plank(p, 0u32)
+    for k in 1..8u32 { d = carve.sdf_smin_cubic(d, dock_plank(p, k), 0.012) }
+    d
+}
+
+priv fn dock_frame(p: carve.V3) -> f32 {
+    let q = carve.at3(p.x.abs(), p.y, p.z)
+    // stringers under the deck
+    let d = carve.sdf_round_box(q.sub(carve.at3(0.72, 0.19, 0.0)), carve.at3(0.07, 0.07, 2.28), 0.03)
+    // posts: long at the lake end, shorter at the near end
+    let post_a = carve.sdf_capsule(q, carve.at3(1.02, -0.38, -2.16), carve.at3(1.02, 0.56, -2.16), 0.105)
+    let post_b = carve.sdf_capsule(q, carve.at3(1.02, -0.38, 1.92), carve.at3(1.02, 0.50, 1.92), 0.105)
+    d = carve.sdf_smin_cubic(d, post_a, 0.03)
+    d = carve.sdf_smin_cubic(d, post_b, 0.03)
+    d
+}
+
+priv fn dock_rope(p: carve.V3) -> f32 {
+    let q = carve.at3(p.x.abs(), p.y, p.z)
+    let d = carve.sdf_torus(q.sub(carve.at3(1.02, 0.47, -2.16)), 0.135, 0.030)
+    d = carve.sdf_smin_cubic(d, carve.sdf_torus(q.sub(carve.at3(1.02, 0.42, 1.92)), 0.135, 0.030), 0.02)
+    // a slung rope between the two row-end posts and one across the far end
+    d = carve.sdf_smin_cubic(d, carve.sdf_capsule(p, carve.at3(1.02, 0.48, -2.16), carve.at3(1.02, 0.40, -0.10), 0.024), 0.02)
+    d = carve.sdf_smin_cubic(d, carve.sdf_capsule(p, carve.at3(1.02, 0.40, -0.10), carve.at3(1.02, 0.43, 1.92), 0.024), 0.02)
+    let a = carve.at3(-1.02, 0.48, -2.16)
+    let b = carve.at3(1.02, 0.48, -2.16)
+    let mid = carve.at3(0.0, 0.40, -2.16)
+    d = carve.sdf_smin_cubic(d, carve.sdf_capsule(p, a, mid, 0.024), 0.02)
+    d = carve.sdf_smin_cubic(d, carve.sdf_capsule(p, mid, b, 0.024), 0.02)
+    d
+}
+
+impl carve.Shape for NatureDock {
+    fn room(f: Self) -> (carve.V3, carve.V3) { (carve.at3(-1.30, -0.52, -2.44), carve.at3(1.30, 0.72, 2.40)) }
+    fn grain(f: Self) -> f32 { 0.006 }
+    fn body(f: Self, p: carve.V3) -> f32 {
+        let deck = dock_planks(p)
+        let frame = dock_frame(p)
+        let rope = dock_rope(p)
+        carve.low(carve.sdf_smin_cubic(deck, frame, 0.01), rope)
+    }
+    fn dist(f: Self, p: carve.V3) -> f32 {
+        let grain = (p.y * 170.0 + 2.4 * (p.x * 6.0 + p.z * 3.0).sin()).sin()
+        let n = carve.Noise { seed: 12 }.perlin3(p.x * 30.0, p.y * 14.0, p.z * 30.0).value
+        let twist = (p.z * 130.0 + p.y * 90.0).sin()
+        0.0012 * grain + 0.0015 * n + 0.0006 * twist
+    }
+    fn paint(f: Self, at: carve.Place) -> carve.Paint {
+        let p = at.p
+        let wood_a = carve.V3.srgb(198u8, 142u8, 92u8)
+        let wood_b = carve.V3.srgb(182u8, 124u8, 78u8)
+        let wood_dark = carve.V3.srgb(144u8, 98u8, 62u8)
+        let wet = carve.V3.srgb(96u8, 88u8, 72u8)
+        let algae = carve.V3.srgb(84u8, 108u8, 76u8)
+        let rope = carve.V3.srgb(224u8, 198u8, 150u8)
+        let gap = carve.V3.srgb(92u8, 66u8, 46u8)
+        let g = (p.y * 170.0 + 2.4 * (p.x * 6.0 + p.z * 3.0).sin()).sin()
+        // rope first: thin cylinders high up and close to the posts
+        let near_rope = (p.y > 0.36 && p.y < 0.56) && (p.x.abs() > 0.80) && (p.z > -2.30) && ((p.y > 0.46 && p.z < -1.9) || (p.y > 0.40 && p.z > 1.7) || p.z < -2.05);
+        if near_rope && at.n.y < 0.7 && (p.y < 0.55) && ((p.y - 0.47).abs() < 0.09 || p.z < -2.05) && (p.x.abs() > 0.60 || p.z < -2.05) {
+            let tw = (p.x * 190.0 + p.z * 130.0 + p.y * 190.0).sin();
+            let c = carve.blend(carve.V3.srgb(170u8, 142u8, 100u8), rope, 0.5 + 0.5 * tw);
+            return carve.Paint { color: c, rough: 0.9, metal: 0.0 }
+        }
+        if p.y > 0.20 && at.n.y > 0.35 {
+            // deck: plank boards with dark gaps, nails near each stringer and worn pale middles
+            let kk = ((p.z - DOCK_Z0) / DOCK_STEP).floor().clamp(0.0, 7.0)
+            let k = kk.to_u32()
+            let zc = dock_plank_z(k)
+            let dz = (p.z - zc).abs()
+            if dz > 0.232 { return carve.Paint { color: gap, rough: 0.92, metal: 0.0 } }
+            let c = carve.blend(wood_b, wood_a, carve.ramp(0.0, 1.0, 0.5 + 0.25 * g + 0.3 * (k.to_f32() * 0.37).sin()))
+            let midworn = carve.held(p.x.abs(), 0.0, 0.75) * 0.35
+            c = carve.blend(c, carve.V3.srgb(216u8, 168u8, 112u8), midworn * (0.5 + 0.5 * g))
+            let dn = ((p.x.abs() - 0.72).pow(2.0) + (p.z - zc).pow(2.0)).sqrt()
+            if dn < 0.022 { c = carve.V3.srgb(70u8, 68u8, 66u8) }
+            // weathered edges darken
+            c = carve.blend(c, carve.V3.srgb(128u8, 88u8, 58u8), carve.held(at.edge, 0.1, 0.4) * 0.4)
+            return carve.Paint { color: c, rough: 0.78, metal: 0.0 }
+        }
+        // posts and stringers: dry wood above the waterline, dark and mossy below it
+        let c = carve.blend(wood_dark, carve.V3.srgb(108u8, 74u8, 46u8), carve.ramp(0.0, 1.0, 0.5 - 0.3 * g))
+        let under = carve.ramp(0.42, 0.16, p.y)
+        c = carve.blend(c, wet, under * 0.75)
+        let moss = carve.held(0.5 + 0.5 * carve.Noise { seed: 6 }.perlin3(p.x * 5.0, p.y * 8.0, p.z * 5.0).value, 0.15, 0.55) * carve.ramp(0.52, 0.30, p.y)
+        c = carve.blend(c, algae, moss * 0.8)
+        carve.Paint { color: c, rough: 0.84, metal: 0.0 }
+    }
+}

@@ -1,0 +1,67 @@
+namespace models
+
+/// A mossy stone arch, two stacked pillars and seven wedge stones over them.
+/// Local X runs across the arch (pillars at +-2 m), Y is up, origin on the ground.
+@derive(Copy)
+pub struct NatureArch {}
+
+priv fn arch_pillar(p: carve.V3) -> f32 {
+    let q = carve.at3(p.x.abs(), p.y, p.z)
+    let d = carve.sdf_round_box(q.sub(carve.at3(2.05, 0.11, 0.0)), carve.at3(0.70, 0.12, 0.62), 0.08)
+    d = carve.sdf_smin_cubic(d, carve.sdf_round_box(q.sub(carve.at3(2.05, 0.46, 0.0)), carve.at3(0.60, 0.44, 0.54), 0.14), 0.03)
+    d = carve.sdf_smin_cubic(d, carve.sdf_round_box(q.sub(carve.at3(2.02, 1.30, 0.0)), carve.at3(0.52, 0.42, 0.46), 0.12), 0.03)
+    d = carve.sdf_smin_cubic(d, carve.sdf_round_box(q.sub(carve.at3(2.02, 2.06, 0.0)), carve.at3(0.57, 0.24, 0.50), 0.10), 0.03)
+    d
+}
+
+priv fn arch_wedge(p: carve.V3, k: u32) -> f32 {
+    let a = 0.26 + k.to_f32() * 0.5236
+    let cx = a.cos() * 1.93
+    let cy = 2.26 + a.sin() * 1.44
+    let dx = p.x - cx
+    let dy = p.y - cy
+    // long axis of the wedge follows the curve
+    let u = -dx * a.sin() + dy * a.cos()
+    let v = dx * a.cos() + dy * a.sin()
+    let w = if k == 3u32 { carve.at3(0.41, 0.47, 0.46) } else { carve.at3(0.34, 0.40, 0.42) }
+    carve.sdf_round_box(carve.at3(u, v, p.z), w, 0.10)
+}
+
+priv fn arch_wedges(p: carve.V3) -> f32 {
+    let d = arch_wedge(p, 0u32)
+    for k in 1..7u32 { d = carve.sdf_smin_cubic(d, arch_wedge(p, k), 0.025) }
+    d
+}
+
+impl carve.Shape for NatureArch {
+    fn room(f: Self) -> (carve.V3, carve.V3) { (carve.at3(-3.0, -0.05, -0.8), carve.at3(3.0, 4.32, 0.8)) }
+    fn grain(f: Self) -> f32 { 0.008 }
+    fn body(f: Self, p: carve.V3) -> f32 {
+        carve.sdf_smin_cubic(arch_pillar(p), arch_wedges(p), 0.03)
+    }
+    fn dist(f: Self, p: carve.V3) -> f32 {
+        let n = carve.Noise { seed: 5 }.perlin3(p.x * 14.0, p.y * 18.0, p.z * 14.0).value
+        let fine = carve.Noise { seed: 9 }.perlin3(p.x * 70.0, p.y * 70.0, p.z * 70.0).value
+        let strata = (p.y * 26.0 + p.x * 4.0).sin()
+        0.0035 * n + 0.0012 * fine + 0.0010 * strata
+    }
+    fn paint(f: Self, at: carve.Place) -> carve.Paint {
+        let p = at.p
+        let n = carve.Noise { seed: 3 }.perlin3(p.x * 0.8, p.y * 0.9, p.z * 0.8).value
+        let fine = carve.Noise { seed: 8 }.perlin3(p.x * 4.5, p.y * 4.5, p.z * 4.5).value
+        let stone_a = carve.V3.srgb(172u8, 168u8, 156u8)
+        let stone_b = carve.V3.srgb(146u8, 144u8, 136u8)
+        let moss = carve.V3.srgb(104u8, 148u8, 84u8)
+        let light = carve.V3.srgb(188u8, 186u8, 176u8)
+        let c = carve.blend(stone_b, stone_a, carve.ramp(0.0, 1.0, 0.5 + 0.55 * n + 0.25 * fine))
+        // sun-bleached tops and a pale rub along edges
+        c = carve.blend(c, light, carve.held(at.n.y, 0.35, 0.9) * 0.45)
+        c = carve.blend(c, light, carve.held(at.edge, 0.05, 0.35) * 0.35)
+        // moss creeps over the top and down the shaded side
+        let wet = carve.held(at.n.y, 0.05, 0.75) * carve.held(0.5 + 0.5 * n + 0.3 * (p.x * 0.7 + p.z * 0.6).sin(), 0.42, 0.72)
+        c = carve.blend(c, moss, wet * 0.78)
+        let under = carve.held(-at.n.y, 0.1, 0.7)
+        c = carve.blend(c, carve.V3.srgb(112u8, 112u8, 106u8), under * 0.4)
+        carve.Paint { color: c, rough: 0.86, metal: 0.0 }
+    }
+}

@@ -849,6 +849,16 @@ fn update_creatures(mut g: Play, mut s: kit.Sound, dt: f32) {
                 c.move_t = 0.55
             }
         }
+        // little puffs of dust kicked up behind walking land creatures
+        if !c.in_water && c.kind != KIND_WATER && c.kind != KIND_AIR && c.speed > 0.30 {
+            c.move_t -= dt
+            if c.move_t <= 0.0 {
+                c.move_t = 0.42
+                let hy = ground_h(c.x, c.z)
+                let back = kit.AHEAD.turned(c.yaw).times(-0.5 - 0.5 * C_SCALE[id])
+                add_puff(mut g, c.x + back.x, hy + 0.07, c.z + back.z, PUFF_DUST)
+            }
+        }
 
         // smooth the head look and grazing dip (kept in the state so drawing stays pure)
         let close = dist < 13.0
@@ -1068,6 +1078,7 @@ fn collect_star(mut g: Play, mut s: kit.Sound, i: u32) {
     let sy = star_y(g, i)
     let sz = g.hab.star_z[i]
     heart_burst(mut g, sx, sy, sz, 10u32, 1.0)
+    add_puff(mut g, sx, sy, sz, PUFF_SPARK)
     s.play(.Own(S_CHIME), kit.How { loud: 0.7, pitch: 0.95 + total.to_f32() * 0.035, at: .Some(kit.vec3(sx, sy, sz)), reach: 35.0 })
     if total >= 12 {
         say(mut g, TOAST_ALLSTARS, 0u32, 2.8)
@@ -1384,6 +1395,20 @@ fn draw_creature(mut p: kit.Picture, g: Play, c: Creature) {
 }
 
 pub fn draw_life(mut p: kit.Picture, g: Play) {
+    // soft contact shadows: one cheap painted disc on the ground under every dino
+    for i in 0..g.mobs.len() {
+        let c = g.mobs[i]
+        if c.kind == KIND_WATER { continue }
+        let id = c.id.to_u64()
+        let body = C_BODY[id]
+        let rad = (if body > 0.0 { body } else { 0.72 }) * C_SCALE[id] * 0.62
+        let gy = ground_h(c.x, c.z)
+        if c.kind == KIND_AIR {
+            p.add(kit.Thing { shape: .Own(M_SHADOW), at: kit.vec3(c.x, gy + 0.035, c.z), size: kit.vec3(rad * 0.9, 1.0, rad * 0.74), casts: false, rough: 1.0 })
+        } else {
+            p.add(kit.Thing { shape: .Own(M_SHADOW), at: kit.vec3(c.x, gy + 0.035, c.z), size: kit.vec3(rad, 1.0, rad * 0.82), casts: false, rough: 1.0 })
+        }
+    }
     for i in 0..g.mobs.len() {
         draw_creature(mut p, g, g.mobs[i])
     }
@@ -1391,4 +1416,13 @@ pub fn draw_life(mut p: kit.Picture, g: Play) {
     draw_foods(mut p, g)
     draw_ball(mut p, g)
     draw_hearts(mut p, g)
+    // short bursts: dust puffs from feet and gold sparks when a star is picked up
+    for i in 0..PUFF_N {
+        let pf = g.hab.puffs[i]
+        if pf.kind == PUFF_DUST && pf.age < 0.95 {
+            p.burst(g.seed, "dust", kit.vec3(pf.x, pf.y, pf.z), pf.age, kit.Burst { look: .Dust, count: 5u32, speed: 0.55, life: 0.95, size: 0.14, color: kit.rgb(0xEADDBF), bright: 0.5, falls: -0.25, way: kit.UP, spread: 0.65 })
+        } else if pf.kind == PUFF_SPARK && pf.age < 0.55 {
+            p.burst(g.seed, "spark", kit.vec3(pf.x, pf.y, pf.z), pf.age, kit.Burst { look: .Spark, count: 14u32, speed: 2.8, life: 0.55, size: 0.06, color: kit.rgb(0xFFE46B), bright: 5.0, falls: 2.2, way: kit.UP, spread: 1.0 })
+        }
+    }
 }

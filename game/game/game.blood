@@ -364,7 +364,7 @@ impl kit.Game for Play {
             .saves("dino-builder", 1)
     }
 
-    fn meshes(_level: u32) -> Vec<kit.Mesh> { build_valley_meshes() }
+    fn meshes(level: u32) -> Vec<kit.Mesh> { build_valley_meshes(level) }
     fn scenes() -> Vec<str> { ["album_demo", "album_locked", "built_demo", "hab_spawn", "hab_lake", "hab_swim", "hab_under", "hab_forest", "hab_arch", "hab_mobs", "hab_fresh"] }
     fn scene(mut g: Self, name: str) {
         if name == "album_demo" { album_demo(mut g) }

@@ -1,0 +1,17 @@
+{
+ "command": "make-all",
+ "draft": false,
+ "count": 1,
+ "failed": 0,
+ "results": [
+  {
+   "name": "nature_dock",
+   "ok": true,
+   "exit": 0,
+   "seconds": 13.8,
+   "triangles": 1800,
+   "bytes": null,
+   "problems": []
+  }
+ ]
+}

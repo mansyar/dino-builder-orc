@@ -1,0 +1,101 @@
+[
+  {
+    "shot": "q3-hab_spawn.png",
+    "scene": "hab_spawn",
+    "verdict": "pass",
+    "draws": 119,
+    "triangles": 954774,
+    "thingsSeen": 97,
+    "thingsTotal": 149
+  },
+  {
+    "shot": "q3-hab_lake.png",
+    "scene": "hab_lake",
+    "verdict": "pass",
+    "draws": 84,
+    "triangles": 646594,
+    "thingsSeen": 33,
+    "thingsTotal": 155
+  },
+  {
+    "shot": "q3-hab_arch.png",
+    "scene": "hab_arch",
+    "verdict": "pass",
+    "draws": 76,
+    "triangles": 522066,
+    "thingsSeen": 25,
+    "thingsTotal": 155
+  },
+  {
+    "shot": "q3-hab_forest.png",
+    "scene": "hab_forest",
+    "verdict": "pass",
+    "draws": 73,
+    "triangles": 524210,
+    "thingsSeen": 25,
+    "thingsTotal": 155
+  },
+  {
+    "shot": "q3-hab_swim.png",
+    "scene": "hab_swim",
+    "verdict": "pass",
+    "draws": 63,
+    "triangles": 435456,
+    "thingsSeen": 20,
+    "thingsTotal": 149
+  },
+  {
+    "shot": "q3-hab_under.png",
+    "scene": "hab_under",
+    "verdict": "pass",
+    "draws": 54,
+    "triangles": 346729,
+    "thingsSeen": 10,
+    "thingsTotal": 149
+  },
+  {
+    "shot": "q3-hab_mobs.png",
+    "scene": "hab_mobs",
+    "verdict": "pass",
+    "draws": 264,
+    "triangles": 2624672,
+    "thingsSeen": 135,
+    "thingsTotal": 253
+  },
+  {
+    "shot": "q3-photo-polaroid.png",
+    "scene": "plays\\photo.play --at 0.36s",
+    "verdict": "pass",
+    "draws": 119,
+    "triangles": 947958,
+    "thingsSeen": 93,
+    "thingsTotal": 149
+  },
+  {
+    "shot": "q3-photo-book.png",
+    "scene": "plays\\photo.play --at 1.30s",
+    "verdict": "pass",
+    "draws": 119,
+    "triangles": 947958,
+    "thingsSeen": 93,
+    "thingsTotal": 149
+  },
+  {
+    "shot": "q3-life-fetch.png",
+    "scene": "plays\\life.play --at 6.2s",
+    "verdict": "pass",
+    "draws": 243,
+    "triangles": 2372610,
+    "thingsSeen": 101,
+    "thingsTotal": 255
+  },
+  {
+    "shot": "q3-life-star.png",
+    "scene": "plays\\pack.play --at 3.5s",
+    "verdict": "pass",
+    "draws": 172,
+    "triangles": 1667022,
+    "thingsSeen": 74,
+    "thingsTotal": 251
+  }
+]

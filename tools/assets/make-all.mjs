@@ -37,6 +37,11 @@ function budget(name) {
   if (/_(body|head|tail)$/.test(name)) return { triangles: '15000', size: '1024' }
   if (/_leg_/.test(name)) return { triangles: '9000', size: '512' }
   if (name === 'screw') return { triangles: '3000', size: '256' }
+  if (name === 'nature_arch') return { triangles: '2600', size: '512' }
+  if (name === 'nature_signpost') return { triangles: '2000', size: '512' }
+  if (name === 'nature_dock') return { triangles: '1800', size: '512' }
+  if (name === 'nature_log') return { triangles: '1800', size: '512' }
+  if (name === 'nature_rock') return { triangles: '1000', size: '512' }
   if (name === 'playroom_mat') return { triangles: '6000', size: '1024' }
   if (name === 'playroom_plant') return { triangles: '4000', size: '512' }
   if (name === 'playroom_cup') return { triangles: '3000', size: '512' }

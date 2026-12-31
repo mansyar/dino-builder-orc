@@ -1,0 +1,85 @@
+namespace models
+
+/// A wooden wayfinder post with two painted arrow boards pointing opposite ways.
+/// Origin at the foot of the post, boards face +Z, Y up.
+@derive(Copy)
+pub struct NatureSignpost {}
+
+priv fn sign_board1(p: carve.V3) -> f32 {
+    let q = carve.turned(p.sub(carve.at3(0.30, 1.45, 0.10)), 0.0)
+    let a = carve.sdf_round_box(q, carve.at3(0.60, 0.155, 0.034), 0.03)
+    let tip = carve.sdf_ellipsoid(q.sub(carve.at3(0.60, 0.0, 0.0)), carve.at3(0.17, 0.155, 0.034))
+    carve.sdf_smin_cubic(a, tip, 0.012)
+}
+
+priv fn sign_board2(p: carve.V3) -> f32 {
+    let q = carve.turned(p.sub(carve.at3(-0.16, 1.07, 0.105)), -0.26)
+    let a = carve.sdf_round_box(q, carve.at3(0.46, 0.13, 0.030), 0.028)
+    let tip = carve.sdf_ellipsoid(q.sub(carve.at3(-0.46, 0.0, 0.0)), carve.at3(0.15, 0.13, 0.030))
+    carve.sdf_smin_cubic(a, tip, 0.012)
+}
+
+priv fn sign_post(p: carve.V3) -> f32 {
+    let q = carve.at3(p.x.abs(), p.y, p.z.abs())
+    let d = carve.sdf_capsule(q, carve.at3(0.0, 0.02, 0.0), carve.at3(0.0, 1.70, 0.0), 0.082)
+    d = carve.sdf_smin_cubic(d, carve.sdf_sphere(q.sub(carve.at3(0.0, 1.74, 0.0)), 0.098), 0.02)
+    d = carve.sdf_smin_cubic(d, carve.sdf_ellipsoid(q.sub(carve.at3(0.0, 0.08, 0.0)), carve.at3(0.14, 0.10, 0.14)), 0.04)
+    d
+}
+
+impl carve.Shape for NatureSignpost {
+    fn room(f: Self) -> (carve.V3, carve.V3) { (carve.at3(-0.96, -0.10, -0.25), carve.at3(1.15, 1.94, 0.30)) }
+    fn grain(f: Self) -> f32 { 0.005 }
+    fn body(f: Self, p: carve.V3) -> f32 {
+        carve.low(carve.low(sign_post(p), sign_board1(p)), sign_board2(p))
+    }
+    fn dist(f: Self, p: carve.V3) -> f32 {
+        // long wood grain along the boards and the post, with a few checks
+        let gx = (p.y * 150.0 + 2.2 * (p.x * 7.0).sin()
+            + 1.4 * (p.x * 17.0 + p.z * 23.0).sin()).sin()
+        let n = carve.Noise { seed: 4 }.perlin3(p.x * 35.0, p.y * 12.0, p.z * 35.0).value
+        0.0011 * gx + 0.0016 * n
+    }
+    fn paint(f: Self, at: carve.Place) -> carve.Paint {
+        let p = at.p
+        let post = carve.V3.srgb(146u8, 100u8, 64u8)
+        let post_d = carve.V3.srgb(112u8, 76u8, 48u8)
+        let warm1 = carve.V3.srgb(224u8, 172u8, 100u8)
+        let warm2 = carve.V3.srgb(208u8, 152u8, 86u8)
+        let cream = carve.V3.srgb(250u8, 243u8, 226u8)
+        let berry = carve.V3.srgb(220u8, 92u8, 86u8)
+        let nail = carve.V3.srgb(72u8, 66u8, 60u8)
+        let g = (p.y * 150.0 + 2.2 * (p.x * 7.0).sin()).sin()
+        // the boards sit proud of the post on +Z
+        if p.z > 0.062 && p.y > 0.9 {
+            let q1 = p.sub(carve.at3(0.30, 1.45, 0.10))
+            let on1 = q1.y.abs() < 0.17 && q1.x > -0.62 && q1.x < 0.80
+            let q2 = carve.turned(p.sub(carve.at3(-0.16, 1.07, 0.105)), -0.26)
+            let on2 = q2.y.abs() < 0.15 && q2.x > -0.65 && q2.x < 0.50
+            let c = if on1 { carve.blend(warm2, warm1, carve.ramp(0.0, 1.0, 0.5 + 0.3 * g + 0.2 * at.n.y)) } else if on2 { warm2 } else { post }
+            if on1 {
+                // a white chevron pointing the way
+                let v = q1.y.abs() * 0.95 + q1.x
+                if (v - 0.56).abs() < 0.060 { c = cream }
+                // nails either side of the post
+                let dn = ((q1.x + 0.05).pow(2.0) + (q1.y - 0.02).pow(2.0)).sqrt()
+                if dn < 0.035 { c = nail }
+            }
+            if on2 {
+                // a little painted berry mark
+                let dm = (q2.x * q2.x * 1.0 + q2.y * q2.y * 1.3).sqrt()
+                if dm < 0.075 { c = berry }
+                if dm < 0.030 { c = cream }
+                let dn = ((q2.x + 0.34).pow(2.0) + (q2.y - 0.0).pow(2.0)).sqrt()
+                if dn < 0.032 { c = nail }
+            }
+            // the rims of the boards are darker, as if charred by the weather
+            if on1 || on2 { c = carve.blend(c, carve.V3.srgb(150u8, 104u8, 60u8), carve.held(at.edge, 0.15, 0.5) * 0.45) }
+            return carve.Paint { color: c, rough: 0.72, metal: 0.0 }
+        }
+        let c = carve.blend(post, post_d, carve.ramp(0.0, 1.0, 0.5 - 0.4 * g))
+        c = carve.blend(c, carve.V3.srgb(176u8, 132u8, 88u8), carve.held(at.n.y, 0.3, 0.9) * 0.3)
+        c = carve.blend(c, carve.V3.srgb(96u8, 76u8, 52u8), carve.held(-at.n.y, 0.2, 0.8) * 0.45)
+        carve.Paint { color: c, rough: 0.8, metal: 0.0 }
+    }
+}

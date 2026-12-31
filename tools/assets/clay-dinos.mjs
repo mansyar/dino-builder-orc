@@ -314,6 +314,8 @@ const PROPS = [
   'playroom_wall.glb', 'playroom_table.glb', 'playroom_poster_a.glb', 'playroom_poster_b.glb', 'playroom_bunting.glb',
   // only seen at the build table: later
   'playroom_blocks.glb', 'playroom_block_low.glb', 'playroom_toolpad.glb',
+  // valley hero props, loaded when the valley opens: later
+  'nature_arch.glb', 'nature_signpost.glb', 'nature_dock.glb', 'nature_log.glb', 'nature_rock.glb',
 ];
 const EAGER_PROPS = 12;
 const partModelOf = []; // [dino * 7 + part]
@@ -430,7 +432,12 @@ src += `pub const MODEL_POSTER_B: u32 = ${models.findIndex((m) => m.file === 'pl
 src += `pub const MODEL_BUNTING: u32 = ${models.findIndex((m) => m.file === 'playroom_bunting.glb')}\n`;
 src += `pub const MODEL_BLOCKS: u32 = ${models.findIndex((m) => m.file === 'playroom_blocks.glb')}\n`;
 src += `pub const MODEL_BLOCK_LOW: u32 = ${models.findIndex((m) => m.file === 'playroom_block_low.glb')}\n`;
-src += `pub const MODEL_TOOLPAD: u32 = ${models.findIndex((m) => m.file === 'playroom_toolpad.glb')}\n\n`;
+src += `pub const MODEL_TOOLPAD: u32 = ${models.findIndex((m) => m.file === 'playroom_toolpad.glb')}\n`;
+src += `pub const MODEL_N_ARCH: u32 = ${models.findIndex((m) => m.file === 'nature_arch.glb')}\n`;
+src += `pub const MODEL_N_SIGN: u32 = ${models.findIndex((m) => m.file === 'nature_signpost.glb')}\n`;
+src += `pub const MODEL_N_DOCK: u32 = ${models.findIndex((m) => m.file === 'nature_dock.glb')}\n`;
+src += `pub const MODEL_N_LOG: u32 = ${models.findIndex((m) => m.file === 'nature_log.glb')}\n`;
+src += `pub const MODEL_N_ROCK: u32 = ${models.findIndex((m) => m.file === 'nature_rock.glb')}\n\n`;
 src += '@derive(Copy)\npub struct ScrewDef {\n    pub key: u32,\n    pub tool: u32,\n    pub seat: kit.Vec3,\n    pub axis: kit.Vec3,\n    pub tilt: kit.Vec3,\n    pub quat: kit.Turn,\n}\n\n';
 src += '// [dino * 7 + part], part 0..6 = Body, Head, Tail, LegFL, LegFR, LegBL, LegBR\n';
 src += `pub const DINO_PART_MODEL: [u32; ${partModelOf.length}] = [${partModelOf.join(', ')}]\n`;
@@ -477,7 +484,7 @@ const credits = `# Credits of game
 The Dino Builder project. This is the ORC BLOOD rewrite of Dino Builder, a toy-dino build-and-explore game for a
 four-year-old. The nine toy dinos are the Clay-authored Dino Builder models (Clay Engine 0.5.10), split into
 moving parts and converted to ORC BLOOD standard (front to -Z, one file per part) by \`tools/assets/clay-dinos.mjs\`.
-The screw, the two tools and the playroom's mat, topiary, crayon cup, pencil, wall, table, two posters, bunting, toy blocks and tool pad are made with ORC BLOOD's own \`orc make\` from \`game/models/*.blood\` (screw, screwdriver, wrench and the \`playroom_*\` formulas). Only the floor and the far room behind the wall stay kit shapes in \`game/game/game.blood\`,
+The screw, the two tools and the playroom's mat, topiary, crayon cup, pencil, wall, table, two posters, bunting, toy blocks and tool pad, and the valley's hero props (the mossy stone arch, the signpost, the dock, the fallen log and the big boulder) are made with ORC BLOOD's own \`orc make\` from \`game/models/*.blood\` (screw, screwdriver, wrench, the \`playroom_*\` and \`nature_*\` formulas). Only the floor and the far room behind the wall stay kit shapes in \`game/game/game.blood\`,
 the sounds are kit recipes and the music is four kit tones played on \`kit.tempo\` in the same file. The Dino Book's 2D portraits, icons and badges are the Clay
 Dino Builder's own SVG illustrations, rasterized to PNG by \`tools/assets/render-album-art.mjs\`. The interface letters are the Fredoka variable font (OFL-1.1).
 
@@ -499,6 +506,11 @@ Dino Builder's own SVG illustrations, rasterized to PNG by \`tools/assets/render
 - assets/playroom_blocks.glb: made for Dino Builder with orc make from game/models/playroom_blocks.blood, this project, MIT OR Apache-2.0
 - assets/playroom_block_low.glb: made for Dino Builder with orc make from game/models/playroom_block_low.blood, this project, MIT OR Apache-2.0
 - assets/playroom_toolpad.glb: made for Dino Builder with orc make from game/models/playroom_toolpad.blood, this project, MIT OR Apache-2.0
+- assets/nature_arch.glb: made for Dino Builder with orc make from game/models/nature_arch.blood, this project, MIT OR Apache-2.0
+- assets/nature_signpost.glb: made for Dino Builder with orc make from game/models/nature_signpost.blood, this project, MIT OR Apache-2.0
+- assets/nature_dock.glb: made for Dino Builder with orc make from game/models/nature_dock.blood, this project, MIT OR Apache-2.0
+- assets/nature_log.glb: made for Dino Builder with orc make from game/models/nature_log.blood, this project, MIT OR Apache-2.0
+- assets/nature_rock.glb: made for Dino Builder with orc make from game/models/nature_rock.blood, this project, MIT OR Apache-2.0
 - assets/fonts/Fredoka.ttf: Fredoka variable font, Milena Brandão and Hafontia, Google Fonts, OFL-1.1
 - assets/fonts/OFL.txt: SIL Open Font License 1.1 text for Fredoka, Google Fonts, OFL-1.1
 What the game runs on is ORC BLOOD and Blood, under the engine's own licences in its notices.

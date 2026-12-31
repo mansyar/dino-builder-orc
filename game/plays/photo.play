@@ -1,0 +1,17 @@
+# A photo of the Triceratops lands in the Dino Book: the polaroid pops, the toast names it,
+# and a moment later the book toast follows.
+seed 1
+scene hab_fresh
+
+wait 2 point 0.0 0.0
+# grab the view and drag a hair to the right so the Triceratops stands in the middle
+hold begin 2 point 0.0 0.0
+hold begin 2 point 0.127 0.0
+wait 2
+tap photo
+expect photos = 1
+expect toast = 3
+expect h_yaw < -0.5
+wait 80
+expect toast = 11
+expect photos = 1

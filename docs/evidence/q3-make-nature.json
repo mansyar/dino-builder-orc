@@ -1,0 +1,53 @@
+{
+ "command": "make-all",
+ "draft": false,
+ "count": 5,
+ "failed": 0,
+ "results": [
+  {
+   "name": "nature_arch",
+   "ok": true,
+   "exit": 0,
+   "seconds": 15.1,
+   "triangles": 2600,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "nature_dock",
+   "ok": true,
+   "exit": 0,
+   "seconds": 13.6,
+   "triangles": 1800,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "nature_log",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10.2,
+   "triangles": 1800,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "nature_rock",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10,
+   "triangles": 1000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "nature_signpost",
+   "ok": true,
+   "exit": 0,
+   "seconds": 9.7,
+   "triangles": 2000,
+   "bytes": null,
+   "problems": []
+  }
+ ]
+}

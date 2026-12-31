@@ -1,0 +1,17 @@
+{
+ "command": "make-all",
+ "draft": false,
+ "count": 1,
+ "failed": 0,
+ "results": [
+  {
+   "name": "nature_rock",
+   "ok": true,
+   "exit": 0,
+   "seconds": 10.3,
+   "triangles": 1000,
+   "bytes": null,
+   "problems": []
+  }
+ ]
+}

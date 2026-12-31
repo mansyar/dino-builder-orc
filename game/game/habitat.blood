@@ -34,6 +34,10 @@ const TOAST_STAR: u32 = 7
 const TOAST_ALLSTARS: u32 = 8
 const TOAST_SNACK: u32 = 9
 const TOAST_YUM: u32 = 10
+const TOAST_BOOK: u32 = 11
+const PUFF_N: u32 = 12
+const PUFF_DUST: u32 = 0
+const PUFF_SPARK: u32 = 1
 
 // Play-pack buttons (Bottom coordinates)
 const PET_X: f32 = 61.0
@@ -146,6 +150,29 @@ pub struct Hab {
     pub press_t: f32 = 0.0,
     pub tap_ok: bool = false,
     pub travel: f32 = 0.0,
+    // ----- polish pass 3: dust/spark puffs, the polaroid flourish and the shutter bounce -----
+    pub puffs: [Puff; 12] = [Puff {}; 12],
+    pub puff_next: u32 = 0,
+    pub polaroid: f32 = 1.0,
+    pub book_t: f32 = 0.0,
+    pub shutter: f32 = 0.0,
+    pub polaroid_who: u32 = 0,
+}
+
+/// A short-lived dust or spark burst somewhere in the valley.
+@derive(Copy)
+pub struct Puff {
+    pub x: f32 = 0.0,
+    pub y: f32 = 0.0,
+    pub z: f32 = 0.0,
+    pub age: f32 = 9.0,
+    pub kind: u32 = 0,
+}
+
+fn add_puff(mut g: Play, x: f32, y: f32, z: f32, kind: u32) {
+    let i = g.hab.puff_next
+    g.hab.puffs[i] = Puff { x, y, z, age: 0.0, kind }
+    g.hab.puff_next = (i + 1u32) % PUFF_N
 }
 
 pub fn hab_new() -> Hab { Hab {} }
@@ -285,7 +312,11 @@ pub fn capture_photo(mut g: Play, mut s: kit.Sound) {
         let who = g.mobs[best.to_u64()].id
         note_photo(mut g, who, place_code(g.hab.px, g.hab.pz))
         g.hab.flash = 1.0
-        say(mut g, TOAST_PHOTO, who, 2.3)
+        g.hab.polaroid = 0.0
+        g.hab.polaroid_who = who
+        g.hab.shutter = 1.0
+        g.hab.book_t = 1.25
+        say(mut g, TOAST_PHOTO, who, 1.25)
         s.play(.Own(S_PHOTO), kit.How { loud: 0.8, pitch: 1.2 })
         s.play(.Own(S_CHIME), kit.How { loud: 0.3, pitch: 1.4 })
     } else {
@@ -306,10 +337,18 @@ pub fn hab_step(mut g: Play, i: kit.Input, mut s: kit.Sound) {
     g.hab.ticks += 1u32
     let now = g.hab.ticks.to_f32() * dt
     g.hab.flash = (g.hab.flash - dt * 2.6).max(0.0)
+    g.hab.polaroid = (g.hab.polaroid + dt / 0.95).min(1.0)
+    g.hab.shutter = (g.hab.shutter - dt * 3.4).max(0.0)
+    for pf in 0..PUFF_N { g.hab.puffs[pf].age = g.hab.puffs[pf].age + dt }
     if g.hab.toast_t > 0.0 {
         g.hab.toast_t -= dt
         g.hab.toast_s += dt
         if g.hab.toast_t <= 0.0 { g.hab.toast = TOAST_NONE }
+    }
+    // Right after the photo's name, the card goes into the Dino Book.
+    if g.hab.book_t > 0.0 {
+        g.hab.book_t -= dt
+        if g.hab.book_t <= 0.0 { say(mut g, TOAST_BOOK, 0u32, 1.5) }
     }
     g.hab.hint_t += dt
     for r in 0..12u32 { g.hab.rip[r] = Ripple { x: g.hab.rip[r].x, z: g.hab.rip[r].z, age: g.hab.rip[r].age + dt, size: g.hab.rip[r].size } }
@@ -538,6 +577,7 @@ fn toast_text(g: Play) -> str {
     else if t == TOAST_ALLSTARS { "All 12 stars found!" }
     else if t == TOAST_SNACK { snack_label(a) }
     else if t == TOAST_YUM { "${NAMES[a]} says yum!" }
+    else if t == TOAST_BOOK { "In your Dino Book!" }
     else { "" }
 }
 
@@ -558,7 +598,7 @@ pub fn draw_habitat(mut p: kit.Picture, g: Play) {
     p.exposure = 1.18
     p.bloom = 0.45
     p.wind = kit.Wind { way: kit.vec3(0.9, 0.0, -0.4), strong: 0.55 }
-    p.sea = .Some(kit.Sea { level: WATER_Y, color: kit.rgb(0x0E6E9C), waves: 0.34, clear: 2.8, foam: 0.8 })
+    p.sea = .Some(kit.Sea { level: WATER_Y, color: kit.rgb(0x0F7AA8), waves: 0.30, clear: 3.2, foam: 1.0 })
     if g.hab.underwater {
         p.haze = 55.0
         p.horizon = kit.rgb(0x2C86A8)
@@ -581,6 +621,7 @@ pub fn draw_habitat(mut p: kit.Picture, g: Play) {
     p.add(kit.Thing { shape: .Own(M_HARD), at: kit.vec3(0.0, 0.0, 0.0), color: kit.rgb(0xFFFFFF), rough: 0.8, casts: true })
     draw_clouds(mut p, g.props, p.time)
     draw_butterflies(mut p, p.time)
+    draw_hero_props(mut p, g)
     // ripples on the lake
     for r in 0..12u32 {
         let rp = g.hab.rip[r]
@@ -593,6 +634,29 @@ pub fn draw_habitat(mut p: kit.Picture, g: Play) {
     }
     draw_life(mut p, g)
     hab_hud(mut p, g)
+}
+
+/// The valley's orc make hero props: stone arch, signpost, dock, fallen log and big boulder.
+fn draw_hero_props(mut p: kit.Picture, g: Play) {
+    for i in 0..g.props.len() {
+        let pr = g.props[i]
+        let k = pr.kind
+        let m: i64 = if k == P_STONE_ARCH { MODEL_N_ARCH.to_i64() }
+            else if k == P_SIGNPOST { MODEL_N_SIGN.to_i64() }
+            else if k == P_DOCK { MODEL_N_DOCK.to_i64() }
+            else if k == P_LOG { MODEL_N_LOG.to_i64() }
+            else if k == P_ROCK_BIG { MODEL_N_ROCK.to_i64() }
+            else { -1i64 }
+        if m < 0i64 { continue }
+        // only the part of the valley that can still be seen through the haze
+        let dx = pr.x - g.hab.px
+        let dz = pr.z - g.hab.pz
+        let d2 = dx * dx + dz * dz
+        if d2 > 14400.0 { continue }
+        let y = if k == P_STONE_ARCH { pr.y - 0.12 } else if k == P_LOG { pr.y - 0.02 } else { pr.y }
+        // only the nearest props join the shadow pass; far ones skip it and save triangles
+        p.add(kit.Thing { shape: .Model(m.to_u32()), at: kit.vec3(pr.x, y, pr.z), turn: along_y(pr.ry), size: kit.vec3(pr.s, pr.s, pr.s), rough: 0.85, casts: d2 < 900.0 })
+    }
 }
 
 fn round_mid(mut w: kit.Words, g: Play, x: f32, y: f32, s: f32, face: u32, edge: u32) {
@@ -636,7 +700,9 @@ fn hab_hud(mut p: kit.Picture, g: Play) {
     round_mid(mut p.words, g, HAB_HOME_X, HAB_HOME_Y, HAB_BTN_S, 0xFFFFFF, HAB_PAD_EDGE)
     p.words.image(.Middle, HAB_HOME_X, HAB_HOME_Y, 7.2, 7.2, "art/ico_home.png", 1.0)
     // camera
-    round_mid(mut p.words, g, HAB_CAM_X, HAB_CAM_Y, HAB_BTN_S, HAB_CAM_FACE, HAB_CAM_SHADE)
+    // the shutter button swells for a moment when a photo is taken
+    let cam_s = HAB_BTN_S + 2.2 * g.hab.shutter * g.hab.shutter
+    round_mid(mut p.words, g, HAB_CAM_X, HAB_CAM_Y, cam_s, HAB_CAM_FACE, HAB_CAM_SHADE)
     p.words.image(.Middle, HAB_CAM_X, HAB_CAM_Y, 7.4, 7.4, "art/ico_camera.png", 1.0)
     // found and stars pills
     p.words.box(.Top, -40.0, 6.0, 27.0, 7.0, 3.5, kit.rgb(0xFFFFFF).faded(0.88))
@@ -694,6 +760,25 @@ fn hab_hud(mut p: kit.Picture, g: Play) {
         p.words.text(.Bottom, 0.0, 7.2, 3.6, kit.rgb(HAB_INK).faded(0.72), "Walk with W A S D or the pad  drag to look")
     } else if g.hab.swimming && !g.hab.underwater && g.hab.hint_t < 12.0 {
         p.words.text(.Bottom, 0.0, 7.2, 3.6, kit.rgb(HAB_INK).faded(0.72), "Hold DIVE to go under  JUMP or Space to come up")
+    }
+    // the polaroid card springs up and settles after a photo, then fades away
+    if g.hab.polaroid < 1.0 {
+        let pk = g.hab.polaroid
+        let e = ease_out_back(pk.min(1.0))
+        let a = if pk < 0.72 { 1.0 } else { 1.0 - (pk - 0.72) / 0.28 }
+        let sc = 1.30 - 0.30 * e
+        let cy = -6.0 - 3.0 * (1.0 - e)
+        let pw = 31.0 * sc
+        let ph = 37.0 * sc
+        let fw = pw - 5.0 * sc
+        let fh = fw / 1.375
+        let fy = cy - 2.6 * sc
+        p.words.box(.Middle, 0.0, cy + 0.9, pw, ph, 2.6 * sc, kit.rgb(0x183454).faded(0.30 * a))
+        p.words.box(.Middle, 0.0, cy, pw, ph, 2.6 * sc, kit.rgb(0xFFFFFF).faded(a))
+        p.words.box(.Middle, 0.0, fy, fw, fh, 1.4 * sc, kit.rgb(0xE4F3FB).faded(a))
+        p.words.image(.Middle, 0.0, fy, fw, fh, "art/album_${ALBUM_IDS[g.hab.polaroid_who.to_u64()]}.png", 1.0)
+        if a < 1.0 { p.words.box(.Middle, 0.0, fy, fw, fh, 1.4 * sc, kit.rgb(0xE4F3FB).faded(1.0 - a)) }
+        p.words.box(.Middle, 0.0, cy + ph * 0.5 - 4.9 * sc, pw - 15.0 * sc, 1.4, 0.7, kit.rgb(0xD8DEE6).faded(a))
     }
     // the camera's flash
     if g.hab.flash > 0.0 {

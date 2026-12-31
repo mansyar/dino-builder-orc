@@ -1,0 +1,352 @@
+{
+ "command": "model",
+ "verdict": "pass",
+ "exit": 0,
+ "problems": [],
+ "unchecked": [
+  "how they look, and whether the engine loads them: with --measure nobody has seen them. Before you use one: orc model FILE.glb, and look at its sheet"
+ ],
+ "models": [
+  {
+   "file": "assets/nature_arch.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 5.5,
+    "y": 4.199,
+    "z": 1.24
+   },
+   "middle": [
+    0,
+    2.089,
+    -0.00006104
+   ],
+   "lowest": -0.01007,
+   "alike": {
+    "left and right": 0.9906,
+    "up and down": 0.4875,
+    "front and back": 1
+   },
+   "triangles": 2600,
+   "corners": 1920,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 2,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 8470
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 252477
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 139002
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "nature_arch",
+     "triangles": 2600,
+     "size": [
+      5.5,
+      4.199,
+      1.24
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "assets/nature_signpost.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 1.82,
+    "y": 1.9,
+    "z": 0.3862
+   },
+   "middle": [
+    0.1599,
+    0.8879,
+    0.0528
+   ],
+   "lowest": -0.06207,
+   "alike": {
+    "left and right": 0.1457,
+    "up and down": 0.4506,
+    "front and back": 0.8
+   },
+   "triangles": 2000,
+   "corners": 1325,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 7,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 23098
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 142305
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 108365
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "nature_signpost",
+     "triangles": 2000,
+     "size": [
+      1.82,
+      1.9,
+      0.3862
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "assets/nature_dock.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 2.368,
+    "y": 1.157,
+    "z": 4.605
+   },
+   "middle": [
+    0.004913,
+    0.09134,
+    -0.02237
+   ],
+   "lowest": -0.4872,
+   "alike": {
+    "left and right": 0.9795,
+    "up and down": 0.4328,
+    "front and back": 0.9682
+   },
+   "triangles": 1800,
+   "corners": 1606,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 15,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 26218
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 142291
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 74367
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "nature_dock",
+     "triangles": 1800,
+     "size": [
+      2.368,
+      1.157,
+      4.605
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "assets/nature_log.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 2.646,
+    "y": 0.9677,
+    "z": 0.7358
+   },
+   "middle": [
+    0.05707,
+    0.481,
+    0.1174
+   ],
+   "lowest": -0.002808,
+   "alike": {
+    "left and right": 0.8517,
+    "up and down": 0.4986,
+    "front and back": 0.5687
+   },
+   "triangles": 1800,
+   "corners": 1099,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 2,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 15719
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 136164
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 46950
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "nature_log",
+     "triangles": 1800,
+     "size": [
+      2.646,
+      0.9677,
+      0.7358
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "file": "assets/nature_rock.glb",
+   "verdict": "pass",
+   "size": {
+    "x": 2.846,
+    "y": 1.48,
+    "z": 2.165
+   },
+   "middle": [
+    0.04568,
+    0.6599,
+    0.00003052
+   ],
+   "lowest": -0.08008,
+   "alike": {
+    "left and right": 0.3994,
+    "up and down": 0.2518,
+    "front and back": 0.5311
+   },
+   "triangles": 1000,
+   "corners": 691,
+   "openEdges": 0,
+   "edgesThatClash": 0,
+   "wrongWayRound": 0,
+   "withoutArea": 0,
+   "needles": 2,
+   "seenThrough": 0,
+   "materials": 1,
+   "paintedCorners": false,
+   "pictures": [
+    {
+     "name": "picture 0",
+     "width": 512,
+     "height": 512,
+     "bytes": 15446
+    },
+    {
+     "name": "picture 1",
+     "width": 512,
+     "height": 512,
+     "bytes": 197185
+    },
+    {
+     "name": "picture 2",
+     "width": 512,
+     "height": 512,
+     "bytes": 43249
+    }
+   ],
+   "movements": [],
+   "bones": 0,
+   "parts": [
+    {
+     "name": "nature_rock",
+     "triangles": 1000,
+     "size": [
+      2.846,
+      1.48,
+      2.165
+     ],
+     "origin": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  }
+ ]
+}
+
