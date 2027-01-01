@@ -25,12 +25,12 @@ jobs:
       - name: Check out Dino Builder (the ORC game folder)
         uses: actions/checkout@v4
 
-      - name: Check out ORC BLOOD 0.12.0 engine beside the game (../orc-blood)
+      - name: Check out ORC BLOOD 0.12.0 engine into the runner checkout (orc-blood/, untracked)
         uses: actions/checkout@v4
         with:
           repository: TheOrcDev/orc-blood
           ref: 2d86ae292deafc0991ae6732c1bdc34f3b495525
-          path: ../orc-blood
+          path: orc-blood
 
       - name: Set up Node 24
         uses: actions/setup-node@v4
@@ -38,16 +38,16 @@ jobs:
           node-version: "24"
 
       - name: Install ORC toolchain and headless Chrome
-        run: node ../orc-blood/cli/orc.mjs doctor --install --json
+        run: node orc-blood/cli/orc.mjs doctor --install --json
 
       - name: Publish game (runs orc check and every kept play)
-        run: node ../orc-blood/cli/orc.mjs publish --json
+        run: node orc-blood/cli/orc.mjs publish --json
 
       - name: Apply PWA wrapper (manifest, icons, service worker, index.html)
-        run: node tools/pwa/pwa.mjs --engine ../orc-blood --icon tools/pwa/icon-source.png --json
+        run: node tools/pwa/pwa.mjs --engine orc-blood --icon tools/pwa/icon-source.png --json
 
       - name: Smoke-test the PWA over http in headless Chrome (manifest, SW, offline reload)
-        run: node tools/pwa/smoke.mjs --engine ../orc-blood --json
+        run: node tools/pwa/smoke.mjs --engine orc-blood --json
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
