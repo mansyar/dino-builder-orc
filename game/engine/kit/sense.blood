@@ -1,4 +1,4 @@
-/// Seeing, hearing and remembering, for whoever looks for somebody.
+/// Seeing, hearing and remembering, for whoever in the game looks for somebody. (What things say of themselves to agents and tests is senses.blood.)
 ///
 ///     let eyes = kit.Eyes { far: 15.0 }                        // 110 degrees wide
 ///     let seen = eyes.sees(guard.at, guard.yaw, kit.prey(hero.at), level)

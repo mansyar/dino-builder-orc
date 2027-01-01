@@ -17,6 +17,8 @@ fn sounds_json(about: kit.About) -> str {
         if about.preloaded(name) { w.key("preload") ; w.bool(true) }
         let ch = about.sound_channel(name)
         if ch != .Sfx { w.key("channel") ; w.str(ch.name()) }
+        let priority = about.sound_priority(name)
+        if priority > 0 && !made.goes_on() { w.key("priority") ; w.u64(priority.to_u64()) }
         w.end_object()
     }
     // what `about` asks of a sound and can't be: the page passes it over, the tools tell it

@@ -47,10 +47,11 @@ priv fn marked(h: u64, floats: [f32]) -> u64 {
 }
 priv const MARK: u64 = 0xcbf29ce484222325
 
-fn caster_of(t: kit.Thing, mesh: u32, place: u32, block: Block, sways: bool) -> Caster {
+/// `anew`: how often its shape was sent anew.
+fn caster_of(t: kit.Thing, mesh: u32, anew: u32, place: u32, block: Block, sways: bool) -> Caster {
     Caster {
         mesh, thing: place, block, sways
-        mark: marked(MARK, [mesh.to_f32(), t.at.x, t.at.y, t.at.z, t.size.x, t.size.y, t.size.z, t.turn.x, t.turn.y, t.turn.z, t.turn.w])
+        mark: marked(MARK, [mesh.to_f32(), anew.to_f32(), t.at.x, t.at.y, t.at.z, t.size.x, t.size.y, t.size.z, t.turn.x, t.turn.y, t.turn.z, t.turn.w, t.season])
     }
 }
 /// Whether some of it may stand on this side of a lamp. `ahead` and the four edges of the side each cut a part away.
@@ -131,18 +132,14 @@ fn Painter.lamp_floats(p: Painter, lamps: [Light], slots: [Option<u64>]) -> Vec<
 }
 /// Draws every side on which something is new.
 fn Painter.lamp_passes<O: Others>(mut p: Painter, others: O, lamps: [Light], slots: [Option<u64>], casters: [Caster], eye: kit.Vec3) {
-    let stand = others.stand()
     for i in 0..lamps.len() {
         let .Some(s) = slots[i] else { continue }
         let l = lamps[i]
         let (a, b) = lamp_depth(l)
         for side in 0..6u64 {
             // somebody who moves is another in every picture
-            let alive = false
-            for (at, size) in stand {
-                let body = Block { middle: at, halves: [kit.vec3(size * 0.6, 0.0, 0.0), kit.vec3(0.0, size * 0.6, 0.0), kit.vec3(0.0, 0.0, size * 0.6)] }
-                if body.is_on(side, l.at, l.reach) { alive = true }
-            }
+            let view = View.Side(side, l.at, l.reach)
+            let alive = others.throws_on(view)
             let (here, sways): (Vec<Caster>, bool) = ([], false)
             let mark = marked(MARK, [l.reach, l.clear])
             for c in casters { if c.block.is_on(side, l.at, l.reach) { here.push(c) ; mark = mark_both(mark, c.mark) ; if c.sways { sways = true } } }
@@ -172,7 +169,7 @@ fn Painter.lamp_passes<O: Others>(mut p: Painter, others: O, lamps: [Light], slo
                     k += many
                 }
             }
-            if alive { others.shade_lamp(mut p) }
+            if alive { others.shade_lamp(view, mut p) }
             p.out.end_pass()
         }
     }

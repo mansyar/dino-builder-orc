@@ -49,7 +49,7 @@ pub struct How {
     pub late: f32 = 0.0
     /// Not for a loop: it goes after so many seconds. 0 lets it end by itself.
     pub long: f32 = 0.0
-    /// Only for a loop: whose it is. Two of one sound are told apart by it, whatever the order in which they are held.
+    /// Whose sound this is. Tells loops apart and lets hush end sounds begun with play.
     pub who: Option<u32> = .None
 }
 /// How different those that `scatter` strews are from each other.
@@ -67,11 +67,15 @@ pub struct Sound {
     priv lines: str
     priv body: str
     priv asked: u32
-    priv has_mix: bool
+    priv has_control: bool
     priv mix_sfx: f32
     priv mix_music: f32
     priv mix_dialogue: f32
     priv mix_ambient: f32
+    priv muffle_sfx: f32 = 20000.0
+    priv muffle_music: f32 = 20000.0
+    priv muffle_dialogue: f32 = 20000.0
+    priv muffle_ambient: f32 = 20000.0
     /// Steps so far, and how often this one has scattered: from both comes the chance in it, the same in every play.
     priv steps: u64
     priv strewn: u64
@@ -83,16 +87,19 @@ pub struct Sound {
 priv const MOST_ASKED: u32 = 64
 
 pub fn Sound.new(about: About) -> Sound {
-    Sound { lines: "", body: "", asked: 0, has_mix: false, mix_sfx: 1.0, mix_music: 1.0, mix_dialogue: 1.0, mix_ambient: 1.0, steps: 0, strewn: 0, own: about.own_sounds() }
+    Sound { lines: "", body: "", asked: 0, has_control: false, mix_sfx: 1.0, mix_music: 1.0, mix_dialogue: 1.0, mix_ambient: 1.0, steps: 0, strewn: 0, own: about.own_sounds() }
 }
 /// Before each step.
 fn Sound.clear(mut s: Sound) {
     s.steps += 1 ; s.strewn = 0
-    s.lines = "" ; s.body = "" ; s.asked = 0 ; s.has_mix = false
+    s.lines = "" ; s.body = "" ; s.asked = 0 ; s.has_control = false
     s.mix_sfx = 1.0 ; s.mix_music = 1.0 ; s.mix_dialogue = 1.0 ; s.mix_ambient = 1.0
+    s.muffle_sfx = 20000.0 ; s.muffle_music = 20000.0 ; s.muffle_dialogue = 20000.0 ; s.muffle_ambient = 20000.0
 }
 /// Once, from its beginning to its end.
 pub fn Sound.play(mut s: Sound, what: Like, how: How) { s.ask("play", what, how) }
+/// End earlier calls to play with this number, even in the same step. Loops and notes keep going.
+pub fn Sound.hush(mut s: Sound, who: u32) { s.push_line("hush $who\n") }
 /// A loop, in every step in which it is to be heard. Loudness and pitch may change with each.
 pub fn Sound.hold(mut s: Sound, what: Like, how: How) { s.ask("hold", what, how) }
 /// Once, like `play`, but each is heard, also three of one sound in one step: a chord, or grains. It is exactly as high as it says,
@@ -118,8 +125,8 @@ pub fn semitones(up: f32) -> f32 { (2.0f32).pow(up / 12.0) }
 pub fn Sound.mix(mut s: Sound, channel: Channel, loud: f32) {
     if !whole(loud) { s.push_line("wrong mix.${channel.name()} number\n") ; return }
     let v = loud.clamp(0.0, 1.0)
-    if !s.has_mix && v == 1.0 { return }
-    if !s.has_mix { s.body = s.lines.clone() ; s.has_mix = true }
+    if !s.has_control && v == 1.0 { return }
+    if !s.has_control { s.body = s.lines.clone() ; s.has_control = true }
     match channel {
         .Sfx => s.mix_sfx = v
         .Music => s.mix_music = v
@@ -129,19 +136,43 @@ pub fn Sound.mix(mut s: Sound, channel: Channel, loud: f32) {
     s.rebuild()
 }
 
+/// Let frequencies up to this many Hz through on a channel this step, from 200 to 20000.
+/// The last call counts. Without one, the channel opens again.
+pub fn Sound.muffle(mut s: Sound, channel: Channel, hz: f32) {
+    if !hz.is_finite() { s.push_line("wrong muffle.${channel.name()} number\n") ; return }
+    let v = hz.clamp(200.0, 20000.0)
+    if !s.has_control && v == 20000.0 { return }
+    if !s.has_control { s.body = s.lines.clone() ; s.has_control = true }
+    match channel {
+        .Sfx => s.muffle_sfx = v
+        .Music => s.muffle_music = v
+        .Dialogue => s.muffle_dialogue = v
+        .Ambient => s.muffle_ambient = v
+    }
+    s.rebuild()
+}
+
 priv fn add_num(mut out: str, x: f32, places: u8) { out.push(" ") ; std.text.push_f64_trimmed(mut out, x.to_f64(), places) }
 priv fn Sound.rebuild(mut s: Sound) {
     s.lines = s.body.clone()
-    for (ch, loud) in [(Channel.Sfx, s.mix_sfx), (Channel.Music, s.mix_music), (Channel.Dialogue, s.mix_dialogue), (Channel.Ambient, s.mix_ambient)] {
+    for (ch, loud, hz) in [
+        (Channel.Sfx, s.mix_sfx, s.muffle_sfx), (Channel.Music, s.mix_music, s.muffle_music),
+        (Channel.Dialogue, s.mix_dialogue, s.muffle_dialogue), (Channel.Ambient, s.mix_ambient, s.muffle_ambient),
+    ] {
         if loud != 1.0 {
             s.lines.push("mix ${ch.name()}")
             add_num(mut s.lines, loud, 4)
             s.lines.push("\n")
         }
+        if hz < 20000.0 {
+            s.lines.push("muffle ${ch.name()}")
+            add_num(mut s.lines, hz, 1)
+            s.lines.push("\n")
+        }
     }
 }
 priv fn Sound.push_line(mut s: Sound, line: str) {
-    if s.has_mix { s.body.push(line) ; s.rebuild() } else { s.lines.push(line) }
+    if s.has_control { s.body.push(line) ; s.rebuild() } else { s.lines.push(line) }
 }
 
 /// What a line says only if it was asked for, so that one without is as it always was.
@@ -174,7 +205,7 @@ priv fn Sound.ask(mut s: Sound, order: str, what: Like, how: How) {
     let at = how.at ?? Vec3 {}
     // lines for the tools, which name the step; the page passes them over
     if goes_on != (order == "hold") { s.push_line("wrong $name $order\n") ; return }
-    if if goes_on { how.late != 0.0 || how.long != 0.0 } else { how.who is .Some(_) } { s.push_line("wrong $name extra\n") ; return }
+    if (goes_on && (how.late != 0.0 || how.long != 0.0)) || (order == "note" && how.who is .Some(_)) { s.push_line("wrong $name extra\n") ; return }
     let more = [how.side, how.below, how.above, how.ring, how.narrow, how.fade_in, how.fade_out, how.late, how.long]
     for x in more { if !whole(x) { s.push_line("wrong $name number\n") ; return } }
     if !(whole(how.loud) && whole(how.pitch) && whole(how.reach) && whole3(at)) { s.push_line("wrong $name number\n") ; return }
@@ -279,6 +310,26 @@ test "mix is per-step, omits 1.0, takes last call, stays outside the 64 cap, and
     s.mix(.Music, std.f32.NAN)
     assert s.lines() == "wrong mix.music number\n"
 }
+test "a channel opens again after a step, even when the step asked for all 64 sounds" {
+    let s = Sound.new(about("t"))
+    s.muffle(.Music, 20000.0)
+    s.muffle(.Dialogue, 40000.0)
+    assert s.lines().is_empty()
+    for _ in 0..64u32 { s.play(.Click, How {}) }
+    s.muffle(.Sfx, 550.0)
+    s.mix(.Music, 0.3)
+    s.muffle(.Sfx, 650.5)
+    s.muffle(.Ambient, -1.0)
+    assert s.lines().lines().len() == 67 && s.lines().ends_with("muffle sfx 650.5\nmix music 0.3\nmuffle ambient 200\n")
+    s.clear()
+    s.mix(.Dialogue, 0.5)
+    assert s.lines() == "mix dialogue 0.5\n"
+    s.clear()
+    s.muffle(.Music, 700.0)
+    s.muffle(.Music, 20000.0)
+    s.muffle(.Dialogue, std.f32.NAN)
+    assert s.lines() == "wrong muffle.dialogue number\n"
+}
 test "what is asked for besides stands behind the numbers, and nothing when it is left out" {
     let s = Sound.new(about("t").sound("drone", Tone { like: .Engine }))
     s.play(.Hit, How { late: 0.0041667, below: 800.0, above: 90.0, side: -0.25, long: 0.5, fade_out: 0.1 })
@@ -289,9 +340,16 @@ test "what is asked for besides stands behind the numbers, and nothing when it i
     s.clear()
     s.note(.Engine, How {})
     s.hold(.Engine, How { late: 0.01 })
-    s.play(.Hit, How { who: .Some(1) })
+    s.note(.Hit, How { who: .Some(1) })
     s.play(.Hit, How { ring: std.f32.NAN })
     assert s.lines() == "wrong engine note\nwrong engine extra\nwrong hit extra\nwrong hit number\n"
+    s.clear()
+    s.play(.Hit, How { who: .Some(0) })
+    s.mix(.Music, 0.5)
+    s.hush(0)
+    s.play(.Hit, How { who: .Some(4294967295u32) })
+    s.hush(4294967295u32)
+    assert s.lines() == "play hit 1 1 who=0\nhush 0\nplay hit 1 1 who=4294967295\nhush 4294967295\nmix music 0.5\n"
 }
 priv fn strew(a_second: f32, steps: u32) -> str {
     let (s, all) = (Sound.new(about("t")), "")

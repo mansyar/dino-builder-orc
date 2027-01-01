@@ -2,9 +2,6 @@
 fn crowd_light(p: MarchPoint) -> vec4f {
   let c = coat(p);
   if (!c.visible || (frame.wet.z > 1.5 && p.place.y < frame.wet.x + 0.004)) { return vec4f(-1.0); }
-  var shade = 1.0;
-  if (any(sun.sun_light.rgb > vec3f(0.0))) { shade = sun_shadow(p.place, c.normal, p.at.xy); }
-  shade *= cloud_shade(p.place);
   var s: Surface;
   s.albedo = c.color;
   s.roughness = 0.78;
@@ -17,7 +14,10 @@ fn crowd_light(p: MarchPoint) -> vec4f {
   s.normal = c.normal;
   s.occlusion = textureSampleLevel(sky_seen, soft_, p.at.xy * frame.size.zw, 0.0).r;
   let eye = vec3f(0.0, select(0.0, 2.0 * frame.wet.x, frame.wet.z > 1.5), 0.0);
-  let light = lit(s, vec4f(c.normal, 1.0), walk_unit(eye - p.place), p.place, shade, c.normal, 0.0);
+  var shade = 1.0;
+  if (any(sun.sun_light.rgb > vec3f(0.0))) { shade = sun_shadow_by(p.place, c.normal, p.at.xy, sun_looks(s)); }
+  shade *= cloud_shade(p.place);
+  let light = light_on(s, vec4f(c.normal, 1.0), walk_unit(eye - p.place), p.place, shade, 1.0, c.normal, 0.0);
   return vec4f(min(in_haze(light, p.place), vec3f(20000.0)), 1.0);
 }
 

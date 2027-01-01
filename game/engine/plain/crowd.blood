@@ -39,26 +39,29 @@ fn Cast.prepare_crowds(mut c: Cast, names: [(str, str)], mut p: Painter) {
     c.marches = move ready
     p.out.layout(CYCLE_LAYOUT, [.Storage])
     p.out.layout(CROWD_LAYOUT, [.Uniform, .Storage, .Texture, .Texture, .Sampler])
+    walk_pipelines(mut p)
+}
+fn walk_pipelines(mut p: Painter) {
     let corner = render.VertexSlot { stride: CORNER_BYTES, per_instance: false, attrs: [(2, 24, .F32x2), (3, 32, .F32x4), (4, 48, .F32x4)] }
-    p.out.shader(WALK_SHADERS + 5, CROWD_BAKE_WGSL)
-    p.out.pipeline(WALK_PASSES + 5, render.Pipeline { shader: WALK_SHADERS + 5, layouts: [CYCLE_LAYOUT, SURFACE_LAYOUT], slots: [corner.clone()], targets: [.Rgba8, .Rgba8], depth: .Some(.Less), cull: 0 })
+    p.shader(WALK_SHADERS + 5, CROWD_BAKE_WGSL)
+    p.pipeline(WALK_PASSES + 5, render.Pipeline { shader: WALK_SHADERS + 5, layouts: [CYCLE_LAYOUT, SURFACE_LAYOUT], slots: [corner.clone()], targets: [.Rgba8, .Rgba8], depth: .Some(.Less), cull: 0 })
     let slots = [corner, render.VertexSlot { stride: 48, per_instance: true, attrs: [(5, 0, .F32x4), (6, 16, .F32x4), (7, 32, .F32x4)] }].to_vec()
     let thing = THING_WGSL.replace("@vertex fn vs(", "@vertex fn stiff(").replace("@fragment fn fs(", "@fragment fn solid(")
     let view = "$CROWD_WGSL$CROWD_VIEW_WGSL"
-    p.out.shader(WALK_SHADERS, "$FRAME_WGSL$WIND_WGSL${sun.WGSL}$AIR_WGSL$STUFF_WGSL$LAID_WGSL$thing$view$CROWD_LIGHT_WGSL")
+    p.shader(WALK_SHADERS, "$FRAME_WGSL$WIND_WGSL${sun.WGSL}$AIR_WGSL$STUFF_WGSL$LAID_WGSL$thing$view$CROWD_LIGHT_WGSL")
     let before = p.seen.is_some()
     for pass in [0u32, 4] {
         let depth = before && pass == 0
-        p.out.pipeline(WALK_PASSES + pass, render.Pipeline { shader: WALK_SHADERS, layouts: [CROWD_LAYOUT, p.light.layout(), SURFACE_LAYOUT, SEEN_LAYOUT], slots: slots.clone(), targets: [.Rgba16Float], depth: .Some(if depth { .GreaterEqual } else { .Greater }), depth_write: !depth, cull: 0 })
+        p.pipeline(WALK_PASSES + pass, render.Pipeline { shader: WALK_SHADERS, layouts: [CROWD_LAYOUT, p.light.layout(), SURFACE_LAYOUT, SEEN_LAYOUT], slots: slots.clone(), targets: [.Rgba16Float], depth: .Some(if depth { .GreaterEqual } else { .Greater }), depth_write: !depth, cull: 0 })
     }
     if before {
-        p.out.shader(WALK_SHADERS + 1, "$FRAME_WGSL${lens.NORMAL_WGSL}$view$CROWD_FORM_WGSL")
-        p.out.pipeline(WALK_PASSES + 1, render.Pipeline { shader: WALK_SHADERS + 1, layouts: [CROWD_LAYOUT], slots: slots.clone(), targets: [.Rgba16Float], depth: .Some(.Greater), cull: 0 })
+        p.shader(WALK_SHADERS + 1, "$FRAME_WGSL${lens.NORMAL_WGSL}$view$CROWD_FORM_WGSL")
+        p.pipeline(WALK_PASSES + 1, render.Pipeline { shader: WALK_SHADERS + 1, layouts: [CROWD_LAYOUT], slots: slots.clone(), targets: [.Rgba16Float], depth: .Some(.Greater), cull: 0 })
     }
     for pass in [2u32, 3] {
         let shadow = if pass == 2 { sun.CAST_WGSL } else { LAMP_CAST_WGSL }
-        p.out.shader(WALK_SHADERS + pass, "$shadow$CROWD_WGSL$CROWD_SHADE_WGSL")
-        p.out.pipeline(WALK_PASSES + pass, render.Pipeline { shader: WALK_SHADERS + pass, layouts: [CROWD_LAYOUT, if pass == 2 { p.light.cast_layout() } else { FRAME_LAYOUT }], slots: slots.clone(), depth: .Some(.Less), depth_bias: 2, cull: 0 })
+        p.shader(WALK_SHADERS + pass, "$shadow$CROWD_WGSL$CROWD_SHADE_WGSL")
+        p.pipeline(WALK_PASSES + pass, render.Pipeline { shader: WALK_SHADERS + pass, layouts: [CROWD_LAYOUT, if pass == 2 { p.light.cast_layout() } else { FRAME_LAYOUT }], slots: slots.clone(), depth: .Some(.Less), depth_bias: 2, cull: 0 })
     }
 }
 
@@ -215,6 +218,7 @@ fn Cast.march(mut c: Cast, mut q: kit.Picture, mut p: Painter) {
                 if depth < q.camera.near || rel.dot(right).abs() > half * c.aspect + radius || rel.dot(q.camera.up).abs() > half + radius { continue }
             }
             c.marches[k].walkers += 1
+            c.low = c.low.min(at.y - a.tall * c.marches[k].extent)
             let lift = ((h - 22.0) / 45.0).clamp(0.0, 1.0)
             let tint = a.color.light().times(1.0 + lift * 0.18)
             let fade = if edge > 0.0 { ((h / edge - 0.8) * 5.0).clamp(0.0, 1.0) } else { 1.0f32 }
@@ -241,7 +245,7 @@ fn Cast.draw_crowds(c: Cast, pass: u32, shadow: bool, mut p: Painter) {
     for a in c.marches {
         if a.middle == 0 && (shadow || a.far == 0) { continue }
         let g = c.roles[a.role].guest[0]
-        p.out.use_pipeline(WALK_PASSES + pass)
+        p.out.use_pipeline(p.lit_by(WALK_PASSES + pass))
         p.out.use_group(0, a.base + (if pass == 4 { 6 } else { 5 }))
         if pass == 0 { p.out.use_group(3, if p.ease.corners { SEEN_GROUP } else { OPEN_GROUP }) }
         if pass == 0 || pass == 4 { p.out.use_group(2, a.surface) }

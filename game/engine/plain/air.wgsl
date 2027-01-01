@@ -47,10 +47,24 @@ fn haze_at(place: vec3f) -> f32 {
   let far = length(place) * frame.more.y;
   return 1.0 - exp(-far * far - mist_to(place));
 }
+// Where a direction lies in the game's own sky, 0 to 1 from left to right.
+fn painted_round(way: vec3f) -> f32 { return fract(atan2(way.x, -way.z) / 6.2831853 + 0.5 + frame.painted[0].y); }
+// The colour of the air on that side, from the sixteen round its horizon.
+fn painted_air(way: vec3f) -> vec3f {
+  let x = painted_round(way) * 16.0 + 15.5;
+  let i = u32(x);
+  return mix(frame.painted[1u + (i & 15u)].rgb, frame.painted[1u + ((i + 1u) & 15u)].rgb, fract(x));
+}
+// What the distance fades into: the engine's own air, or that of the painted sky.
+fn air_color(way: vec3f) -> vec3f {
+  let own = haze_color(way);
+  if (frame.painted[0].x <= 0.0) { return own; }
+  return mix(own, painted_air(way), frame.painted[0].x);
+}
 fn in_haze(color: vec3f, place: vec3f) -> vec3f {
   // part: haze => return color;
   // nothing lies between the eye and itself
   if ((frame.more.y <= 0.0 && frame.ahead.w <= 0.0) || dot(place, place) < 1e-8) { return color; }
-  return mix(color, haze_color(normalize(place)) * clouded, haze_at(place));
+  return mix(color, air_color(normalize(place)) * clouded, haze_at(place));
   // end: haze
 }
