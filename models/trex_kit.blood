@@ -219,17 +219,17 @@ priv fn ts_head_raw(p: carve.V3) -> f32 {
     // lower jaw
     d = ts_j(d, ts_ell(p, 0.0, -0.150, -0.30, 0.130, 0.075, 0.225), 0.025)
     // brows (raised a little so the eyes stay wide and friendly)
-    d = ts_j(d, ts_ell(p, 0.125, 0.220, -0.258, 0.078, 0.042, 0.088), 0.035)
-    d = ts_j(d, ts_ell(p, -0.125, 0.220, -0.258, 0.078, 0.042, 0.088), 0.035)
-    // eye mounds
-    d = ts_j(d, ts_ell(p, 0.152, 0.105, -0.318, 0.078, 0.078, 0.078), 0.025)
-    d = ts_j(d, ts_ell(p, -0.152, 0.105, -0.318, 0.078, 0.078, 0.078), 0.025)
+    // (orbit housing, eyelids and carved eye sockets come after the brows)
+    d = ts_j(d, ts_ell(p, 0.125, 0.230, -0.258, 0.078, 0.042, 0.088), 0.035)
+    d = ts_j(d, ts_ell(p, -0.125, 0.230, -0.258, 0.078, 0.042, 0.088), 0.035)
     // nostril bumps
     d = ts_j(d, ts_ell(p, 0.050, 0.072, -0.526, 0.032, 0.024, 0.030), 0.018)
     d = ts_j(d, ts_ell(p, -0.050, 0.072, -0.526, 0.032, 0.024, 0.030), 0.018)
-    // eyeballs
-    d = ts_j(d, ts_sphere(p, 0.150, 0.112, -0.320, 0.073), 0.012)
-    d = ts_j(d, ts_sphere(p, -0.150, 0.112, -0.320, 0.073), 0.012)
+    // eyelid mound, eyelid ring around the eye axis, and the eyeball seated inside the ring
+    let qe = carve.at3(p.x.abs(), p.y, p.z)
+    d = ts_j(d, ts_ell(qe, 0.150, 0.106, -0.300, 0.088, 0.090, 0.085), 0.045)
+    d = ts_j(d, ts_ring_at(qe, 0.150, 0.112, -0.320, 0.4999, 0.0700, -0.8630, 0.016, 0.082, 0.022), 0.020)
+    d = ts_lo(d, ts_sphere(qe, 0.150, 0.112, -0.320, 0.073))
     // crest plates
     d = ts_j(d, ts_crest(p), 0.020)
     // mouth groove
@@ -262,9 +262,9 @@ priv fn ts_head_paint(at: carve.Place) -> carve.Paint {
     // eyes
     let ec = ts_eye_c()
     let ed = q.sub(ec)
-    if ed.length() < 0.0795 {
+    let look = carve.at3(0.5000, 0.0700, -0.8620).unit()
+    if ed.length() < 0.0770 && at.n.dot(ed.unit()) > 0.55 {
         let v = ed.unit()
-        let look = carve.at3(0.5000, 0.0700, -0.8620).unit()
         let s = look.cross(carve.at3(0.0, 1.0, 0.0)).unit()
         let u = s.cross(look).unit()
         let a = v.dot(s)
@@ -336,6 +336,12 @@ priv fn ts_head_paint(at: carve.Place) -> carve.Paint {
         let cb = carve.blend(ts_c_cream(), ts_c_cream_l(), carve.ramp(-0.14, -0.22, q.y) * 0.5)
         cb = carve.blend(cb, ts_c_cream_d(), carve.ramp(-0.10, -0.08, q.y) * 0.35)
         c = carve.blend(c, cb, jm * 0.92)
+    }
+    // socket crease shadow and a slightly pale lower lid
+    let er = ed.length()
+    if er < 0.112 && ed.dot(look) > -0.02 {
+        c = carve.blend(c, ts_c_blue_d(), carve.ramp(0.112, 0.084, er) * 0.62)
+        c = carve.blend(c, ts_c_blue_l(), carve.ramp(0.04, -0.04, ed.y) * carve.ramp(0.120, 0.104, er) * 0.30)
     }
     // cheek blush
     let bl = carve.ramp(0.11, 0.02, q.sub(carve.at3(0.150, -0.030, -0.205)).length())
@@ -429,9 +435,9 @@ priv fn ts_leg_raw(p: carve.V3) -> f32 {
     d = ts_j(d, ts_ell(p, 0.0, -0.315, -0.020, 0.093, 0.085, 0.100), 0.045)
     d = ts_j(d, ts_rbox(p, 0.0, -0.383, -0.070, 0.120, 0.032, 0.150, 0.030), 0.040)
     // three toes
-    d = ts_j(d, ts_ell(p, -0.078, -0.386, -0.235, 0.046, 0.036, 0.075), 0.030)
+    d = ts_j(d, ts_ell(p, -0.086, -0.386, -0.235, 0.046, 0.036, 0.075), 0.030)
     d = ts_j(d, ts_ell(p, 0.0, -0.386, -0.245, 0.047, 0.037, 0.078), 0.030)
-    d = ts_j(d, ts_ell(p, 0.078, -0.386, -0.235, 0.046, 0.036, 0.075), 0.030)
+    d = ts_j(d, ts_ell(p, 0.086, -0.386, -0.235, 0.046, 0.036, 0.075), 0.030)
     // claws
     let cl = ts_leg_claws(p)
     d = ts_j(d, cl, 0.018)
@@ -443,9 +449,9 @@ priv fn ts_leg_raw(p: carve.V3) -> f32 {
 }
 priv fn ts_leg_claws(p: carve.V3) -> f32 {
     if p.y > -0.33 || p.z > -0.22 { return 0.20 }
-    let c0 = ts_ell(p, -0.078, -0.398, -0.300, 0.036, 0.026, 0.044)
-    let c1 = ts_ell(p, 0.0, -0.398, -0.312, 0.038, 0.027, 0.046)
-    let c2 = ts_ell(p, 0.078, -0.398, -0.300, 0.036, 0.026, 0.044)
+    let c0 = ts_ell(p, -0.086, -0.398, -0.300, 0.036, 0.026, 0.044)
+    let c1 = ts_ell(p, 0.0, -0.398, -0.314, 0.038, 0.027, 0.046)
+    let c2 = ts_ell(p, 0.086, -0.398, -0.300, 0.036, 0.026, 0.044)
     ts_lo(ts_lo(c0, c1), c2)
 }
 priv fn ts_leg_ring(p: carve.V3) -> f32 {
@@ -504,9 +510,10 @@ priv fn ts_arm_raw(p: carve.V3) -> f32 {
     d = ts_j(d, ts_cap(p, 0.0, -0.110, -0.080, 0.0, -0.175, -0.135, 0.050), 0.030)
     d = ts_j(d, ts_sphere(p, 0.0, -0.195, -0.150, 0.052), 0.028)
     // two little claws
-    let c0 = ts_cap(p, 0.030, -0.212, -0.160, 0.038, -0.262, -0.205, 0.022)
-    let c1 = ts_cap(p, -0.030, -0.212, -0.160, -0.038, -0.262, -0.205, 0.022)
-    d = ts_j(d, ts_lo(c0, c1), 0.016)
+    let c0 = ts_cap(p, 0.000, -0.214, -0.160, 0.000, -0.270, -0.210, 0.022)
+    let c1 = ts_cap(p, 0.034, -0.208, -0.155, 0.044, -0.258, -0.202, 0.021)
+    let c2 = ts_cap(p, -0.034, -0.208, -0.155, -0.044, -0.258, -0.202, 0.021)
+    d = ts_j(d, ts_lo(ts_lo(c0, c1), c2), 0.016)
     d = ts_j(d, ts_arm_ring(p), 0.012)
     d
 }
@@ -515,9 +522,10 @@ priv fn ts_arm_ring(p: carve.V3) -> f32 {
 }
 priv fn ts_arm_claws(p: carve.V3) -> f32 {
     if p.y > -0.17 { return 0.20 }
-    let c0 = ts_cap(p, 0.030, -0.212, -0.160, 0.038, -0.262, -0.205, 0.022)
-    let c1 = ts_cap(p, -0.030, -0.212, -0.160, -0.038, -0.262, -0.205, 0.022)
-    ts_lo(c0, c1)
+    let c0 = ts_cap(p, 0.000, -0.214, -0.160, 0.000, -0.270, -0.210, 0.022)
+    let c1 = ts_cap(p, 0.034, -0.208, -0.155, 0.044, -0.258, -0.202, 0.021)
+    let c2 = ts_cap(p, -0.034, -0.208, -0.155, -0.044, -0.258, -0.202, 0.021)
+    ts_lo(ts_lo(c0, c1), c2)
 }
 priv fn ts_arm_dist(p: carve.V3) -> f32 {
     let d = ts_arm_raw(p)

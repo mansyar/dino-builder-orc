@@ -45,15 +45,15 @@
   "memory": {
    "textureBytes": 185597872,
    "screenBytes": 53391208,
-   "bufferBytes": 37775180,
+   "bufferBytes": 37780300,
    "wasmBytes": 73334784,
    "peakWaitingBytes": 29365788,
    "heaviestModels": [
     {
      "path": "assets/trex_head.glb",
-     "bytes": 17552476,
+     "bytes": 17550684,
      "textureBytes": 16777212,
-     "geometryBytes": 775264,
+     "geometryBytes": 773472,
      "pictures": 3,
      "maxSide": 1024
     },
@@ -96,7 +96,7 @@
   "height": 720
  },
  "look": {
-  "colours": 106609,
+  "colours": 106606,
   "most": "#cec6b4",
   "share": 0.011
  },

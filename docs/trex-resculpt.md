@@ -13,11 +13,11 @@ Status: **done and wired into the game** (experimental, no Clay parity). The T-R
 
 ## Design idea ("designer vinyl toy")
 
-- **Head (15,000 tris, 1024 pictures, finer 1.5x ahead of z -0.24):** rounded skull + snout + cheek puffs + lower jaw; coral leaf crest plates;  around the neck; brows, eye mounds, nostril bumps with carved dimples; big bulging eyeballs painted by direction (white sclera with soft shading, cyan iris ring with dark rim and light inner, ink pupil, two white glints); mouth cut as a curved groove with dark mouth interior/tongue and six chunky pearl teeth per folded side; cheek blush. The head screw seat gets a raised washer ring on +x.
+- **Head (15,000 tris, 1024 pictures, finer 1.5x ahead of z -0.24):** rounded skull + snout + cheek puffs + lower jaw; coral leaf crest plates; brows, nostril bumps with carved dimples; big eyeballs **seated in sculpted eyelid-ring sockets** (an orbital mound, a raised ring around the eye axis with a dark crease painted on its inner wall, then the eyeball set inside the ring) painted by direction (white sclera with soft shading, cyan iris ring with dark rim and light inner, ink pupil, two white glints); mouth cut as a curved groove with dark mouth interior/tongue and six chunky pearl teeth per folded side; cheek blush. The head screw seat gets a raised washer ring on +x.
 - **Body (15,000 tris, 1024 pictures):** chubby torso (slimmed from the first draft), chest, hips, belly and back hump blended with `smin`; neck and tail stubs reaching into the neighbouring parts; soft shoulder/hip sockets; five coral leaf dorsal plates; two coral leaf side fins on the hips; cream countershaded belly with soft horizontal bands; mottled vinyl blue; washer ring on the +x flank seat.
 - **Tail (15,000 tris, 1024 pictures):** seven-node tapered curved chain sweeping up; four coral leaf ridge plates; coral tail tip; cream underside; washer ring on +x near the root.
-- **Back legs (9,000 tris, 512 pictures each):** thigh, knee, shin, ankle, round foot, three toes and lime claws, flat sole cut at local y -0.42 (ground), knee highlight and crease behind the knee painted, washer ring on top of the pivot (screw axis leaning outward; the `-x` leg is the `+x` sculpt mirrored in x).
-- **Arms (9,000 tris, 512 pictures each):** shoulder ball, upper arm, elbow, forearm, hand, two lime claws, washer ring on top.
+- **Back legs (9,000 tris, 512 pictures each):** thigh, knee, shin, ankle, round foot, **three distinct toes** (centre and two splayed side toes) each tipped with a lime claw, flat sole cut at local y -0.42 (ground), knee highlight and crease behind the knee painted, washer ring on top of the pivot (screw axis leaning outward; the `-x` leg is the `+x` sculpt mirrored in x).
+- **Arms (9,000 tris, 512 pictures each):** shoulder ball, upper arm, elbow, forearm, hand, **three lime claws/fingers** (one middle, two splayed side claws), washer ring on top.
 - **Surface:** `dist` adds vinyl grain (perlin ~170-205 Hz, amplitude ~0.2-0.3 mm), belly/tail bands, plate ridge and sole tread; `paint` adds mottling, countershading, blush, glossy eyes (rough 0.10-0.14), matte-sixty plastic body (rough 0.34-0.36), lime claws (0.26), darker hollows via `at.open`, lighter raised edges via `at.edge`.
 
 ## Iteration log (what changed after looking at the pictures)
@@ -26,7 +26,8 @@ Status: **done and wired into the game** (experimental, no Clay parity). The T-R
 2. **x2:** chunky pearl teeth (ellipsoids instead of tall capsules); leaf-shaped crest plates (two ellipsoids blended, `ts_leaf`); softened shoulder/hip sockets; brow/eye/nostril moved; belly mask widened; flag leaves replaced by elongated leaf ellipsoids.
 3. **x3 (first full build):** 15,000 tris body/head/tail @1024, 9,000 legs/arms @512, ~14-19 s each. Looked at pick, face and back shots.
 4. **x4:** flank lime blobs replaced by coral leaf side fins on the hips; snout extended slightly, brows raised, nostril dimples moved to the new nose; longer muzzle overbite.
-5. **x5 (final):** eyes look slightly more forward with a bigger iris/pupil; cream belly raised and wider (shows under the chest); knee highlight/crease painted on the legs. Looked at pick, face, back, build-body, build-drag and valley shots.
+5. **x5:** eyes look slightly more forward with a bigger iris/pupil; cream belly raised and wider (shows under the chest); knee highlight/crease painted on the legs. Looked at pick, face, back, build-body, build-drag and valley shots.
+6. **Feedback pass:** removed all pink beads (leg bead cuffs and neck bead ruff); eyes rebuilt as **sockets** - eyelid mound, a raised eyelid ring around the eye axis and the eyeball set inside it with a dark crease painted around the opening; arms now end in **three lime claws** and the back feet show three clearly splayed toes/claws. A first attempt used a carved spherical cavity that stayed closed inside the housing (the eyeball was hidden); replaced by the ring approach, which keeps the eyeball visible with a crisp socket rim.
 
 ## Final numbers
 
@@ -54,7 +55,8 @@ What is still stylised rather than "AAA": it is a formula-sculpted vinyl toy, no
 ## Pictures (`docs/trex-resculpt/`)
 
 - `pick.png` - pick screen, T-Rex selected (full quality, 455,409 tris).
-- `face.png` - 3/4 close-up of the face from the pick camera side.
+- `face.png` - 3/4 close-up of the face from the pick camera side (eyelid-ring sockets).
+- `eye-closeup.png`, `hands-closeup.png` - front/three-quarter close-ups of the sockets, teeth, three-toed feet and three-clawed hands.
 - `back.png` - rear 3/4 view (tail tip, tail plates, side fins).
 - `build-body.png` - build table at the start: body only, socket rings and the flank screw halo.
 - `build-drag.png` - build table mid-drag: body + head on the mat, tail/legs/arms in the tray.
