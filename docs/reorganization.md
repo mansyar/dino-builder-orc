@@ -44,7 +44,8 @@ The vendored `engine/` is 0.12.0 and is never edited by hand. A newer engine is 
 - `tools/assets/make-all.mjs` - reads `models/*.blood`, writes `assets/*.glb`, runs `../orc-blood/cli/orc.mjs make` with cwd = repo root.
 - `tools/pwa/pwa.mjs`, `tools/pwa/smoke.mjs`, `tools/compare-sheets.mjs`, `tools/assets/contact-sheet.mjs`, `tools/assets/render-album-art.mjs`, `tools/assets/render-ui-art.mjs` - default engine `../orc-blood`, art output `assets/art/`, sheets `.orc/see/`, publish `publish/`.
 - `tools/play-coords.mjs` - reads `game/rig_data.blood`.
-- `.github/workflows/pages.yml` - checks out `TheOrcDev/orc-blood` at `2d86ae292deafc0991ae6732c1bdc34f3b495525` (v0.12.0) into `../orc-blood`, runs every `orc` step from the repo root (`publish` writes `publish/` by default), then PWA wrapper, smoke test and Pages upload.
+- `.github/workflows/pages.yml` - checks out `TheOrcDev/orc-blood` at `2d86ae292deafc0991ae6732c1bdc34f3b495525` (v0.12.0) into `orc-blood/` inside the runner checkout (GitHub's checkout action refuses paths outside the workspace, so `../orc-blood` is only the local layout), runs every `orc` step from the repo root (`publish` writes `publish/` by default), then PWA wrapper, smoke test and Pages upload.
+- First CI run after the move failed at the engine checkout (`Repository path ... is not under ...`); fixed by checking the engine out as `orc-blood/` in the runner only (untracked, never committed). Live site after the fix: index 27,015 B, service-worker cache `dino-builder-6af93eaa8334`.
 
 ## Verification after the move (all from the repo root, ORC BLOOD 0.12.0)
 
