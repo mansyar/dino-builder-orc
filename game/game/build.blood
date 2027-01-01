@@ -908,9 +908,31 @@ fn draw_table(mut p: kit.Picture, g: Play) {
 }
 
 // ---------- drawing the HUD of the build table ----------
+/// The painted plate for a button face, or "" when that face keeps its plain rounded box.
+fn plate_file(face: u32) -> str {
+    if face == 0xFFFFFF { "art/ui/plate_white.png" }
+    else if face == 0xFF7AA8 { "art/ui/plate_pink.png" }
+    else if face == 0x7CC98A { "art/ui/plate_green.png" }
+    else if face == 0xFFD23F { "art/ui/plate_yellow.png" }
+    else if face == 0xFFB23A { "art/ui/plate_orange.png" }
+    else if face == 0xF28CA8 { "art/ui/plate_rose.png" }
+    else if face == 0x5BB6E0 { "art/ui/plate_blue.png" }
+    else if face == 0xC9CED6 { "art/ui/plate_grey.png" }
+    else { "" }
+}
+
+/// True for the wide buttons that wear a painted plate; square ones (the arrows) stay round boxes.
+fn wears_plate(face: u32, w: f32, h: f32) -> bool {
+    plate_file(face) != "" && w >= h * 1.9
+}
+
 fn button(mut p: kit.Picture, corner: kit.Corner, x: f32, y: f32, w: f32, h: f32, r: f32, face: u32, shade: u32, label: str, size: f32, ink: u32) {
-    p.words.box(corner, x, y - 0.9, w, h, r, kit.rgb(shade))
-    p.words.box(corner, x, y, w, h, r, kit.rgb(face))
+    if wears_plate(face, w, h) {
+        p.words.image(corner, x, y, w, h, plate_file(face), 1.0)
+    } else {
+        p.words.box(corner, x, y - 0.9, w, h, r, kit.rgb(shade))
+        p.words.box(corner, x, y, w, h, r, kit.rgb(face))
+    }
     p.words.text(corner, x, y + (h - size) * 0.5, size, kit.rgb(ink), label)
 }
 

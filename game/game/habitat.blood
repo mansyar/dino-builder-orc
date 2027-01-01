@@ -620,7 +620,7 @@ pub fn draw_habitat(mut p: kit.Picture, g: Play) {
     p.add(kit.Thing { shape: .Own(M_SOFT), at: kit.vec3(0.0, 0.0, 0.0), color: kit.rgb(0xFFFFFF), rough: 0.86, casts: true })
     p.add(kit.Thing { shape: .Own(M_HARD), at: kit.vec3(0.0, 0.0, 0.0), color: kit.rgb(0xFFFFFF), rough: 0.8, casts: true })
     draw_clouds(mut p, g.props, p.time)
-    draw_butterflies(mut p, p.time)
+    draw_butterflies(mut p, p.time, g.detail)
     draw_hero_props(mut p, g)
     // ripples on the lake
     for r in 0..12u32 {

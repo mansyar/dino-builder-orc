@@ -74,6 +74,9 @@ fn button_mid_g(mut p: kit.Picture, g: Play, x: f32, y: f32, w: f32, h: f32, r: 
         p.words.box(.Middle, x, y + dy - 0.2, w, h, r, kit.rgb(shade))
         p.words.box(.Middle, x, y + dy, w, h, r, kit.rgb(dark))
         p.words.text(.Middle, x, y + dy, size, kit.rgb(ink), label)
+    } else if wears_plate(face, w, h) {
+        p.words.image(.Middle, x, y, w, h, plate_file(face), 1.0)
+        p.words.text(.Middle, x, y, size, kit.rgb(ink), label)
     } else {
         p.words.box(.Middle, x, y + 0.9, w, h, r, kit.rgb(shade))
         p.words.box(.Middle, x, y, w, h, r, kit.rgb(face))

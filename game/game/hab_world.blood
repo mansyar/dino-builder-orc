@@ -530,13 +530,34 @@ fn add_stepping_stone(mut hard: kit.Mesh, x: f32, y: f32, z: f32, s: f32, ry: f3
 }
 
 /// Lays every prop of the valley into the three scenery meshes.
-fn build_soft(layout: Layout) -> kit.Mesh {
+/// Fewer grass tufts, flowers, ferns and far trees on lower quality levels. Steady per prop (hashed by
+/// its index), so the same valley keeps the same plants on every run.
+fn soft_keep(kind: u32, x: f32, z: f32, i: u64, level: u32) -> bool {
+    if level >= 2u32 { return true }
+    let h = hash01(i.to_u32() * 17u32 + kind * 131u32, 41u32)
+    let r = (x * x + z * z).sqrt()
+    let low = level == 0u32
+    if kind == P_GRASS { return h < if low { 0.34 } else { 0.78 } }
+    if kind == P_FLOWER_PINK || kind == P_FLOWER_SUN || kind == P_FLOWER_WHITE { return h < if low { 0.45 } else { 0.82 } }
+    if kind == P_FERN || kind == P_MUSHROOM { return h < if low { 0.55 } else { 0.9 } }
+    if kind == P_TREE_ROUND || kind == P_TREE_PINE || kind == P_TREE_BIRCH || kind == P_TREE_BLOSSOM {
+        if r > 46.0 { return h < if low { 0.55 } else { 0.82 } }
+        return true
+    }
+    if kind == P_REED || kind == P_LILY_PAD || kind == P_SEAWEED || kind == P_BUSH || kind == P_BUSH_BERRY {
+        return h < if low { 0.7 } else { 0.95 }
+    }
+    true
+}
+
+fn build_soft(layout: Layout, level: u32) -> kit.Mesh {
     let soft = kit.Mesh.new()
     for i in 0..layout.props.len() {
         let p = layout.props[i]
         let s = p.s
         let seed = (i * 2654435761u64 % 4000000u64).to_u32() + p.kind * 13u32
         let kind = p.kind
+        if !soft_keep(kind, p.x, p.z, i, level) { continue }
         if kind == P_TREE_ROUND || kind == P_TREE_PINE || kind == P_TREE_BIRCH || kind == P_TREE_BLOSSOM {
             add_tree(mut soft, kind, p.x, p.y, p.z, s, p.ry, seed)
         } else if kind == P_BUSH || kind == P_BUSH_BERRY {
@@ -622,7 +643,7 @@ pub fn build_valley_meshes(level: u32) -> Vec<kit.Mesh> {
     let layout = lay_out()
     let segs: u32 = if level == 0u32 { 48u32 } else if level == 1u32 { 80u32 } else { 96u32 }
     let terrain = build_terrain(segs)
-    let soft = build_soft(layout)
+    let soft = build_soft(layout, level)
     let hard = build_hard(layout)
     let wing = build_wing()
     let shadow = build_shadow()
@@ -647,8 +668,10 @@ fn draw_clouds(mut p: kit.Picture, props: Vec<Prop>, t: f32) {
     }
 }
 
-fn draw_butterflies(mut p: kit.Picture, t: f32) {
-    for i in 0..BUTTERFLY_SPOTS.len() {
+fn draw_butterflies(mut p: kit.Picture, t: f32, detail: u32) {
+    if detail == 0u32 { return }
+    let many: u64 = if detail == 1u32 { 6u64 } else { BUTTERFLY_SPOTS.len() }
+    for i in 0..many {
         let sp = BUTTERFLY_SPOTS[i]
         let (cx, cz, rad) = (sp[0], sp[1], sp[2])
         let phase = i.to_f32() * 1.13
