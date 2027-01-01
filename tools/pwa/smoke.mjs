@@ -17,7 +17,7 @@ const args = process.argv.slice(2);
 const has = (n) => args.includes(n);
 const opt = (n, f) => { const i = args.indexOf(n); return i >= 0 && i + 1 < args.length ? args[i + 1] : f; };
 const publishDir = path.resolve(opt('--publish', path.join(WORKSPACE, 'publish')));
-const engineDir = path.resolve(opt('--engine', process.env.ORC_ENGINE || path.join(WORKSPACE, 'engine', 'orc-blood')));
+const engineDir = path.resolve(opt('--engine', process.env.ORC_ENGINE || path.join(WORKSPACE, '..', 'orc-blood')));
 const shot = path.resolve(opt('--shot', path.join(WORKSPACE, 'docs', 'shot-08-pwa-smoke.png')));
 const asJson = has('--json');
 

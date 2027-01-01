@@ -36,7 +36,7 @@ if (has('-h') || has('--help')) {
 }
 const publishDir = path.resolve(opt('--publish', path.join(WORKSPACE, 'publish')));
 const iconSource = path.resolve(opt('--icon', path.join(HERE, 'icon-source.png')));
-const engineDir = path.resolve(opt('--engine', process.env.ORC_ENGINE || path.join(WORKSPACE, 'engine', 'orc-blood')));
+const engineDir = path.resolve(opt('--engine', process.env.ORC_ENGINE || path.join(WORKSPACE, '..', 'orc-blood')));
 const skipIcons = has('--skip-icons');
 const asJson = has('--json');
 

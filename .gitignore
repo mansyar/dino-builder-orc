@@ -1,10 +1,9 @@
-# Workspace ignores (there is no git repo yet; these are for when one is created).
-# Engine clone and build outputs are fetched or made by CI and scripts.
-engine/orc-blood/
+# Repository ignores. The ORC BLOOD engine clone lives beside this folder (../orc-blood), not inside it:
+# engine/ here is the vendored engine the game is pinned to and is tracked like every other game file.
 publish/
-game/.orc/
-game/publish/
-game/.blood/
+.orc/
+.blood/
+publish.html
 tools/out/
 node_modules/
 *.log

@@ -8,8 +8,8 @@ import { pathToFileURL } from 'node:url'
 const ROOT = path.join(import.meta.dirname, '..', '..')
 const args = process.argv.slice(2)
 const opt = (name, fallback) => { const i = args.indexOf('--' + name); return i >= 0 ? args[i + 1] : fallback }
-const OUT = path.resolve(opt('out', path.join(ROOT, 'game', 'assets', 'art', 'ui')))
-const ENGINE = path.resolve(opt('engine', path.join(ROOT, 'engine', 'orc-blood')))
+const OUT = path.resolve(opt('out', path.join(ROOT, 'assets', 'art', 'ui')))
+const ENGINE = path.resolve(opt('engine', path.join(ROOT, '..', 'orc-blood')))
 const asJson = args.includes('--json')
 
 // name, base colour (same faces as build.blood / ui.blood), and the colour of the lower lip.

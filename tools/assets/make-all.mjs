@@ -1,8 +1,7 @@
-// Builds every ORC `orc make` model of Dino Builder: one `orc make NAME` per game/models/NAME.blood.
-//
+// Builds every ORC `orc make` model of Dino Builder: one `orc make NAME` per models/NAME.blood.
+
 //   node tools/assets/make-all.mjs [--draft] [--only trex] [--triangles N] [--size N] [--out DIR] [--json]
 //
-// Shared library files in game/models/ (dino_sculpt.blood, dino_specs.blood) are not models.
 // Finer settings per group: bodies/heads/tails hero budgets, legs/screws/tools the default; the options
 // above pass straight through to `orc make` for every model this run builds.
 import fs from 'node:fs'
@@ -12,8 +11,8 @@ import { fileURLToPath } from 'node:url'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const WORKSPACE = path.resolve(HERE, '..', '..')
-const GAME = path.join(WORKSPACE, 'game')
-const CLI = path.join(WORKSPACE, 'engine', 'orc-blood', 'cli', 'orc.mjs')
+const GAME = WORKSPACE
+const CLI = path.join(WORKSPACE, '..', 'orc-blood', 'cli', 'orc.mjs')
 const SHARED = new Set(['dino_sculpt', 'dino_specs'])
 
 const argv = process.argv.slice(2)
@@ -25,7 +24,7 @@ const only = value('--only')
 const triangles = value('--triangles')
 const size = value('--size')
 
-const names = fs.readdirSync(path.join(GAME, 'models'))
+const names = fs.readdirSync(path.join(WORKSPACE, 'models'))
   .filter((x) => x.endsWith('.blood'))
   .map((x) => x.slice(0, -6))
   .filter((x) => !SHARED.has(x))

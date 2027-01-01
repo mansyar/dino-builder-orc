@@ -3,13 +3,13 @@
 //
 //   node tools/assets/clay-dinos.mjs [--src DIR] [--out DIR] [--data FILE] [--json]
 //
-// Reads D:\Projects\dino-builder\assets\models (read-only) and writes into game/assets/dinos:
+// Reads D:\Projects\dino-builder\assets\models (read-only) and writes into assets/dinos:
 //   dinos/<id>/<part>.glb   body, head, tail, leg_fl, leg_fr, leg_bl, leg_br - one moving part per file,
 //                           origin at its joint, front to -Z (+90 degree yaw baked as the root rotation),
 //                           the part's own Clay screw subtree removed (the ORC-made shared screw is used).
-// It also regenerates game/game/rig_data.blood (model order, part slots, screw seats) and game/CREDITS.md.
+// It also regenerates game/rig_data.blood (model order, part slots, screw seats) and CREDITS.md.
 //
-// Small props (screw, screwdriver, wrench) stay ORC-native `orc make` models in game/assets/*.glb;
+// Small props (screw, screwdriver, wrench) stay ORC-native `orc make` models in assets/*.glb;
 // they are listed here at fixed indices (MODEL_SCREW, TOOL_DRIVER, TOOL_WRENCH).
 //
 // What changes against the Clay files: one file per moving thing, KHR_materials_emissive_strength baked into
@@ -32,8 +32,8 @@ if (has('-h') || has('--help')) {
   process.exit(0);
 }
 const SRC = path.resolve(opt('--src', 'D:/Projects/dino-builder/assets/models'));
-const OUT = path.resolve(opt('--out', path.join(WORKSPACE, 'game', 'assets')));
-const DATA = path.resolve(opt('--data', path.join(WORKSPACE, 'game', 'game', 'rig_data.blood')));
+const OUT = path.resolve(opt('--out', path.join(WORKSPACE, 'assets')));
+const DATA = path.resolve(opt('--data', path.join(WORKSPACE, 'game', 'rig_data.blood')));
 const asJson = has('--json');
 const log = (...a) => { if (!asJson) console.log(...a); };
 
@@ -385,10 +385,10 @@ const partMid = [];
 const partRadius = [];
 {
   const files = models.slice().sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0)).filter((m) => m.role === 'part').map((m) => `assets/${m.file}`);
-  const orc = path.join(WORKSPACE, 'engine', 'orc-blood', 'cli', 'orc.mjs');
+  const orc = path.join(WORKSPACE, '..', 'orc-blood', 'cli', 'orc.mjs');
   let raw;
   try {
-    raw = execFileSync(process.execPath, [orc, 'model', '--measure', ...files, '--json'], { cwd: path.join(WORKSPACE, 'game'), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    raw = execFileSync(process.execPath, [orc, 'model', '--measure', ...files, '--json'], { cwd: WORKSPACE, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   } catch (e) {
     raw = (e && e.stdout) || '';
     if (!raw.includes('"models"')) throw new Error('orc model --measure failed: ' + (e && e.message));
@@ -484,7 +484,7 @@ const credits = `# Credits of game
 The Dino Builder project. This is the ORC BLOOD rewrite of Dino Builder, a toy-dino build-and-explore game for a
 four-year-old. The nine toy dinos are the Clay-authored Dino Builder models (Clay Engine 0.5.10), split into
 moving parts and converted to ORC BLOOD standard (front to -Z, one file per part) by \`tools/assets/clay-dinos.mjs\`.
-The screw, the two tools and the playroom's mat, topiary, crayon cup, pencil, wall, table, two posters, bunting, toy blocks and tool pad, and the valley's hero props (the mossy stone arch, the signpost, the dock, the fallen log and the big boulder) are made with ORC BLOOD's own \`orc make\` from \`game/models/*.blood\` (screw, screwdriver, wrench, the \`playroom_*\` and \`nature_*\` formulas). Only the floor and the far room behind the wall stay kit shapes in \`game/game/game.blood\`,
+The screw, the two tools and the playroom's mat, topiary, crayon cup, pencil, wall, table, two posters, bunting, toy blocks and tool pad, and the valley's hero props (the mossy stone arch, the signpost, the dock, the fallen log and the big boulder) are made with ORC BLOOD's own \`orc make\` from \`models/*.blood\` (screw, screwdriver, wrench, the \`playroom_*\` and \`nature_*\` formulas). Only the floor and the far room behind the wall stay kit shapes in \`game/game.blood\`,
 the sounds are kit recipes and the music is four kit tones played on \`kit.tempo\` in the same file. The Dino Book's 2D portraits, icons and badges are the Clay
 Dino Builder's own SVG illustrations, rasterized to PNG by \`tools/assets/render-album-art.mjs\`. The interface letters are the Fredoka variable font (OFL-1.1).
 
@@ -492,26 +492,26 @@ Dino Builder's own SVG illustrations, rasterized to PNG by \`tools/assets/render
 - assets/dinos/: the nine toy dinos, converted from the Clay-authored Dino Builder models by tools/assets/clay-dinos.mjs, Dino Builder project, MIT OR Apache-2.0
 - assets/art/: Dino Book portraits, icons and badges, from the Clay Dino Builder 2D art (src/ui/dinoArt.ts, src/ui/album.ts) rasterized by tools/assets/render-album-art.mjs, Dino Builder project, MIT OR Apache-2.0
 - assets/art/ui/: painted button plates, drawn by tools/assets/render-ui-art.mjs, this project, MIT OR Apache-2.0
-- assets/screw.glb: made for Dino Builder with orc make from game/models/screw.blood, this project, MIT OR Apache-2.0
-- assets/screwdriver.glb: made for Dino Builder with orc make from game/models/screwdriver.blood, this project, MIT OR Apache-2.0
-- assets/wrench.glb: made for Dino Builder with orc make from game/models/wrench.blood, this project, MIT OR Apache-2.0
-- assets/playroom_mat.glb: made for Dino Builder with orc make from game/models/playroom_mat.blood, this project, MIT OR Apache-2.0
-- assets/playroom_plant.glb: made for Dino Builder with orc make from game/models/playroom_plant.blood, this project, MIT OR Apache-2.0
-- assets/playroom_cup.glb: made for Dino Builder with orc make from game/models/playroom_cup.blood, this project, MIT OR Apache-2.0
-- assets/playroom_pencil.glb: made for Dino Builder with orc make from game/models/playroom_pencil.blood, this project, MIT OR Apache-2.0
-- assets/playroom_wall.glb: made for Dino Builder with orc make from game/models/playroom_wall.blood, this project, MIT OR Apache-2.0
-- assets/playroom_table.glb: made for Dino Builder with orc make from game/models/playroom_table.blood, this project, MIT OR Apache-2.0
-- assets/playroom_poster_a.glb: made for Dino Builder with orc make from game/models/playroom_poster_a.blood, this project, MIT OR Apache-2.0
-- assets/playroom_poster_b.glb: made for Dino Builder with orc make from game/models/playroom_poster_b.blood, this project, MIT OR Apache-2.0
-- assets/playroom_bunting.glb: made for Dino Builder with orc make from game/models/playroom_bunting.blood, this project, MIT OR Apache-2.0
-- assets/playroom_blocks.glb: made for Dino Builder with orc make from game/models/playroom_blocks.blood, this project, MIT OR Apache-2.0
-- assets/playroom_block_low.glb: made for Dino Builder with orc make from game/models/playroom_block_low.blood, this project, MIT OR Apache-2.0
-- assets/playroom_toolpad.glb: made for Dino Builder with orc make from game/models/playroom_toolpad.blood, this project, MIT OR Apache-2.0
-- assets/nature_arch.glb: made for Dino Builder with orc make from game/models/nature_arch.blood, this project, MIT OR Apache-2.0
-- assets/nature_signpost.glb: made for Dino Builder with orc make from game/models/nature_signpost.blood, this project, MIT OR Apache-2.0
-- assets/nature_dock.glb: made for Dino Builder with orc make from game/models/nature_dock.blood, this project, MIT OR Apache-2.0
-- assets/nature_log.glb: made for Dino Builder with orc make from game/models/nature_log.blood, this project, MIT OR Apache-2.0
-- assets/nature_rock.glb: made for Dino Builder with orc make from game/models/nature_rock.blood, this project, MIT OR Apache-2.0
+- assets/screw.glb: made for Dino Builder with orc make from models/screw.blood, this project, MIT OR Apache-2.0
+- assets/screwdriver.glb: made for Dino Builder with orc make from models/screwdriver.blood, this project, MIT OR Apache-2.0
+- assets/wrench.glb: made for Dino Builder with orc make from models/wrench.blood, this project, MIT OR Apache-2.0
+- assets/playroom_mat.glb: made for Dino Builder with orc make from models/playroom_mat.blood, this project, MIT OR Apache-2.0
+- assets/playroom_plant.glb: made for Dino Builder with orc make from models/playroom_plant.blood, this project, MIT OR Apache-2.0
+- assets/playroom_cup.glb: made for Dino Builder with orc make from models/playroom_cup.blood, this project, MIT OR Apache-2.0
+- assets/playroom_pencil.glb: made for Dino Builder with orc make from models/playroom_pencil.blood, this project, MIT OR Apache-2.0
+- assets/playroom_wall.glb: made for Dino Builder with orc make from models/playroom_wall.blood, this project, MIT OR Apache-2.0
+- assets/playroom_table.glb: made for Dino Builder with orc make from models/playroom_table.blood, this project, MIT OR Apache-2.0
+- assets/playroom_poster_a.glb: made for Dino Builder with orc make from models/playroom_poster_a.blood, this project, MIT OR Apache-2.0
+- assets/playroom_poster_b.glb: made for Dino Builder with orc make from models/playroom_poster_b.blood, this project, MIT OR Apache-2.0
+- assets/playroom_bunting.glb: made for Dino Builder with orc make from models/playroom_bunting.blood, this project, MIT OR Apache-2.0
+- assets/playroom_blocks.glb: made for Dino Builder with orc make from models/playroom_blocks.blood, this project, MIT OR Apache-2.0
+- assets/playroom_block_low.glb: made for Dino Builder with orc make from models/playroom_block_low.blood, this project, MIT OR Apache-2.0
+- assets/playroom_toolpad.glb: made for Dino Builder with orc make from models/playroom_toolpad.blood, this project, MIT OR Apache-2.0
+- assets/nature_arch.glb: made for Dino Builder with orc make from models/nature_arch.blood, this project, MIT OR Apache-2.0
+- assets/nature_signpost.glb: made for Dino Builder with orc make from models/nature_signpost.blood, this project, MIT OR Apache-2.0
+- assets/nature_dock.glb: made for Dino Builder with orc make from models/nature_dock.blood, this project, MIT OR Apache-2.0
+- assets/nature_log.glb: made for Dino Builder with orc make from models/nature_log.blood, this project, MIT OR Apache-2.0
+- assets/nature_rock.glb: made for Dino Builder with orc make from models/nature_rock.blood, this project, MIT OR Apache-2.0
 - assets/fonts/Fredoka.ttf: Fredoka variable font, Milena Brandão and Hafontia, Google Fonts, OFL-1.1
 - assets/fonts/OFL.txt: SIL Open Font License 1.1 text for Fredoka, Google Fonts, OFL-1.1
 What the game runs on is ORC BLOOD and Blood, under the engine's own licences in its notices.
@@ -521,7 +521,7 @@ The starter \`arena\` of the ORC BLOOD engine, \`orc new game --from arena\`. It
 were removed; only the engine's own \`package.blood\` and \`web.blood\` remain. What the engine has from others is listed
 in the engine's own notices. The game is under the MIT License or the Apache License 2.0, as you like.
 `;
-if (models.length && eager.length === EAGER) writeFile(path.join(WORKSPACE, 'game', 'CREDITS.md'), credits);
+if (models.length && eager.length === EAGER) writeFile(path.join(WORKSPACE, 'CREDITS.md'), credits);
 
 // ---------- report ------------------------------------------------------------------------------------------------
 const parts = models.filter((m) => m.role === 'part');

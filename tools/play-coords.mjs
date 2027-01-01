@@ -1,11 +1,11 @@
 // Screen coordinates (`.even()` units: halves of the picture's height) for writing plays by hand.
 // node tools/play-coords.mjs [dinoIndex] [buildStartYaw]
-// Mirrors game/game/build.blood: cameras, table turn, tray homes, slots, screw heads (close camera, lifted 0.07 m).
+// Mirrors game/build.blood: cameras, table turn, tray homes, slots, screw heads (close camera, lifted 0.07 m).
 // The build table starts at BUILD_SIDE (PI/2, the dino's flank toward the camera); a TURN adds PI.
 import fs from 'node:fs'
 import path from 'node:path'
 
-const t = fs.readFileSync(path.join(import.meta.dirname, '..', 'game', 'game', 'rig_data.blood'), 'utf8')
+const t = fs.readFileSync(path.join(import.meta.dirname, '..', 'game', 'rig_data.blood'), 'utf8')
 const vecs = (name) => {
   const m = t.match(new RegExp('pub const ' + name + ': \\[kit\\.Vec3; \\d+\\] = \\[([\\s\\S]*?)\\]'))
   return [...m[1].matchAll(/vec3\(([-\d.]+), ([-\d.]+), ([-\d.]+)\)/g)].map((x) => [+x[1], +x[2], +x[3]])

@@ -12,9 +12,9 @@ const names = arg('--names', '').split(',').filter(Boolean)
 if (!names.length) { console.error('need --names a,b,c'); process.exit(2) }
 const cols = parseInt(arg('--cols', '3'), 10)
 const out = path.resolve(ROOT, arg('--out', 'docs/q3-sheet.png'))
-const engine = path.resolve(ROOT, arg('--engine', path.join(ROOT, 'engine', 'orc-blood')))
+const engine = path.resolve(ROOT, arg('--engine', path.join(ROOT, '..', 'orc-blood')))
 const cells = names.map((n) => {
-  const file = path.join(ROOT, 'game', '.orc', 'see', `model-${n}.png`)
+  const file = path.join(ROOT, '.orc', 'see', `model-${n}.png`)
   if (!fs.existsSync(file)) { console.error('missing sheet ' + file); process.exit(1) }
   return `<figure><img src="data:image/png;base64,${fs.readFileSync(file).toString('base64')}"><figcaption>${n}</figcaption></figure>`
 })

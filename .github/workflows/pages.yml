@@ -1,8 +1,8 @@
 name: Publish Dino Builder PWA to GitHub Pages
 
 # Builds the game and PWA from scratch on ubuntu-latest and deploys publish/ to GitHub Pages.
-# One-time setup: push this workspace to a GitHub repo, then Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
-# Nothing here pushes or creates a repo; it runs on push to main or by hand (Run workflow).
+# The repo root is the ORC BLOOD game folder (workspace.blood, game/, engine/, models/, assets/, plays/).
+# One-time setup: push this repo to GitHub, then Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
 
 on:
   push:
@@ -22,15 +22,15 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out this project
+      - name: Check out Dino Builder (the ORC game folder)
         uses: actions/checkout@v4
 
-      - name: Check out ORC BLOOD 0.7.0 engine at the pinned commit
+      - name: Check out ORC BLOOD 0.12.0 engine beside the game (../orc-blood)
         uses: actions/checkout@v4
         with:
           repository: TheOrcDev/orc-blood
-          ref: c400a94607918d78d82875090750b35871621844
-          path: engine/orc-blood
+          ref: 2d86ae292deafc0991ae6732c1bdc34f3b495525
+          path: ../orc-blood
 
       - name: Set up Node 24
         uses: actions/setup-node@v4
@@ -38,17 +38,16 @@ jobs:
           node-version: "24"
 
       - name: Install ORC toolchain and headless Chrome
-        run: node engine/orc-blood/cli/orc.mjs doctor --install --json
+        run: node ../orc-blood/cli/orc.mjs doctor --install --json
 
-      - name: Publish game (runs orc check and the kept play)
-        working-directory: game
-        run: node ../engine/orc-blood/cli/orc.mjs publish --out ../publish --json
+      - name: Publish game (runs orc check and every kept play)
+        run: node ../orc-blood/cli/orc.mjs publish --json
 
       - name: Apply PWA wrapper (manifest, icons, service worker, index.html)
-        run: node tools/pwa/pwa.mjs --engine engine/orc-blood --icon tools/pwa/icon-source.png --json
+        run: node tools/pwa/pwa.mjs --engine ../orc-blood --icon tools/pwa/icon-source.png --json
 
       - name: Smoke-test the PWA over http in headless Chrome (manifest, SW, offline reload)
-        run: node tools/pwa/smoke.mjs --engine engine/orc-blood --json
+        run: node tools/pwa/smoke.mjs --engine ../orc-blood --json
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

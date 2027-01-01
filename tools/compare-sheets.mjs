@@ -13,7 +13,7 @@ const opt = (n, f) => { const i = args.indexOf(n); return i >= 0 && i + 1 < args
 const left = path.resolve(opt('--left', path.join(WORKSPACE, 'docs', 'shot-07-trex-orc-upgraded-sheet.png')));
 const right = path.resolve(opt('--right', path.join(WORKSPACE, 'docs', 'shot-09-orc-trex-sheet.png')));
 const out = path.resolve(opt('--out', path.join(WORKSPACE, 'docs', 'shot-12-compare-sheets.png')));
-const engineDir = path.resolve(opt('--engine', process.env.ORC_ENGINE || path.join(WORKSPACE, 'engine', 'orc-blood')));
+const engineDir = path.resolve(opt('--engine', process.env.ORC_ENGINE || path.join(WORKSPACE, '..', 'orc-blood')));
 for (const f of [left, right]) if (!fs.existsSync(f)) { console.error(`missing sheet: ${f}`); process.exit(1); }
 
 // Sheets are 1452x818: 4 columns x 2 rows of 360(+-) pictures, then silhouettes. Grid of the 4 top-row views + 2 three-quarter views.
