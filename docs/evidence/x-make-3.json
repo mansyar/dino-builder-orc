@@ -1,0 +1,71 @@
+{
+ "command": "make-all",
+ "draft": false,
+ "count": 7,
+ "failed": 0,
+ "results": [
+  {
+   "name": "trex_body",
+   "ok": true,
+   "exit": 0,
+   "seconds": 17.5,
+   "triangles": 15000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trex_head",
+   "ok": true,
+   "exit": 0,
+   "seconds": 19.2,
+   "triangles": 15000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trex_leg_bl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 14.7,
+   "triangles": 9000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trex_leg_br",
+   "ok": true,
+   "exit": 0,
+   "seconds": 14.8,
+   "triangles": 9000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trex_leg_fl",
+   "ok": true,
+   "exit": 0,
+   "seconds": 14.3,
+   "triangles": 9000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trex_leg_fr",
+   "ok": true,
+   "exit": 0,
+   "seconds": 14.7,
+   "triangles": 9000,
+   "bytes": null,
+   "problems": []
+  },
+  {
+   "name": "trex_tail",
+   "ok": true,
+   "exit": 0,
+   "seconds": 15.8,
+   "triangles": 15000,
+   "bytes": null,
+   "problems": []
+  }
+ ]
+}

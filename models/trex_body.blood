@@ -1,0 +1,14 @@
+/// T-Rex body (experimental ORC-native sculpt). Local origin at the stage floor; see trex_kit.blood.
+namespace models
+
+@derive(Copy)
+pub struct TrexBody {}
+
+impl carve.Shape for TrexBody {
+    fn room(f: Self) -> (carve.V3, carve.V3) { (carve.at3(-0.55, -0.02, -0.66), carve.at3(0.55, 1.32, 0.72)) }
+    fn grain(f: Self) -> f32 { 0.006 }
+    fn body(f: Self, p: carve.V3) -> f32 { ts_body_raw(p) }
+    fn dist(f: Self, p: carve.V3) -> f32 { ts_body_dist(p) }
+    fn paint(f: Self, at: carve.Place) -> carve.Paint { ts_body_paint(at) }
+}
+

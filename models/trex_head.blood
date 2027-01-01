@@ -1,0 +1,14 @@
+/// T-Rex head (experimental ORC-native sculpt). Local origin at the neck pivot; see trex_kit.blood.
+namespace models
+
+@derive(Copy)
+pub struct TrexHead {}
+
+impl carve.Shape for TrexHead {
+    fn room(f: Self) -> (carve.V3, carve.V3) { (carve.at3(-0.42, -0.42, -0.72), carve.at3(0.42, 0.48, 0.24)) }
+    fn grain(f: Self) -> f32 { 0.0035 }
+    fn body(f: Self, p: carve.V3) -> f32 { ts_head_raw(p) }
+    fn dist(f: Self, p: carve.V3) -> f32 { ts_head_dist(p) }
+    fn paint(f: Self, at: carve.Place) -> carve.Paint { ts_head_paint(at) }
+    fn finer(f: Self, p: carve.V3) -> f32 { if p.z < -0.24 { 1.5 } else { 1.0 } }
+}

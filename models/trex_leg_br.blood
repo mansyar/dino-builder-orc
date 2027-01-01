@@ -1,0 +1,13 @@
+/// T-Rex back leg on the -x side (experimental ORC-native sculpt): the +x leg mirrored across x.
+namespace models
+
+@derive(Copy)
+pub struct TrexLegBr {}
+
+impl carve.Shape for TrexLegBr {
+    fn room(f: Self) -> (carve.V3, carve.V3) { (carve.at3(-0.34, -0.50, -0.44), carve.at3(0.34, 0.26, 0.36)) }
+    fn grain(f: Self) -> f32 { 0.005 }
+    fn body(f: Self, p: carve.V3) -> f32 { ts_leg_raw(carve.at3(0.0 - p.x, p.y, p.z)) }
+    fn dist(f: Self, p: carve.V3) -> f32 { ts_leg_dist(carve.at3(0.0 - p.x, p.y, p.z)) }
+    fn paint(f: Self, at: carve.Place) -> carve.Paint { ts_leg_paint(carve.at3(0.0 - at.p.x, at.p.y, at.p.z), carve.at3(0.0 - at.n.x, at.n.y, at.n.z), at.open, at.edge) }
+}

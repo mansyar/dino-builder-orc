@@ -13,7 +13,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url))
 const WORKSPACE = path.resolve(HERE, '..', '..')
 const GAME = WORKSPACE
 const CLI = path.join(WORKSPACE, '..', 'orc-blood', 'cli', 'orc.mjs')
-const SHARED = new Set(['dino_sculpt', 'dino_specs'])
+const SHARED = new Set(['trex_kit'])
 
 const argv = process.argv.slice(2)
 const json = argv.includes('--json')
@@ -82,3 +82,4 @@ const failed = results.filter((r) => !r.ok)
 if (json) console.log(JSON.stringify({ command: 'make-all', draft, count: results.length, failed: failed.length, results }, null, 1))
 else console.log(`${results.length - failed.length} of ${results.length} models made${failed.length ? '; FAILED: ' + failed.map((r) => r.name).join(', ') : ''}`)
 process.exit(failed.length ? 1 : 0)
+

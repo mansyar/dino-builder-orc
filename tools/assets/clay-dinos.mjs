@@ -318,6 +318,22 @@ const PROPS = [
   'nature_arch.glb', 'nature_signpost.glb', 'nature_dock.glb', 'nature_log.glb', 'nature_rock.glb',
 ];
 const EAGER_PROPS = 12;
+// The T-Rex parts are resculpted ORC-natively with `orc make` (models/trex_*.blood), already in ORC standard and in
+// their own pivot frames. The Clay trex.glb is still read below only for its pivots and screw seats.
+const ORC_TREX = {
+  body: 'trex_body.glb', head: 'trex_head.glb', tail: 'trex_tail.glb',
+  leg_fl: 'trex_leg_fl.glb', leg_fr: 'trex_leg_fr.glb', leg_bl: 'trex_leg_bl.glb', leg_br: 'trex_leg_br.glb',
+};
+function glbTriangles(buf) {
+  const jl = buf.readUInt32LE(12);
+  const j = JSON.parse(buf.subarray(20, 20 + jl).toString('utf8'));
+  let n = 0;
+  for (const m of j.meshes ?? []) for (const pr of m.primitives ?? []) {
+    const acc = j.accessors[(pr.indices ?? pr.attributes.POSITION)];
+    n += acc.count / (pr.indices !== undefined ? 3 : 3);
+  }
+  return Math.round(n);
+}
 const partModelOf = []; // [dino * 7 + part]
 const partAt = [];
 const screws = [];
@@ -350,12 +366,24 @@ for (let d = 0; d < DINOS.length; d++) {
     if (Math.abs(seatRel.s[0] - 1) + Math.abs(seatRel.s[1] - 1) + Math.abs(seatRel.s[2] - 1) > 1e-9) throw new Error(`${dino.file}: screw ${key} is scaled`);
 
     const dropChild = spath[0];
-    const info = extractModel(src, {
-      name: PART_FILES[p],
-      roots: { seeds: (src.json.nodes[partNode].children ?? []).filter((c) => c !== dropChild), keepChild: (c) => c !== dropChild },
-      yawDeg: YAW_DEG,
-    });
-    partModelOf.push(emit(`dinos/${dino.id}/${PART_FILES[p]}.glb`, info.glb, info.stats, { role: 'part', dino: dino.id, part: key }));
+    const orcPart = dino.id === 'trex' ? ORC_TREX[PART_FILES[p]] : null;
+    if (orcPart) {
+      const abs = path.join(OUT, orcPart);
+      if (!fs.existsSync(abs)) throw new Error(`missing ORC-made T-Rex part ${orcPart}: run "node tools/assets/make-all.mjs --only trex_" first`);
+      const bytes = fs.readFileSync(abs);
+      models.push({
+        file: orcPart, role: 'part', dino: dino.id, part: key,
+        sha256: crypto.createHash('sha256').update(bytes).digest('hex'), bytes: bytes.length, triangles: glbTriangles(bytes),
+      });
+      partModelOf.push(models.length - 1);
+    } else {
+      const info = extractModel(src, {
+        name: PART_FILES[p],
+        roots: { seeds: (src.json.nodes[partNode].children ?? []).filter((c) => c !== dropChild), keepChild: (c) => c !== dropChild },
+        yawDeg: YAW_DEG,
+      });
+      partModelOf.push(emit(`dinos/${dino.id}/${PART_FILES[p]}.glb`, info.glb, info.stats, { role: 'part', dino: dino.id, part: key }));
+    }
 
     const slot = qRot(Q0, partTrs.t);
     const seat = qRot(Q0, seatRel.t);
@@ -378,6 +406,9 @@ for (let d = 0; d < DINOS.length; d++) {
     }
   }
 }
+
+// The T-Rex is ORC-native now: its Clay split files would be stale and would still be published.
+fs.rmSync(path.join(OUT, 'dinos', 'trex'), { recursive: true, force: true });
 
 // ---------- part bounds (for picking and dragging with a finger or the mouse) -----------------------------------------
 // Measured by the engine's own `orc model --measure`: middle and size of every part in its own pivot frame.
@@ -482,14 +513,22 @@ const credits = `# Credits of game
 
 ## Who made this game
 The Dino Builder project. This is the ORC BLOOD rewrite of Dino Builder, a toy-dino build-and-explore game for a
-four-year-old. The nine toy dinos are the Clay-authored Dino Builder models (Clay Engine 0.5.10), split into
+four-year-old. Eight toy dinos are the Clay-authored Dino Builder models (Clay Engine 0.5.10), split into
 moving parts and converted to ORC BLOOD standard (front to -Z, one file per part) by \`tools/assets/clay-dinos.mjs\`.
+The T-Rex is resculpted ORC-natively with \`orc make\` from \`models/trex_kit.blood\` and the seven \`models/trex_*.blood\` formulas (body, head, tail, two arms, two legs), in its own toy style.
 The screw, the two tools and the playroom's mat, topiary, crayon cup, pencil, wall, table, two posters, bunting, toy blocks and tool pad, and the valley's hero props (the mossy stone arch, the signpost, the dock, the fallen log and the big boulder) are made with ORC BLOOD's own \`orc make\` from \`models/*.blood\` (screw, screwdriver, wrench, the \`playroom_*\` and \`nature_*\` formulas). Only the floor and the far room behind the wall stay kit shapes in \`game/game.blood\`,
 the sounds are kit recipes and the music is four kit tones played on \`kit.tempo\` in the same file. The Dino Book's 2D portraits, icons and badges are the Clay
 Dino Builder's own SVG illustrations, rasterized to PNG by \`tools/assets/render-album-art.mjs\`. The interface letters are the Fredoka variable font (OFL-1.1).
 
 ## What is by others
-- assets/dinos/: the nine toy dinos, converted from the Clay-authored Dino Builder models by tools/assets/clay-dinos.mjs, Dino Builder project, MIT OR Apache-2.0
+- assets/dinos/: the eight Clay-authored toy dinos (Trike, Brachiosaurus, Stegosaurus, Pterodactyl, Sarcosuchus, Megalodon, Ankylosaurus, Parasaurolophus), converted from the Clay Dino Builder models by tools/assets/clay-dinos.mjs, Dino Builder project, MIT OR Apache-2.0
+- assets/trex_body.glb: made for Dino Builder with orc make from models/trex_body.blood, this project, MIT OR Apache-2.0
+- assets/trex_head.glb: made for Dino Builder with orc make from models/trex_head.blood, this project, MIT OR Apache-2.0
+- assets/trex_tail.glb: made for Dino Builder with orc make from models/trex_tail.blood, this project, MIT OR Apache-2.0
+- assets/trex_leg_fl.glb: made for Dino Builder with orc make from models/trex_leg_fl.blood, this project, MIT OR Apache-2.0
+- assets/trex_leg_fr.glb: made for Dino Builder with orc make from models/trex_leg_fr.blood, this project, MIT OR Apache-2.0
+- assets/trex_leg_bl.glb: made for Dino Builder with orc make from models/trex_leg_bl.blood, this project, MIT OR Apache-2.0
+- assets/trex_leg_br.glb: made for Dino Builder with orc make from models/trex_leg_br.blood, this project, MIT OR Apache-2.0
 - assets/art/: Dino Book portraits, icons and badges, from the Clay Dino Builder 2D art (src/ui/dinoArt.ts, src/ui/album.ts) rasterized by tools/assets/render-album-art.mjs, Dino Builder project, MIT OR Apache-2.0
 - assets/art/ui/: painted button plates, drawn by tools/assets/render-ui-art.mjs, this project, MIT OR Apache-2.0
 - assets/screw.glb: made for Dino Builder with orc make from models/screw.blood, this project, MIT OR Apache-2.0

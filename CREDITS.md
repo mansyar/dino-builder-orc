@@ -2,14 +2,22 @@
 
 ## Who made this game
 The Dino Builder project. This is the ORC BLOOD rewrite of Dino Builder, a toy-dino build-and-explore game for a
-four-year-old. The nine toy dinos are the Clay-authored Dino Builder models (Clay Engine 0.5.10), split into
+four-year-old. Eight toy dinos are the Clay-authored Dino Builder models (Clay Engine 0.5.10), split into
 moving parts and converted to ORC BLOOD standard (front to -Z, one file per part) by `tools/assets/clay-dinos.mjs`.
+The T-Rex is resculpted ORC-natively with `orc make` from `models/trex_kit.blood` and the seven `models/trex_*.blood` formulas (body, head, tail, two arms, two legs), in its own toy style.
 The screw, the two tools and the playroom's mat, topiary, crayon cup, pencil, wall, table, two posters, bunting, toy blocks and tool pad, and the valley's hero props (the mossy stone arch, the signpost, the dock, the fallen log and the big boulder) are made with ORC BLOOD's own `orc make` from `models/*.blood` (screw, screwdriver, wrench, the `playroom_*` and `nature_*` formulas). Only the floor and the far room behind the wall stay kit shapes in `game/game.blood`,
 the sounds are kit recipes and the music is four kit tones played on `kit.tempo` in the same file. The Dino Book's 2D portraits, icons and badges are the Clay
 Dino Builder's own SVG illustrations, rasterized to PNG by `tools/assets/render-album-art.mjs`. The interface letters are the Fredoka variable font (OFL-1.1).
 
 ## What is by others
-- assets/dinos/: the nine toy dinos, converted from the Clay-authored Dino Builder models by tools/assets/clay-dinos.mjs, Dino Builder project, MIT OR Apache-2.0
+- assets/dinos/: the eight Clay-authored toy dinos (Trike, Brachiosaurus, Stegosaurus, Pterodactyl, Sarcosuchus, Megalodon, Ankylosaurus, Parasaurolophus), converted from the Clay Dino Builder models by tools/assets/clay-dinos.mjs, Dino Builder project, MIT OR Apache-2.0
+- assets/trex_body.glb: made for Dino Builder with orc make from models/trex_body.blood, this project, MIT OR Apache-2.0
+- assets/trex_head.glb: made for Dino Builder with orc make from models/trex_head.blood, this project, MIT OR Apache-2.0
+- assets/trex_tail.glb: made for Dino Builder with orc make from models/trex_tail.blood, this project, MIT OR Apache-2.0
+- assets/trex_leg_fl.glb: made for Dino Builder with orc make from models/trex_leg_fl.blood, this project, MIT OR Apache-2.0
+- assets/trex_leg_fr.glb: made for Dino Builder with orc make from models/trex_leg_fr.blood, this project, MIT OR Apache-2.0
+- assets/trex_leg_bl.glb: made for Dino Builder with orc make from models/trex_leg_bl.blood, this project, MIT OR Apache-2.0
+- assets/trex_leg_br.glb: made for Dino Builder with orc make from models/trex_leg_br.blood, this project, MIT OR Apache-2.0
 - assets/art/: Dino Book portraits, icons and badges, from the Clay Dino Builder 2D art (src/ui/dinoArt.ts, src/ui/album.ts) rasterized by tools/assets/render-album-art.mjs, Dino Builder project, MIT OR Apache-2.0
 - assets/art/ui/: painted button plates, drawn by tools/assets/render-ui-art.mjs, this project, MIT OR Apache-2.0
 - assets/screw.glb: made for Dino Builder with orc make from models/screw.blood, this project, MIT OR Apache-2.0

@@ -1,0 +1,14 @@
+/// T-Rex tail (experimental ORC-native sculpt). Local origin at the tail root; tail runs toward +z.
+namespace models
+
+@derive(Copy)
+pub struct TrexTail {}
+
+impl carve.Shape for TrexTail {
+    fn room(f: Self) -> (carve.V3, carve.V3) { (carve.at3(-0.36, -0.28, -0.30), carve.at3(0.36, 0.56, 0.98)) }
+    fn grain(f: Self) -> f32 { 0.005 }
+    fn body(f: Self, p: carve.V3) -> f32 { ts_tail_raw(p) }
+    fn dist(f: Self, p: carve.V3) -> f32 { ts_tail_dist(p) }
+    fn paint(f: Self, at: carve.Place) -> carve.Paint { ts_tail_paint(at) }
+}
+

@@ -1,0 +1,13 @@
+/// T-Rex back leg on the +x side (experimental ORC-native sculpt). Local origin at the hip pivot.
+namespace models
+
+@derive(Copy)
+pub struct TrexLegBl {}
+
+impl carve.Shape for TrexLegBl {
+    fn room(f: Self) -> (carve.V3, carve.V3) { (carve.at3(-0.34, -0.50, -0.44), carve.at3(0.34, 0.26, 0.36)) }
+    fn grain(f: Self) -> f32 { 0.005 }
+    fn body(f: Self, p: carve.V3) -> f32 { ts_leg_raw(p) }
+    fn dist(f: Self, p: carve.V3) -> f32 { ts_leg_dist(p) }
+    fn paint(f: Self, at: carve.Place) -> carve.Paint { ts_leg_paint(at.p, at.n, at.open, at.edge) }
+}

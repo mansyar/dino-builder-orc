@@ -1,0 +1,13 @@
+/// T-Rex tiny arm on the -x side (experimental ORC-native sculpt): the +x arm mirrored across x.
+namespace models
+
+@derive(Copy)
+pub struct TrexLegFr {}
+
+impl carve.Shape for TrexLegFr {
+    fn room(f: Self) -> (carve.V3, carve.V3) { (carve.at3(-0.24, -0.36, -0.34), carve.at3(0.24, 0.22, 0.18)) }
+    fn grain(f: Self) -> f32 { 0.004 }
+    fn body(f: Self, p: carve.V3) -> f32 { ts_arm_raw(carve.at3(0.0 - p.x, p.y, p.z)) }
+    fn dist(f: Self, p: carve.V3) -> f32 { ts_arm_dist(carve.at3(0.0 - p.x, p.y, p.z)) }
+    fn paint(f: Self, at: carve.Place) -> carve.Paint { ts_arm_paint(carve.at3(0.0 - at.p.x, at.p.y, at.p.z), carve.at3(0.0 - at.n.x, at.n.y, at.n.z), at.open, at.edge) }
+}

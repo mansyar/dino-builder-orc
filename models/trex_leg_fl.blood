@@ -1,0 +1,13 @@
+/// T-Rex tiny arm on the +x side (experimental ORC-native sculpt). Local origin at the shoulder pivot.
+namespace models
+
+@derive(Copy)
+pub struct TrexLegFl {}
+
+impl carve.Shape for TrexLegFl {
+    fn room(f: Self) -> (carve.V3, carve.V3) { (carve.at3(-0.24, -0.36, -0.34), carve.at3(0.24, 0.22, 0.18)) }
+    fn grain(f: Self) -> f32 { 0.004 }
+    fn body(f: Self, p: carve.V3) -> f32 { ts_arm_raw(p) }
+    fn dist(f: Self, p: carve.V3) -> f32 { ts_arm_dist(p) }
+    fn paint(f: Self, at: carve.Place) -> carve.Paint { ts_arm_paint(at.p, at.n, at.open, at.edge) }
+}
