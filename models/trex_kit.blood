@@ -35,6 +35,13 @@ priv fn ts_c_tongue() -> carve.V3 { carve.V3.srgb(226u8, 104u8, 124u8) }
 priv fn ts_c_iris() -> carve.V3 { carve.V3.srgb(98u8, 202u8, 231u8) }
 priv fn ts_c_iris_d() -> carve.V3 { carve.V3.srgb(30u8, 92u8, 150u8) }
 priv fn ts_c_iris_l() -> carve.V3 { carve.V3.srgb(168u8, 232u8, 246u8) }
+// T-Rex eye rework: amber predator iris (colour is artistic licence; soft tissue colour is not preserved),
+// warm bone for the sclerotic ring plates around the socket.
+priv fn ts_c_amber() -> carve.V3 { carve.V3.srgb(226u8, 150u8, 40u8) }
+priv fn ts_c_amber_l() -> carve.V3 { carve.V3.srgb(255u8, 212u8, 104u8) }
+priv fn ts_c_amber_d() -> carve.V3 { carve.V3.srgb(112u8, 56u8, 16u8) }
+priv fn ts_c_bone() -> carve.V3 { carve.V3.srgb(242u8, 233u8, 205u8) }
+priv fn ts_c_bone_d() -> carve.V3 { carve.V3.srgb(172u8, 160u8, 132u8) }
 
 // ---------------------------------------------------------------------------------------------------------
 // sdf tools
@@ -180,6 +187,18 @@ priv fn ts_body_paint(at: carve.Place) -> carve.Paint {
 // =========================================================================================================
 priv fn ts_eye_c() -> carve.V3 { carve.at3(0.150, 0.112, -0.320) }
 priv fn ts_eye_r() -> f32 { 0.073 }
+/// T-Rex optical axis: about 27 degrees off straight ahead, so the two eyes overlap by roughly 55 degrees
+/// (Stevens 2006, binocular vision in theropods: T. rex orbits face more rostrally than laterally; Carr 2025).
+priv fn ts_look() -> carve.V3 { carve.at3(0.4600, 0.0600, -0.8860).unit() }
+priv fn ts_eye_right() -> carve.V3 { ts_look().cross(carve.at3(0.0, 1.0, 0.0)).unit() }
+priv fn ts_eye_up() -> carve.V3 { ts_eye_right().cross(ts_look()).unit() }
+/// Sclerotic ring: 12 small bony plates (scleral ossicles, as in birds and other archosaurs) set in a
+/// circle on the eye plane, 0.022 m proud of the eye centre, around the visible opening.
+priv fn ts_eye_ring(q: carve.V3) -> f32 {
+    let d = q.sub(ts_eye_c())
+    let f = carve.ring(carve.at3(d.dot(ts_eye_right()), d.dot(ts_look()) - 0.022, d.dot(ts_eye_up())), 12.0)
+    carve.sdf_ellipsoid(f.sub(carve.at3(0.081, 0.0, 0.0)), carve.at3(0.0150, 0.0215, 0.0230))
+}
 priv fn ts_crest(p: carve.V3) -> f32 {
     if p.y < 0.20 || p.x.abs() > 0.10 { return 0.30 }
     let c0 = ts_leaf(p, 0.0, 0.288, -0.135, 0.023, 0.064, 0.046)
@@ -218,17 +237,24 @@ priv fn ts_head_raw(p: carve.V3) -> f32 {
     d = ts_j(d, ts_ell(p, -0.115, -0.030, -0.14, 0.085, 0.095, 0.13), 0.045)
     // lower jaw
     d = ts_j(d, ts_ell(p, 0.0, -0.150, -0.30, 0.130, 0.075, 0.225), 0.025)
-    // brows (raised a little so the eyes stay wide and friendly)
-    // (orbit housing, eyelids and carved eye sockets come after the brows)
-    d = ts_j(d, ts_ell(p, 0.125, 0.230, -0.258, 0.078, 0.042, 0.088), 0.035)
-    d = ts_j(d, ts_ell(p, -0.125, 0.230, -0.258, 0.078, 0.042, 0.088), 0.035)
+    // orbit frame: brow ridge with an overhang, lacrimal boss in front of the eye, postorbital boss behind it
+    // (adult T. rex has a keyhole orbit: the upper orbital rim is heavily built and faces forward-outward)
+    d = ts_j(d, ts_ell(p, 0.130, 0.232, -0.264, 0.086, 0.040, 0.104), 0.032)
+    d = ts_j(d, ts_ell(p, -0.130, 0.232, -0.264, 0.086, 0.040, 0.104), 0.032)
+    d = ts_j(d, ts_ell(p, 0.164, 0.180, -0.372, 0.046, 0.040, 0.050), 0.030)
+    d = ts_j(d, ts_ell(p, -0.164, 0.180, -0.372, 0.046, 0.040, 0.050), 0.030)
+    d = ts_j(d, ts_ell(p, 0.118, 0.186, -0.192, 0.064, 0.058, 0.068), 0.035)
+    d = ts_j(d, ts_ell(p, -0.118, 0.186, -0.192, 0.064, 0.058, 0.068), 0.035)
+    // subocular (jugal) ridge under the eye: the waist of the keyhole orbit
+    d = ts_j(d, ts_ell(p, 0.158, 0.040, -0.282, 0.048, 0.036, 0.108), 0.035)
+    d = ts_j(d, ts_ell(p, -0.158, 0.040, -0.282, 0.048, 0.036, 0.108), 0.035)
     // nostril bumps
     d = ts_j(d, ts_ell(p, 0.050, 0.072, -0.526, 0.032, 0.024, 0.030), 0.018)
     d = ts_j(d, ts_ell(p, -0.050, 0.072, -0.526, 0.032, 0.024, 0.030), 0.018)
-    // eyelid mound, eyelid ring around the eye axis, and the eyeball seated inside the ring
+    // orbital mound, the 12-plate sclerotic ring, and the eyeball seated inside the ring
     let qe = carve.at3(p.x.abs(), p.y, p.z)
-    d = ts_j(d, ts_ell(qe, 0.150, 0.106, -0.300, 0.088, 0.090, 0.085), 0.045)
-    d = ts_j(d, ts_ring_at(qe, 0.150, 0.112, -0.320, 0.4999, 0.0700, -0.8630, 0.016, 0.082, 0.022), 0.020)
+    d = ts_j(d, ts_ell(qe, 0.150, 0.108, -0.300, 0.094, 0.094, 0.090), 0.045)
+    d = ts_j(d, ts_eye_ring(qe), 0.012)
     d = ts_lo(d, ts_sphere(qe, 0.150, 0.112, -0.320, 0.073))
     // crest plates
     d = ts_j(d, ts_crest(p), 0.020)
@@ -236,6 +262,9 @@ priv fn ts_head_raw(p: carve.V3) -> f32 {
     let q = carve.at3(p.x.abs(), p.y, p.z)
     let groove = ts_mouth(q)
     d = ts_cut(d, 0.0 - groove, 0.010)
+    // cheek groove under the eye (clears the sight line, as in T. rex), below the subocular ridge
+    let cheek_g = ts_cap(qe, 0.180, 0.010, -0.362, 0.162, 0.010, -0.172, 0.015)
+    d = ts_cut(d, 0.0 - cheek_g, 0.012)
     // nostrils dimples
     d = ts_cut(d, 0.0 - ts_sphere(p, 0.058, 0.080, -0.545, 0.016), 0.010)
     d = ts_cut(d, 0.0 - ts_sphere(p, -0.058, 0.080, -0.545, 0.016), 0.010)
@@ -259,45 +288,53 @@ priv fn ts_head_paint(at: carve.Place) -> carve.Paint {
         c = carve.blend(c, ts_c_cream_d(), (1.0 - at.open) * 0.20)
         return carve.Paint { color: c, rough: 0.22 }
     }
-    // eyes
+    // sclerotic ring plates around the eye (bone)
+    if ts_eye_ring(q) < 0.0055 {
+        let c = carve.blend(ts_c_bone(), ts_c_white(), carve.ramp(0.0, 0.35, at.edge) * 0.45)
+        c = carve.blend(c, ts_c_bone_d(), (1.0 - at.open) * 0.62)
+        c = carve.blend(c, ts_c_cream(), carve.ramp(0.2, 0.9, at.n.y) * 0.25)
+        return carve.Paint { color: c, rough: 0.40 }
+    }
+    // eyes: amber iris fills the socket opening, round pupil, two glints
     let ec = ts_eye_c()
     let ed = q.sub(ec)
-    let look = carve.at3(0.5000, 0.0700, -0.8620).unit()
-    if ed.length() < 0.0770 && at.n.dot(ed.unit()) > 0.55 {
+    let look = ts_look()
+    if ed.length() < 0.0770 && ed.dot(look) > 0.0035 {
         let v = ed.unit()
-        let s = look.cross(carve.at3(0.0, 1.0, 0.0)).unit()
-        let u = s.cross(look).unit()
+        let s = ts_eye_right()
+        let u = ts_eye_up()
         let a = v.dot(s)
         let b = v.dot(u)
         let c = v.dot(look)
-        if c > 0.05 {
-            // sclera
-            let col = carve.blend(ts_c_white(), ts_c_cream_d(), carve.ramp(0.25, -0.45, c) * 0.55)
-            col = carve.blend(col, ts_c_white(), carve.ramp(0.0, 0.4, at.edge) * 0.3)
-            let ea = a / 0.60
-            let eb = b / 0.70
+        if c > 0.30 {
+            let g1 = look.add(u.mul(0.16)).sub(s.mul(0.09)).unit()
+            let g2 = look.add(u.mul(-0.18)).sub(s.mul(0.05)).unit()
+            // a and b are sines of the angle from the optical axis; the eyeball radius is 0.073 m, so
+            // a 0.021 m pupil is sin = 0.29, and the iris (0.060 x 0.064 m) nearly fills the socket opening.
+            let rr = std.f32.sqrt(a * a + b * b)
+            if rr < 0.290 {
+                if v.dot(g1) > 0.9969 { return carve.Paint { color: ts_c_white(), rough: 0.04 } }
+                if v.dot(g2) > 0.9992 { return carve.Paint { color: carve.blend(ts_c_white(), ts_c_amber_l(), 0.25), rough: 0.05 } }
+                return carve.Paint { color: carve.V3.srgb(8u8, 10u8, 14u8), rough: 0.05 }
+            }
+            let ea = a / 0.82
+            let eb = b / 0.88
             let m = ea * ea + eb * eb
             if m < 1.0 {
-                let pa = a / 0.300
-                let pb = b / 0.365
-                let mp = pa * pa + pb * pb
-                if mp < 1.0 {
-                    let g1 = look.add(u.mul(0.40)).sub(s.mul(0.20)).unit()
-                    let g2 = look.add(u.mul(-0.42)).sub(s.mul(0.12)).unit()
-                    if v.dot(g1) > 0.971 { return carve.Paint { color: ts_c_white(), rough: 0.05 } }
-                    if v.dot(g2) > 0.993 { return carve.Paint { color: carve.blend(ts_c_white(), ts_c_iris_l(), 0.30), rough: 0.06 } }
-                    return carve.Paint { color: ts_c_ink(), rough: 0.08 }
-                }
-                // iris ring: darker rim, bright middle, light inner
-                let ic = carve.blend(ts_c_iris(), ts_c_iris_l(), carve.ramp(0.65, 0.15, m) * 0.65)
-                ic = carve.blend(ic, ts_c_iris_d(), carve.ramp(0.80, 1.0, m) * 0.80)
-                ic = carve.blend(ic, ts_c_iris(), carve.ramp(0.0, 0.55, at.edge) * 0.30)
-                return carve.Paint { color: ic, rough: 0.10 }
+                let ang = std.f32.atan2(b, a)
+                let fibre = (ang * 26.0).sin() * 0.5 + 0.5
+                let ic = carve.blend(ts_c_amber_d(), ts_c_amber(), carve.ramp(0.95, 0.45, m))
+                ic = carve.blend(ic, ts_c_amber_l(), carve.ramp(0.55, 0.10, m) * 0.70)
+                ic = carve.blend(ic, ts_c_amber_d(), fibre * 0.22)
+                ic = carve.blend(ic, ts_c_amber_d(), carve.ramp(0.86, 1.0, m) * 0.75)
+                ic = carve.blend(ic, ts_c_amber_l(), carve.ramp(0.0, 0.4, at.edge) * 0.20)
+                return carve.Paint { color: ic, rough: 0.08 }
             }
-            return carve.Paint { color: col, rough: 0.12 }
+            // thin pale sclera rim against the socket wall
+            let col = carve.blend(ts_c_cream_l(), ts_c_cream_d(), carve.ramp(0.35, -0.4, c) * 0.55)
+            return carve.Paint { color: col, rough: 0.14 }
         }
-        let col = carve.blend(ts_c_white(), ts_c_cream_d(), carve.ramp(-0.3, -0.9, c) * 0.45)
-        return carve.Paint { color: col, rough: 0.14 }
+        return carve.Paint { color: carve.V3.srgb(70u8, 44u8, 28u8), rough: 0.30 }
     }
     // mouth inside
     let md = ts_mouth(q)
@@ -343,6 +380,9 @@ priv fn ts_head_paint(at: carve.Place) -> carve.Paint {
         c = carve.blend(c, ts_c_blue_d(), carve.ramp(0.112, 0.084, er) * 0.62)
         c = carve.blend(c, ts_c_blue_l(), carve.ramp(0.04, -0.04, ed.y) * carve.ramp(0.120, 0.104, er) * 0.30)
     }
+    // the cheek groove line under the eye stays dark (sunken crease)
+    let cg = ts_cap(q, 0.180, 0.010, -0.362, 0.162, 0.010, -0.172, 0.015)
+    c = carve.blend(c, ts_c_blue_d(), carve.ramp(0.020, 0.004, cg) * 0.40)
     // cheek blush
     let bl = carve.ramp(0.11, 0.02, q.sub(carve.at3(0.150, -0.030, -0.205)).length())
     c = carve.blend(c, ts_c_pink(), bl * 0.32)

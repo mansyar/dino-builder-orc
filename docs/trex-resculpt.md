@@ -13,12 +13,28 @@ Status: **done and wired into the game** (experimental, no Clay parity). The T-R
 
 ## Design idea ("designer vinyl toy")
 
-- **Head (15,000 tris, 1024 pictures, finer 1.5x ahead of z -0.24):** rounded skull + snout + cheek puffs + lower jaw; coral leaf crest plates; brows, nostril bumps with carved dimples; big eyeballs **seated in sculpted eyelid-ring sockets** (an orbital mound, a raised ring around the eye axis with a dark crease painted on its inner wall, then the eyeball set inside the ring) painted by direction (white sclera with soft shading, cyan iris ring with dark rim and light inner, ink pupil, two white glints); mouth cut as a curved groove with dark mouth interior/tongue and six chunky pearl teeth per folded side; cheek blush. The head screw seat gets a raised washer ring on +x.
+- **Head (15,000 tris, 1024 pictures, finer 1.5x ahead of z -0.24):** rounded skull + snout + cheek puffs + lower jaw; coral leaf crest plates; nostril bumps with carved dimples; **T. rex eyes rebuilt from the literature** (see below): heavy brow ridge with a lacrimal boss in front of the eye and a postorbital boss behind it, a subocular (jugal) ridge with a carved cheek groove under the eye, and the eyeball framed by a **12-plate bony sclerotic ring** (scleral ossicles). The eye looks along an optical axis 27 degrees off straight ahead (about 55 degrees of binocular overlap, after Stevens 2006), with an amber-gold iris with radial fibres and a dark limbal ring, a round black pupil, two white glints and only a thin pale sclera rim; mouth cut as a curved groove with dark mouth interior/tongue and six chunky pearl teeth per folded side; cheek blush. The head screw seat gets a raised washer ring on +x.
 - **Body (15,000 tris, 1024 pictures):** chubby torso (slimmed from the first draft), chest, hips, belly and back hump blended with `smin`; neck and tail stubs reaching into the neighbouring parts; soft shoulder/hip sockets; five coral leaf dorsal plates; two coral leaf side fins on the hips; cream countershaded belly with soft horizontal bands; mottled vinyl blue; washer ring on the +x flank seat.
 - **Tail (15,000 tris, 1024 pictures):** seven-node tapered curved chain sweeping up; four coral leaf ridge plates; coral tail tip; cream underside; washer ring on +x near the root.
 - **Back legs (9,000 tris, 512 pictures each):** thigh, knee, shin, ankle, round foot, **three distinct toes** (centre and two splayed side toes) each tipped with a lime claw, flat sole cut at local y -0.42 (ground), knee highlight and crease behind the knee painted, washer ring on top of the pivot (screw axis leaning outward; the `-x` leg is the `+x` sculpt mirrored in x).
 - **Arms (9,000 tris, 512 pictures each):** shoulder ball, upper arm, elbow, forearm, hand, **three lime claws/fingers** (one middle, two splayed side claws), washer ring on top.
 - **Surface:** `dist` adds vinyl grain (perlin ~170-205 Hz, amplitude ~0.2-0.3 mm), belly/tail bands, plate ridge and sole tread; `paint` adds mottling, countershading, blush, glossy eyes (rough 0.10-0.14), matte-sixty plastic body (rough 0.34-0.36), lime claws (0.26), darker hollows via `at.open`, lighter raised edges via `at.edge`.
+
+## The eyes: what the reference says, and what was built
+
+Researched before the rework (January 2027):
+
+- **Binocular vision.** Stevens (2006, *Journal of Vertebrate Paleontology* 26(2):321-330) reconstructed the visual fields of theropods and found *Tyrannosaurus* had a binocular field of about 55 degrees, wider than a modern hawk, with orbits and lacrimals turned forward enough for overlap and cheek grooves plus a narrow snout clearing the sight lines. Witmer & Ridgely (2009) found the alert head posture was dipped 5-10 degrees, which maximises that binocular field.
+- **Keyhole orbit, eye in the upper part.** Adult T. rex orbits are keyhole-shaped: the postorbital and a subocular process of the lacrimal/jugal constrict the orbit, and the eyeball sits in the smaller dorsal (upper) part, below the brow (Molnar 1991; Carr et al. 2025, "Observations on the skull of the type specimen of Tyrannosaurus rex"; *Communications Biology* 2022 on orbit-shape evolution: adult T. rex had non-circular keyhole orbits and a smaller eye than the whole opening would allow). Adult orbits face more rostrally (forward) than laterally.
+- **Sclerotic ring.** Birds and many reptiles (and archosaurs such as dinosaurs) carry a ring of small overlapping bony plates, the scleral ossicles, inside the eye; the scleral ring is what palaeontologists use to estimate eye size and activity pattern in dinosaurs (e.g. *Science* 2021, "Evolution of vision and hearing modalities in theropod dinosaurs"). In life it frames the iris like a bony collar.
+- **Soft colour is unknown.** Iris and pupil colour are not preserved in fossils; amber/gold with a round pupil is an artistic choice for a toy (round pupils are typical of active, visually hunting archosaurs such as birds; living crocodilians have vertical pupils).
+
+Built into `models/trex_kit.blood`:
+
+- `ts_look()` = unit vector (0.46, 0.06, -0.886): the optical axis is 27.4 degrees off straight ahead, so the two eye axes overlap by about 55 degrees, matching Stevens' binocular estimate for T. rex.
+- **Orbit frame:** the brow ridge moved up and forward (0.130, 0.232, -0.264, half 0.086 x 0.040 x 0.104); a lacrimal boss sits in front of and above the eye (0.164, 0.180, -0.372); a postorbital boss sits behind and above it (0.118, 0.186, -0.192); a **subocular (jugal) ridge** runs under the eye at (0.158, 0.040, -0.282) with a carved **cheek groove** just below it, from in front of the eye to the cheek. Together they give the upper-orbital / keyhole-orbit read of an adult T. rex while staying friendly.
+- **Sclerotic ring:** `ts_eye_ring` places 12 bony plates (ellipsoid half 0.015 radial x 0.0215 axial x 0.023 tangential) in a circle of radius 0.081 around the optical axis, 0.022 proud of the eye centre, folded with `carve.ring(..., 12.0)`. They are painted warm bone (242, 233, 205) with darker creases where plates meet (from `at.open`) and edge lightening.
+- **Eye paint:** the iris fills almost the whole socket opening (radii sin 0.82 x 0.88) so only a thin pale sclera rim shows; amber-gold base with dark limbal ring and bright inner ring, radial fibre striations from `atan2(b, a)`, round black pupil (sin radius 0.29), two white glints inside the pupil, high gloss (`rough 0.04-0.08`).
 
 ## Iteration log (what changed after looking at the pictures)
 
@@ -27,7 +43,8 @@ Status: **done and wired into the game** (experimental, no Clay parity). The T-R
 3. **x3 (first full build):** 15,000 tris body/head/tail @1024, 9,000 legs/arms @512, ~14-19 s each. Looked at pick, face and back shots.
 4. **x4:** flank lime blobs replaced by coral leaf side fins on the hips; snout extended slightly, brows raised, nostril dimples moved to the new nose; longer muzzle overbite.
 5. **x5:** eyes look slightly more forward with a bigger iris/pupil; cream belly raised and wider (shows under the chest); knee highlight/crease painted on the legs. Looked at pick, face, back, build-body, build-drag and valley shots.
-6. **Feedback pass:** removed all pink beads (leg bead cuffs and neck bead ruff); eyes rebuilt as **sockets** - eyelid mound, a raised eyelid ring around the eye axis and the eyeball set inside it with a dark crease painted around the opening; arms now end in **three lime claws** and the back feet show three clearly splayed toes/claws. A first attempt used a carved spherical cavity that stayed closed inside the housing (the eyeball was hidden); replaced by the ring approach, which keeps the eyeball visible with a crisp socket rim.
+6. **Feedback pass:** removed all pink beads (leg bead cuffs and neck bead ruff); arms now end in **three lime claws** and the back feet show three clearly splayed toes/claws. A first attempt used a carved spherical cavity that stayed closed inside the housing (the eyeball was hidden); replaced by the ring approach, which keeps the eyeball visible with a crisp socket rim.
+7. **Eye rework from T. rex references:** the eyelid ring was replaced by a 12-plate bony **sclerotic ring**, the iris changed from blue-and-white cartoon eyes to an **amber-gold predator iris** that nearly fills the socket (thin sclera rim only, round pupil, two glints), the optical axis was turned slightly more forward (27 degrees off straight ahead, ~55 degree binocular overlap), and the orbit gained a lacrimal boss, postorbital boss, subocular ridge and carved cheek groove for the keyhole-orbit look. First build had a unit bug (a/b are sines, so iris/pupil radii were 10x too small and the socket showed as a blank pale disc); fixed by using sin radii (pupil 0.29, iris 0.82 x 0.88) and re-rendering the macro before the full build.
 
 ## Final numbers
 
@@ -41,7 +58,10 @@ Status: **done and wired into the game** (experimental, no Clay parity). The T-R
 | `orc check --json` | PASS exit 0, 0 problems, 0 hints, 30 checks (6 unit tests + all 23 plays incl. build-trex, turntable, takeapart, life, pack) |
 | `orc see plays/trex.play --json` | PASS, 77 draws, 97 instances, **455,409 tris** (was 361,713 on 0.12.0 with the Clay T-Rex), 26 things / 25 seen; textureBytes 185,597,872; bufferBytes 37,817,996; wasmBytes 73,334,784; heaviest models now trex_head 17,566,492 B, trex_body 17,539,996 B, trex_tail 17,500,316 B (each 1024-picture model ~16.8 MB of pictures on the GPU) |
 | `orc see --scene hab_mobs` | PASS, 181 draws, 1,623,490 tris (T-Rex visible near the hero tree among the other 8 dinos) |
-| `orc publish --out publish --json` | PASS exit 0: total **12,223,567 B** (was 10,854,803), startup **3,376,367 B** (unchanged: the T-Rex parts are `later` models), firstVisit **8,188,612 B** (+815 KB) |
+| `orc publish --out publish --json` | PASS exit 0: total **12,162,988 B** (was 10,854,803 before the resculpt), startup **3,376,364 B** (unchanged: the T-Rex parts are `later` models), firstVisit **7,333,618 B** (varies per run; 8,188,612 B on the pre-eye build) |
+| `tools/pwa/pwa.mjs` after the eye rework | PASS: build `0f3134ccf020`, shell 32 files 2,304,227 B, assets 127 files 10,792,125 B |
+| `tools/pwa/smoke.mjs` | PASS 21/21 |
+| `engine guard --built publish` | 160 files, nothing private |
 | `node tools/pwa/pwa.mjs --json` | PASS: build **3fdc9d82477d**, shell 32 files 2,304,230 B, assets 127 files 10,852,701 B (was 9,485,196), index 27,117 B |
 | `node tools/pwa/smoke.mjs --json` | PASS 21/21 |
 | `guard.mjs --built publish` | 160 built files, nothing private found (private words list absent) |
@@ -56,7 +76,7 @@ What is still stylised rather than "AAA": it is a formula-sculpted vinyl toy, no
 
 - `pick.png` - pick screen, T-Rex selected (full quality, 455,409 tris).
 - `face.png` - 3/4 close-up of the face from the pick camera side (eyelid-ring sockets).
-- `eye-closeup.png`, `hands-closeup.png` - front/three-quarter close-ups of the sockets, teeth, three-toed feet and three-clawed hands.
+- `eye-closeup.png` - macro of the right eye (amber iris, round pupil, glints, 12-plate sclerotic ring, brow overhang, cheek groove); `hands-closeup.png` - three-quarter close-up of the three-toed feet and three-clawed hands.
 - `back.png` - rear 3/4 view (tail tip, tail plates, side fins).
 - `build-body.png` - build table at the start: body only, socket rings and the flank screw halo.
 - `build-drag.png` - build table mid-drag: body + head on the mat, tail/legs/arms in the tray.

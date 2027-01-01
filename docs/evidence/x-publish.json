@@ -502,7 +502,7 @@
   },
   {
    "file": "assets/trex_head.glb",
-   "bytes": 400101
+   "bytes": 411548
   },
   {
    "file": "assets/trex_leg_bl.glb",
@@ -546,7 +546,7 @@
   },
   {
    "file": "game.wasm",
-   "bytes": 860264
+   "bytes": 860263
   },
   {
    "file": "heard.js",
@@ -625,9 +625,9 @@
    "bytes": 720
   }
  ],
- "bytes": 12151542,
+ "bytes": 12162988,
  "startup": {
-  "bytes": 3376365,
+  "bytes": 3376364,
   "files": [
    "again.js",
    "assets/dinos/trike/body.glb",
@@ -680,7 +680,7 @@
   "sw.js"
  ],
  "firstVisit": {
-  "bytes": 7833813,
+  "bytes": 7333618,
   "files": [
    "again.js",
    "assets/art/ico_book.png",
@@ -722,10 +722,7 @@
    "assets/screwdriver.glb",
    "assets/trex_body.glb",
    "assets/trex_head.glb",
-   "assets/trex_leg_bl.glb",
-   "assets/trex_leg_br.glb",
    "assets/trex_leg_fl.glb",
-   "assets/trex_leg_fr.glb",
    "assets/trex_tail.glb",
    "assets/wrench.glb",
    "cannot.js",

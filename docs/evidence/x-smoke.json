@@ -1,12 +1,12 @@
 {
  "command": "pwa-smoke",
- "url": "http://127.0.0.1:65046/",
+ "url": "http://127.0.0.1:61883/",
  "pass": true,
  "checks": [
   {
    "name": "game draws on the canvas",
    "ok": true,
-   "detail": "15646 ms from goto to first frame"
+   "detail": "7653 ms from goto to first frame"
   },
   {
    "name": "index.html has manifest link",
@@ -76,17 +76,17 @@
   {
    "name": "service worker registers and activates",
    "ok": true,
-   "detail": "activated http://127.0.0.1:65046/ http://127.0.0.1:65046/sw.js"
+   "detail": "activated http://127.0.0.1:61883/ http://127.0.0.1:61883/sw.js"
   },
   {
    "name": "reload is controlled by the service worker",
    "ok": true,
-   "detail": "http://127.0.0.1:65046/sw.js"
+   "detail": "http://127.0.0.1:61883/sw.js"
   },
   {
    "name": "one build cache exists",
    "ok": true,
-   "detail": "dino-builder-2865fe90e106"
+   "detail": "dino-builder-0f3134ccf020"
   },
   {
    "name": "app shell is precached",
@@ -96,7 +96,7 @@
   {
    "name": "offline reload is served from the cache",
    "ok": true,
-   "detail": "status 200, drew=true"
+   "detail": "status 200, drew=true, shot shot-08-pwa-smoke-offline.png"
   },
   {
    "name": "portrait shows the rotate hint",
@@ -124,6 +124,8 @@
   "assets/fonts/Fredoka.ttf",
   "assets/nature_arch.glb",
   "assets/nature_dock.glb",
+  "assets/nature_log.glb",
+  "assets/nature_rock.glb",
   "assets/nature_signpost.glb",
   "assets/playroom_block_low.glb",
   "assets/playroom_blocks.glb",
@@ -139,6 +141,7 @@
   "assets/playroom_wall.glb",
   "assets/screw.glb",
   "assets/screwdriver.glb",
+  "assets/trex_body.glb",
   "assets/wrench.glb",
   "cannot.js",
   "card.js",
