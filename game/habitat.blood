@@ -598,9 +598,11 @@ pub fn draw_habitat(mut p: kit.Picture, g: Play) {
     p.exposure = 1.18
     p.bloom = 0.45
     p.wind = kit.Wind { way: kit.vec3(0.9, 0.0, -0.4), strong: 0.55 }
-    p.sea = .Some(kit.Sea { level: WATER_Y, color: kit.rgb(0x0F7AA8), waves: 0.30, clear: 3.2, foam: 1.0 })
+    p.sea = .Some(kit.Sea { level: WATER_Y, color: kit.rgb(0x0F7AA8), waves: 0.30, clear: 3.2, foam: 1.0, caustics: 0.75, below: false, surf: 0.35 })
+    // `below: true` (0.13) turned the whole valley view into a flat teal sheet with this sea and camera, so it stays
+    // off and the underwater murk is kept as picture settings: teal sky and horizon, close haze, lower exposure.
     if g.hab.underwater {
-        p.haze = 55.0
+        p.haze = 48.0
         p.horizon = kit.rgb(0x2C86A8)
         p.sky = kit.rgb(0x1E6C8E)
         p.shade = 0.62
@@ -633,7 +635,29 @@ pub fn draw_habitat(mut p: kit.Picture, g: Play) {
         }
     }
     draw_life(mut p, g)
+    star_arrow(mut p, g)
     hab_hud(mut p, g)
+}
+
+/// A gold arrow at the edge of the picture towards the nearest star still missing, when it is out of view.
+fn star_arrow(mut p: kit.Picture, g: Play) {
+    let best: i64 = -1i64
+    let bd: f32 = 1.0e9
+    for i in 0..12u32 {
+        if bit_on(g.stars, i) { continue }
+        let dx = g.hab.star_x[i.to_u64()] - g.hab.px
+        let dz = g.hab.star_z[i.to_u64()] - g.hab.pz
+        let d = dx * dx + dz * dz
+        if d < bd {
+            bd = d
+            best = i.to_i64()
+        }
+    }
+    if best >= 0i64 {
+        let i = best.to_u32()
+        let at = kit.vec3(g.hab.star_x[i.to_u64()], star_y(g, i) + 0.15, g.hab.star_z[i.to_u64()])
+        p.arrow_to(kit.ArrowTo { at, size: 4.6, color: kit.rgb(0xFFD23F).faded(0.95), inset: 4.0 })
+    }
 }
 
 /// The valley's orc make hero props: stone arch, signpost, dock, fallen log and big boulder.

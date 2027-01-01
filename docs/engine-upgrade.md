@@ -1,4 +1,14 @@
-# ORC BLOOD engine upgrade: 0.7.0 -> 0.12.0
+# ORC BLOOD engine upgrade: 0.7.0 -> 0.12.0 -> 0.13.0
+
+## 0.12.0 -> 0.13.0 (2027-01-02)
+
+- After: ORC BLOOD **0.13.0** (`22025079cc7e64a4c97c62121899be7bd9221f61`, 2027-01-01, 413 commits later), Blood **0.0.29** (Blood 0.0.29 and the 0.13.0 CLI installed by `doctor --install` PASS).
+- `node ../orc-blood/cli/orc.mjs upgrade --yes --json` -> **pass**, exit 0, 0 problems (53 engine files changed + `AGENTS.md`, `package.lock`, `workspace.blood`). Full `orc check` right after the upgrade (before feature edits): PASS, 0 problems, 0 hints, 30 checks.
+- Breaking changes (Blood 0.0.29 syntax, exhaustive `kit.Shape`/`kit.Stuff`, figure hand, picture changes): none hit the game; all pictures re-inspected.
+- Adopted features and their numbers are in [docs/orc-0.13-adoption.md](orc-0.13-adoption.md): `pools()` + `Sea.surf` + `Sea.caustics` in the lake, soft lamp shadows on high, depth of field on the pick shelf, `Words.fit` for dino names, `Picture.arrow_to` star guide, `orc publish --max-bytes 14000000` in CI. `Sea.below` was tried and left off (it turned the underwater view into a flat teal sheet in this lake).
+- Numbers after upgrade + adoption: check PASS 0 hints 30 checks; pick medium 81 draws / 455,413 tris (high 118 / 739,479; low 70 / 430,449); publish 12,132,475 B total, startup 3,344,076 B, firstVisit 6,740,093 B; PWA build `95951bded39f`, shell 32 files / 2,273,714 B, assets 127 files / 10,792,125 B, index 27,082 B; smoke 21/21; guard 160 files clean. Evidence `docs/evidence/v13-*.json`.
+
+## 0.7.0 -> 0.12.0 (2027-01-01)
 
 Date: 2027-01-01.
 

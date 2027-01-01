@@ -25,11 +25,11 @@ jobs:
       - name: Check out Dino Builder (the ORC game folder)
         uses: actions/checkout@v4
 
-      - name: Check out ORC BLOOD 0.12.0 engine into the runner checkout (orc-blood/, untracked)
+      - name: Check out ORC BLOOD 0.13.0 engine into the runner checkout (orc-blood/, untracked)
         uses: actions/checkout@v4
         with:
           repository: TheOrcDev/orc-blood
-          ref: 2d86ae292deafc0991ae6732c1bdc34f3b495525
+          ref: 22025079cc7e64a4c97c62121899be7bd9221f61
           path: orc-blood
 
       - name: Set up Node 24
@@ -41,7 +41,7 @@ jobs:
         run: node orc-blood/cli/orc.mjs doctor --install --json
 
       - name: Publish game (runs orc check and every kept play)
-        run: node orc-blood/cli/orc.mjs publish --json
+        run: node orc-blood/cli/orc.mjs publish --max-bytes 14000000 --json
 
       - name: Apply PWA wrapper (manifest, icons, service worker, index.html)
         run: node tools/pwa/pwa.mjs --engine orc-blood --icon tools/pwa/icon-source.png --json

@@ -22,7 +22,7 @@ priv const FRAME_WET_AT: u32 = 1040
 struct Mirror { wide: u32 = 0, high: u32 = 0 }
 
 fn Painter.prepare_mirror(mut p: Painter) {
-    p.out.buffer(MIRROR_FRAME, FRAME_BYTES, render.UNIFORM)
+    p.out.buffer(MIRROR_FRAME, p.frame_bytes, render.UNIFORM)
     p.out.group(MIRROR_FRAME_GROUP, FRAME_LAYOUT, [(.Uniform, MIRROR_FRAME)])
 }
 /// The picture that shows in the floor. White where there is none: then nothing reads it.

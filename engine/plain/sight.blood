@@ -148,13 +148,13 @@ fn Shaded.takes(s: Shaded, b: Block) -> bool {
 fn Block.foot(b: Block) -> f32 { b.middle.y - b.halves[0].y.abs() - b.halves[1].y.abs() - b.halves[2].y.abs() }
 
 /// Each pass looks from a different place. A map of the sun takes what may throw a shadow into it that somebody sees and no nearer map has,
-/// and a side of a lamp what stands on it: which side, where the lamp is, and how far it reaches. Lamp: all of them.
-enum View { Camera(Sight), Map(Shaded), Side(u64, kit.Vec3, f32), Lamp }
+/// and a side of a lamp, or its cone, what stands on it: its axes, where the lamp is, how far it reaches and how narrow the map is. Lamp: all of them.
+enum View { Camera(Sight), Map(Shaded), Side((kit.Vec3, kit.Vec3, kit.Vec3), kit.Vec3, f32, f32), Lamp }
 fn View.sees(v: View, b: Block) -> bool {
     match v {
         .Camera(s) => s.sees(b)
         .Map(s) => s.takes(b)
-        .Side(side, at, reach) => b.is_on(side, at, reach)
+        .Side(axes, at, reach, narrow) => b.in_light(axes, at, reach, narrow)
         .Lamp => true
     }
 }

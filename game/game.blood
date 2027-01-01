@@ -365,6 +365,10 @@ impl kit.Game for Play {
     }
 
     fn meshes(level: u32) -> Vec<kit.Mesh> { build_valley_meshes(level) }
+    // 0.13.0 gates: lake surf/below/caustics, soft studio lamp shadows, and macro depth of field on the pick shelf.
+    fn pools() -> bool { true }
+    fn soft_shadows() -> bool { true }
+    fn depth_of_field() -> bool { true }
     fn scenes() -> Vec<str> { ["album_demo", "album_locked", "built_demo", "hab_spawn", "hab_lake", "hab_swim", "hab_under", "hab_forest", "hab_arch", "hab_mobs", "hab_fresh"] }
     fn scene(mut g: Self, name: str) {
         if name == "album_demo" { album_demo(mut g) }
@@ -559,9 +563,19 @@ impl kit.Game for Play {
         } else if g.mode == MODE_CELEBRATE {
             p.bloom = 0.58
         }
-        p.lamp(kit.vec3(-3.5, 3.2, 2.6), kit.rgb(0xFFF1DC), 10.0, 0.45)
+        // Soft studio shadow: on high the broad warm key lamp casts a soft shadow (22 cm radius); medium and low keep
+        // the plain lamps so phones stay smooth. A cool fill and rim lamp light without shadows.
+        if g.detail >= 2u32 {
+            p.lamps.push(kit.Lamp { at: kit.vec3(-3.5, 3.2, 2.6), color: kit.rgb(0xFFF1DC), reach: 10.0, bright: 0.45, casts: true, clear: 0.35, size: 0.22, priority: true })
+        } else {
+            p.lamp(kit.vec3(-3.5, 3.2, 2.6), kit.rgb(0xFFF1DC), 10.0, 0.45)
+        }
         p.lamp(kit.vec3(2.8, 2.6, 3.0), kit.rgb(0xE8F4FF), 9.0, 0.30)
         p.lamp(kit.vec3(4.2, 3.8, -2.4), kit.rgb(0xD2EBFF), 9.0, 0.20)
+        // The pick shelf is a macro shot: keep the toy sharp and let the playroom behind it go soft.
+        if g.mode == MODE_PICK || g.mode == MODE_BUILT || g.mode == MODE_CELEBRATE {
+            p.sharp_at = 3.55
+        }
         room(mut p, g)
         if g.mode == MODE_BUILD || g.mode == MODE_TAKEAPART {
             draw_table(mut p, g)
@@ -697,7 +711,7 @@ fn pick_hud(mut p: kit.Picture, g: Play) {
     }
     // Name pill at the bottom centre.
     p.words.box(.Bottom, 0.0, 12.0, 52.0, 9.5, 4.75, kit.rgb(PILL))
-    p.words.text(.Bottom, 0.0, 12.0 + (9.5 - 5.2) * 0.5, 5.2, kit.rgb(INK), NAMES[g.who])
+    p.words.text(.Bottom, 0.0, 12.0 + (9.5 - 5.2) * 0.5, 5.2, kit.rgb(INK), p.words.fit(5.2, 46.0, NAMES[g.who]))
     p.words.text(.Bottom, 0.0, 4.0, 3.8, kit.rgb(SOFT_INK), HOMES[g.who])
     draw_book_button(mut p, g)
     draw_gear_button(mut p, g)
@@ -748,7 +762,7 @@ fn show_hud(mut p: kit.Picture, g: Play) {
             button_g(mut p, g, .Bottom, 0.0, BTN_EXPLORE_Y, BTN_EXPLORE_W, BTN_EXPLORE_H, 6.0, 0x7CC98A, 0x56A566, "EXPLORE!", 5.0, 0xFFFFFF)
         }
         p.words.box(.Bottom, 0.0, 12.0, 52.0, 9.5, 4.75, kit.rgb(PILL))
-        p.words.text(.Bottom, 0.0, 12.0 + (9.5 - 5.2) * 0.5, 5.2, kit.rgb(INK), NAMES[g.who])
+        p.words.text(.Bottom, 0.0, 12.0 + (9.5 - 5.2) * 0.5, 5.2, kit.rgb(INK), p.words.fit(5.2, 46.0, NAMES[g.who]))
         p.words.text(.Bottom, 0.0, 4.0, 3.8, kit.rgb(SOFT_INK), HOMES[g.who])
     }
 }
