@@ -4,7 +4,7 @@
  "build": "24b4cd7e85f6",
  "cacheName": "dino-builder-24b4cd7e85f6",
  "shellFiles": 27,
- "shellBytes": 2445253,
+ "shellBytes": 2446342,
  "assetFiles": 119,
  "assetBytes": 9456181,
  "icons": [
@@ -37,7 +37,7 @@
  "iconsGenerated": true,
  "manifest": "manifest.webmanifest",
  "serviceWorker": "sw.js",
- "indexHtmlBytes": 23741,
+ "indexHtmlBytes": 24830,
  "shell": [
   "index.html",
   "again.js",

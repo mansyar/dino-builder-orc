@@ -1,12 +1,12 @@
 {
  "command": "pwa-smoke",
- "url": "http://127.0.0.1:50163/",
+ "url": "http://127.0.0.1:60371/",
  "pass": true,
  "checks": [
   {
    "name": "game draws on the canvas",
    "ok": true,
-   "detail": "6981 ms from goto to first frame"
+   "detail": "6677 ms from goto to first frame"
   },
   {
    "name": "index.html has manifest link",
@@ -27,6 +27,11 @@
    "name": "index.html has installed-app fullscreen hook",
    "ok": true,
    "detail": "true"
+  },
+  {
+   "name": "landscape shows no rotate hint",
+   "ok": true,
+   "detail": "present true, hidden true"
   },
   {
    "name": "manifest.webmanifest served and parses",
@@ -71,12 +76,12 @@
   {
    "name": "service worker registers and activates",
    "ok": true,
-   "detail": "activated http://127.0.0.1:50163/ http://127.0.0.1:50163/sw.js"
+   "detail": "activated http://127.0.0.1:60371/ http://127.0.0.1:60371/sw.js"
   },
   {
    "name": "reload is controlled by the service worker",
    "ok": true,
-   "detail": "http://127.0.0.1:50163/sw.js"
+   "detail": "http://127.0.0.1:60371/sw.js"
   },
   {
    "name": "one build cache exists",
@@ -92,6 +97,11 @@
    "name": "offline reload is served from the cache",
    "ok": true,
    "detail": "status 200, drew=true, shot shot-08-pwa-smoke-offline.png"
+  },
+  {
+   "name": "portrait shows the rotate hint",
+   "ok": true,
+   "detail": "flex"
   },
   {
    "name": "no page errors",

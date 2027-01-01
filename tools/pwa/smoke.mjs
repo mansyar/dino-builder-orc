@@ -81,11 +81,14 @@ try {
     appleIcon: document.querySelector('link[rel="apple-touch-icon"]')?.getAttribute('href') ?? null,
     swSupported: 'serviceWorker' in navigator,
     fullscreenHook: /requestFullscreen/.test(document.documentElement.innerHTML) && /display-mode: fullscreen/.test(document.documentElement.innerHTML),
+    rotateHint: !!document.getElementById('rotate-hint'),
+    rotateHidden: !!document.getElementById('rotate-hint') && getComputedStyle(document.getElementById('rotate-hint')).display === 'none',
   }));
   check('index.html has manifest link', dom.manifestLink === './manifest.webmanifest', dom.manifestLink);
   check('index.html has theme-color', dom.themeColor === '#1B9AD8', dom.themeColor);
   check('index.html has apple-touch-icon', dom.appleIcon === './icons/apple-touch-icon.png', dom.appleIcon);
   check('index.html has installed-app fullscreen hook', dom.fullscreenHook, String(dom.fullscreenHook));
+  check('landscape shows no rotate hint', dom.rotateHint && dom.rotateHidden, `present ${dom.rotateHint}, hidden ${dom.rotateHidden}`);
 
   const manifestRes = await page.evaluate(async () => { const r = await fetch('./manifest.webmanifest'); return { status: r.status, type: r.headers.get('content-type'), body: await r.text() }; });
   let manifest = null;
@@ -150,6 +153,13 @@ try {
   } catch (e) { offlineDetail = e.message.split('\n')[0]; }
   check('offline reload is served from the cache', offlineOk, offlineDetail);
   await context.setOffline(false);
+
+  // A portrait browser tab is asked to turn the phone: the hint overlay appears, then goes again in landscape.
+  await page.setViewportSize({ width: viewport.height, height: viewport.width });
+  await new Promise((r) => setTimeout(r, 200));
+  const rotateShown = await page.evaluate(() => { const el = document.getElementById('rotate-hint'); return el ? getComputedStyle(el).display : null; });
+  check('portrait shows the rotate hint', rotateShown === 'flex', String(rotateShown));
+  await page.setViewportSize(viewport);
 
   const realErrors = pageErrors.filter((e) => !/Failed to load resource/.test(e));
   check('no page errors', realErrors.length === 0, realErrors.slice(0, 3).join(' | ') || 'none');
