@@ -63,17 +63,6 @@ priv fn ts_ring_at(p: carve.V3, cx: f32, cy: f32, cz: f32, ax: f32, ay: f32, az:
     let e = d.sub(a.mul(h)).length() - major
     std.f32.sqrt(e * e + h * h) - minor
 }
-/// Beads on a ring around the upright (+y) axis.
-priv fn ts_beads_y(p: carve.V3, cx: f32, cy: f32, cz: f32, radius: f32, count: f32, r: f32) -> f32 {
-    let q = carve.ring(p.sub(carve.at3(cx, cy, cz)), count)
-    q.sub(carve.at3(radius, 0.0, 0.0)).length() - r
-}
-/// Beads on a ring around the z axis (in the xy plane).
-priv fn ts_beads_z(p: carve.V3, cx: f32, cy: f32, cz: f32, radius: f32, count: f32, r: f32) -> f32 {
-    let q = p.sub(carve.at3(cx, cy, cz))
-    let f = carve.ring(carve.at3(q.x, q.z, q.y), count)
-    f.sub(carve.at3(radius, 0.0, 0.0)).length() - r
-}
 priv fn ts_grain(p: carve.V3, seed: u32, freq: f32) -> f32 {
     carve.Noise { seed }.perlin3(p.x * freq, p.y * freq, p.z * freq).value
 }
@@ -198,9 +187,6 @@ priv fn ts_crest(p: carve.V3) -> f32 {
     let c2 = ts_leaf(p, 0.0, 0.236, 0.045, 0.019, 0.050, 0.036)
     ts_lo(ts_lo(c0, c1), c2)
 }
-priv fn ts_head_beads(p: carve.V3) -> f32 {
-    ts_beads_z(p, 0.0, 0.075, 0.005, 0.165, 10.0, 0.038)
-}
 priv fn ts_head_ring(p: carve.V3) -> f32 {
     ts_ring_at(p, 0.154, 0.042, -0.058, 0.992877, 0.119145, 0.0, 0.0, 0.078, 0.014)
 }
@@ -246,8 +232,6 @@ priv fn ts_head_raw(p: carve.V3) -> f32 {
     d = ts_j(d, ts_sphere(p, -0.150, 0.112, -0.320, 0.073), 0.012)
     // crest plates
     d = ts_j(d, ts_crest(p), 0.020)
-    // neck beads
-    d = ts_j(d, ts_head_beads(p), 0.016)
     // mouth groove
     let q = carve.at3(p.x.abs(), p.y, p.z)
     let groove = ts_mouth(q)
@@ -333,13 +317,6 @@ priv fn ts_head_paint(at: carve.Place) -> carve.Paint {
         c = carve.blend(c, ts_c_coral_l(), carve.ramp(0.0, 0.30, at.edge) * 0.7)
         c = carve.blend(c, ts_c_coral_d(), (1.0 - at.open) * 0.35)
         return carve.Paint { color: c, rough: 0.34 }
-    }
-    // neck beads
-    if ts_head_beads(p) < 0.010 {
-        let c = carve.blend(ts_c_pink(), ts_c_pink_l(), carve.ramp(0.0, 0.5, at.n.y) * 0.55)
-        c = carve.blend(c, ts_c_pink_l(), carve.ramp(0.0, 0.30, at.edge) * 0.6)
-        c = carve.blend(c, ts_c_pink_d(), (1.0 - at.open) * 0.45)
-        return carve.Paint { color: c, rough: 0.14 }
     }
     // screw washer ring on +x
     if p.x > 0.10 && ts_head_ring(p).abs() < 0.017 {
@@ -460,8 +437,6 @@ priv fn ts_leg_raw(p: carve.V3) -> f32 {
     d = ts_j(d, cl, 0.018)
     // flat sole at local y = -0.42
     d = carve.sdf_smax_cubic(d, 0.0 - p.y - 0.420, 0.010)
-    // pink bead cuff at the top of the thigh
-    d = ts_j(d, ts_beads_y(p, 0.0, -0.085, 0.025, 0.148, 9.0, 0.036), 0.014)
     // screw washer ring
     d = ts_j(d, ts_leg_ring(p), 0.012)
     d
@@ -476,9 +451,6 @@ priv fn ts_leg_claws(p: carve.V3) -> f32 {
 priv fn ts_leg_ring(p: carve.V3) -> f32 {
     ts_ring_at(p, 0.0, 0.070, 0.0, 0.259902, 0.965635, 0.0, 0.035, 0.079, 0.013)
 }
-priv fn ts_leg_beads(p: carve.V3) -> f32 {
-    ts_beads_y(p, 0.0, -0.085, 0.025, 0.148, 9.0, 0.036)
-}
 priv fn ts_leg_dist(p: carve.V3) -> f32 {
     let d = ts_leg_raw(p)
     let g = 0.00028 * ts_grain(p, 51u32, 170.0) + 0.00015 * ts_grain(p, 52u32, 56.0)
@@ -490,12 +462,6 @@ priv fn ts_leg_paint(q: carve.V3, n: carve.V3, open: f32, edge: f32) -> carve.Pa
     if ts_leg_ring(q).abs() < 0.016 {
         let c = carve.blend(ts_c_blue_d(), ts_c_blue_l(), carve.ramp(0.0, 0.28, edge) * 0.8)
         return carve.Paint { color: c, rough: 0.24 }
-    }
-    if ts_leg_beads(q) < 0.010 {
-        let c = carve.blend(ts_c_pink(), ts_c_pink_l(), carve.ramp(0.0, 0.5, n.y) * 0.55)
-        c = carve.blend(c, ts_c_pink_l(), carve.ramp(0.0, 0.30, edge) * 0.6)
-        c = carve.blend(c, ts_c_pink_d(), (1.0 - open) * 0.45)
-        return carve.Paint { color: c, rough: 0.14 }
     }
     if ts_leg_claws(q) < 0.012 {
         let c = carve.blend(ts_c_lime(), ts_c_lime_l(), carve.ramp(0.0, 0.35, n.y) * 0.55)

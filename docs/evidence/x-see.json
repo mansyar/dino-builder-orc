@@ -3,7 +3,7 @@
  "verdict": "pass",
  "exit": 0,
  "problems": [],
- "file": ".orc/see/picture.png",
+ "file": "docs/trex-resculpt/pick.png",
  "step": 47,
  "seconds": 0.783,
  "camera": {
@@ -45,15 +45,15 @@
   "memory": {
    "textureBytes": 185597872,
    "screenBytes": 53391208,
-   "bufferBytes": 37817996,
+   "bufferBytes": 37775180,
    "wasmBytes": 73334784,
    "peakWaitingBytes": 29365788,
    "heaviestModels": [
     {
      "path": "assets/trex_head.glb",
-     "bytes": 17566492,
+     "bytes": 17552476,
      "textureBytes": 16777212,
-     "geometryBytes": 789280,
+     "geometryBytes": 775264,
      "pictures": 3,
      "maxSide": 1024
     },
@@ -96,7 +96,7 @@
   "height": 720
  },
  "look": {
-  "colours": 109592,
+  "colours": 106609,
   "most": "#cec6b4",
   "share": 0.011
  },

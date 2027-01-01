@@ -4,7 +4,7 @@ Status: **done and wired into the game** (experimental, no Clay parity). The T-R
 
 ## What was built
 
-- `models/trex_kit.blood` - shared SDF + paint library (`namespace models`, no shape of its own): palette helpers, SDF tools (`ts_ell`, `ts_sphere`, `ts_cap`, `ts_rbox`, `ts_ring_at`, `ts_beads_y`, `ts_beads_z`, `ts_grain`), and per-part functions `ts_body_raw/dist/paint`, `ts_head_raw/dist/paint`, `ts_tail_raw/dist/paint`, `ts_leg_raw/dist/paint`, `ts_arm_raw/dist/paint`.
+- `models/trex_kit.blood` - shared SDF + paint library (`namespace models`, no shape of its own): palette helpers, SDF tools (`ts_ell`, `ts_sphere`, `ts_cap`, `ts_rbox`, `ts_ring_at`, `ts_grain`), and per-part functions `ts_body_raw/dist/paint`, `ts_head_raw/dist/paint`, `ts_tail_raw/dist/paint`, `ts_leg_raw/dist/paint`, `ts_arm_raw/dist/paint`.
 - Seven wrappers, one per rigid part (each `@derive(Copy) pub struct Trex… {}` + `impl carve.Shape`):
   `models/trex_body.blood`, `trex_head.blood`, `trex_tail.blood`, `trex_leg_fl.blood`, `trex_leg_fr.blood` (tiny arms), `trex_leg_bl.blood`, `trex_leg_br.blood` (back legs).
 - Outputs: `assets/trex_body.glb`, `trex_head.glb`, `trex_tail.glb`, `trex_leg_fl.glb`, `trex_leg_fr.glb`, `trex_leg_bl.glb`, `trex_leg_br.glb` (2,496,516 B in all).
@@ -13,12 +13,12 @@ Status: **done and wired into the game** (experimental, no Clay parity). The T-R
 
 ## Design idea ("designer vinyl toy")
 
-- **Head (15,000 tris, 1024 pictures, finer 1.5x ahead of z -0.24):** rounded skull + snout + cheek puffs + lower jaw; coral leaf crest plates; pink bead ruff around the neck; brows, eye mounds, nostril bumps with carved dimples; big bulging eyeballs painted by direction (white sclera with soft shading, cyan iris ring with dark rim and light inner, ink pupil, two white glints); mouth cut as a curved groove with dark mouth interior/tongue and six chunky pearl teeth per folded side; cheek blush. The head screw seat gets a raised washer ring on +x.
+- **Head (15,000 tris, 1024 pictures, finer 1.5x ahead of z -0.24):** rounded skull + snout + cheek puffs + lower jaw; coral leaf crest plates;  around the neck; brows, eye mounds, nostril bumps with carved dimples; big bulging eyeballs painted by direction (white sclera with soft shading, cyan iris ring with dark rim and light inner, ink pupil, two white glints); mouth cut as a curved groove with dark mouth interior/tongue and six chunky pearl teeth per folded side; cheek blush. The head screw seat gets a raised washer ring on +x.
 - **Body (15,000 tris, 1024 pictures):** chubby torso (slimmed from the first draft), chest, hips, belly and back hump blended with `smin`; neck and tail stubs reaching into the neighbouring parts; soft shoulder/hip sockets; five coral leaf dorsal plates; two coral leaf side fins on the hips; cream countershaded belly with soft horizontal bands; mottled vinyl blue; washer ring on the +x flank seat.
 - **Tail (15,000 tris, 1024 pictures):** seven-node tapered curved chain sweeping up; four coral leaf ridge plates; coral tail tip; cream underside; washer ring on +x near the root.
-- **Back legs (9,000 tris, 512 pictures each):** thigh, knee, shin, ankle, round foot, three toes and lime claws, flat sole cut at local y -0.42 (ground), knee highlight and crease behind the knee painted, pink bead cuff around the thigh, washer ring on top of the pivot (screw axis leaning outward; the `-x` leg is the `+x` sculpt mirrored in x).
+- **Back legs (9,000 tris, 512 pictures each):** thigh, knee, shin, ankle, round foot, three toes and lime claws, flat sole cut at local y -0.42 (ground), knee highlight and crease behind the knee painted, washer ring on top of the pivot (screw axis leaning outward; the `-x` leg is the `+x` sculpt mirrored in x).
 - **Arms (9,000 tris, 512 pictures each):** shoulder ball, upper arm, elbow, forearm, hand, two lime claws, washer ring on top.
-- **Surface:** `dist` adds vinyl grain (perlin ~170-205 Hz, amplitude ~0.2-0.3 mm), belly/tail bands, plate ridge and sole tread; `paint` adds mottling, countershading, blush, glossy eyes/beads (rough 0.10-0.14), matte-sixty plastic body (rough 0.34-0.36), lime claws (0.26), darker hollows via `at.open`, lighter raised edges via `at.edge`.
+- **Surface:** `dist` adds vinyl grain (perlin ~170-205 Hz, amplitude ~0.2-0.3 mm), belly/tail bands, plate ridge and sole tread; `paint` adds mottling, countershading, blush, glossy eyes (rough 0.10-0.14), matte-sixty plastic body (rough 0.34-0.36), lime claws (0.26), darker hollows via `at.open`, lighter raised edges via `at.edge`.
 
 ## Iteration log (what changed after looking at the pictures)
 
@@ -47,7 +47,7 @@ Status: **done and wired into the game** (experimental, no Clay parity). The T-R
 
 ## Honest quality read
 
-What works well: silhouette (chunky toy T-Rex with coral leaf plates, up-swept tail, big head), face (glossy eyes with iris and glint, pearl teeth, dark mouth, blush, pearl bead ruffs, leaf crest), surface finish (soft vinyl shading, countershading, hollow/edge shading), build-table readability (the washer rings read as sockets when a screw is missing, the tray parts read as parts), and it sits next to the Clay dinos in the valley without clashing.
+What works well: silhouette (chunky toy T-Rex with coral leaf plates, up-swept tail, big head), face (glossy eyes with iris and glint, pearl teeth, dark mouth, blush, leaf crest), surface finish (soft vinyl shading, countershading, hollow/edge shading), build-table readability (the washer rings read as sockets when a screw is missing, the tray parts read as parts), and it sits next to the Clay dinos in the valley without clashing.
 
 What is still stylised rather than "AAA": it is a formula-sculpted vinyl toy, not a hand-sculpted film asset - the body is built from blended primitives (hips and shoulders still read as soft bulges), the brows are simple lumps, and there are no sculpted eyelid folds, nostrils are simple dimples, teeth are uniform. The pictures are 1024/512 baked atlases, crisp at game size but not close-up hero resolution. The three 1024-picture parts add ~50 MB of GPU picture memory when the T-Rex is loaded (medium); the `low` quality level uses 512 pictures. A next pass would refine brow/eyelid shapes, add plate veins and toe-joint folds, and may lower the T-Rex arms to 6,000 tris (budget table currently builds every `_leg_` at 9,000).
 
@@ -55,7 +55,7 @@ What is still stylised rather than "AAA": it is a formula-sculpted vinyl toy, no
 
 - `pick.png` - pick screen, T-Rex selected (full quality, 455,409 tris).
 - `face.png` - 3/4 close-up of the face from the pick camera side.
-- `back.png` - rear 3/4 view (tail tip, tail plates, bead cuffs, side fins).
+- `back.png` - rear 3/4 view (tail tip, tail plates, side fins).
 - `build-body.png` - build table at the start: body only, socket rings and the flank screw halo.
 - `build-drag.png` - build table mid-drag: body + head on the mat, tail/legs/arms in the tray.
 - `valley.png` - `hab_mobs` scene with the T-Rex in Dino Valley.

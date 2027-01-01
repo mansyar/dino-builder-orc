@@ -502,15 +502,15 @@
   },
   {
    "file": "assets/trex_head.glb",
-   "bytes": 440120
+   "bytes": 411200
   },
   {
    "file": "assets/trex_leg_bl.glb",
-   "bytes": 189693
+   "bytes": 169374
   },
   {
    "file": "assets/trex_leg_br.glb",
-   "bytes": 190007
+   "bytes": 171435
   },
   {
    "file": "assets/trex_leg_fl.glb",
@@ -546,7 +546,7 @@
   },
   {
    "file": "game.wasm",
-   "bytes": 860266
+   "bytes": 860263
   },
   {
    "file": "heard.js",
@@ -625,9 +625,9 @@
    "bytes": 720
   }
  ],
- "bytes": 12223567,
+ "bytes": 12155753,
  "startup": {
-  "bytes": 3376367,
+  "bytes": 3376364,
   "files": [
    "again.js",
    "assets/dinos/trike/body.glb",
@@ -680,14 +680,36 @@
   "sw.js"
  ],
  "firstVisit": {
-  "bytes": 8188612,
+  "bytes": 8364961,
   "files": [
    "again.js",
+   "assets/art/album_trike.png",
+   "assets/art/badge_all.png",
+   "assets/art/badge_diver.png",
+   "assets/art/badge_first.png",
+   "assets/art/badge_friend.png",
+   "assets/art/badge_photo.png",
+   "assets/art/badge_sky.png",
+   "assets/art/badge_spotter.png",
+   "assets/art/ico_back.png",
    "assets/art/ico_book.png",
+   "assets/art/ico_camera_off.png",
+   "assets/art/ico_heart_off.png",
+   "assets/art/ico_home.png",
+   "assets/art/ico_left.png",
+   "assets/art/ico_mystery.png",
+   "assets/art/ico_paw_off.png",
+   "assets/art/ico_right.png",
+   "assets/art/ico_snack_small.png",
+   "assets/art/ico_star_off.png",
+   "assets/art/ico_star_small.png",
    "assets/art/ui/plate_grey.png",
    "assets/art/ui/plate_pink.png",
    "assets/dinos/brachio/body.glb",
    "assets/dinos/brachio/head.glb",
+   "assets/dinos/brachio/leg_bl.glb",
+   "assets/dinos/brachio/leg_fl.glb",
+   "assets/dinos/brachio/leg_fr.glb",
    "assets/dinos/brachio/tail.glb",
    "assets/dinos/para/body.glb",
    "assets/dinos/para/head.glb",

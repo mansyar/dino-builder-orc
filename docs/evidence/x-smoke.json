@@ -1,12 +1,12 @@
 {
  "command": "pwa-smoke",
- "url": "http://127.0.0.1:58864/",
+ "url": "http://127.0.0.1:59772/",
  "pass": true,
  "checks": [
   {
    "name": "game draws on the canvas",
    "ok": true,
-   "detail": "10000 ms from goto to first frame"
+   "detail": "9831 ms from goto to first frame"
   },
   {
    "name": "index.html has manifest link",
@@ -76,17 +76,17 @@
   {
    "name": "service worker registers and activates",
    "ok": true,
-   "detail": "activated http://127.0.0.1:58864/ http://127.0.0.1:58864/sw.js"
+   "detail": "activated http://127.0.0.1:59772/ http://127.0.0.1:59772/sw.js"
   },
   {
    "name": "reload is controlled by the service worker",
    "ok": true,
-   "detail": "http://127.0.0.1:58864/sw.js"
+   "detail": "http://127.0.0.1:59772/sw.js"
   },
   {
    "name": "one build cache exists",
    "ok": true,
-   "detail": "dino-builder-3fdc9d82477d"
+   "detail": "dino-builder-fd8163fca2c2"
   },
   {
    "name": "app shell is precached",
